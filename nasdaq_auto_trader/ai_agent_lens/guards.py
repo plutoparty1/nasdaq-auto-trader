@@ -8,8 +8,10 @@ the rest of the run: later entries stop, and the original event stays logged.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime, timedelta, timezone
+from functools import lru_cache
 
+from ..market_hours import EASTERN, regular_market_session
 from .clock import timeframe_seconds
 
 
@@ -40,6 +42,95 @@ def stale_limit_seconds(timeframe: str) -> float:
     if nominal >= 86_400:
         return float(HARD_DAILY_STALE_SECONDS)
     return nominal * HARD_STALE_GAP_MULTIPLE
+
+
+def stale_gap_seconds(previous: datetime, current: datetime, timeframe: str) -> float:
+    """Return the seconds that count toward the stale-bar limit.
+
+    Daily and slower timeframes use the wall clock. An intraday pair whose
+    timestamps both sit on a regular NASDAQ session, including the opening
+    and closing prints, counts only regular-session time. The scheduled
+    close through the next open drops out, so overnights, weekends, and
+    exchange holidays are not missing bars. Silence inside one session still
+    counts in full, and a timestamp outside the session keeps the wall clock.
+    """
+
+    previous_utc = _aware_utc(previous)
+    current_utc = _aware_utc(current)
+    wall = (current_utc - previous_utc).total_seconds()
+    if wall <= 0 or timeframe_seconds(timeframe) >= 86_400:
+        return wall
+    bounds = _session_bounds_between(
+        previous_utc.astimezone(EASTERN).date().isoformat(),
+        current_utc.astimezone(EASTERN).date().isoformat(),
+    )
+    on_session = _on_regular_session(previous_utc, bounds) and _on_regular_session(
+        current_utc, bounds
+    )
+    if on_session:
+        return _open_session_seconds(previous_utc, current_utc, bounds)
+    return wall
+
+
+def _aware_utc(value: datetime) -> datetime:
+    if value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc)
+
+
+@lru_cache(maxsize=4096)
+def _session_bounds_between(
+    start_day: str,
+    end_day: str,
+) -> tuple[tuple[datetime, datetime], ...]:
+    """Regular-session open/close instants for each calendar day in the span.
+
+    ``regular_market_session`` is the source of the open and close. A probe
+    at 12:00 Eastern still returns those instants on an early-close day, and
+    returns blanks on weekends and holidays. The closing print is part of
+    the session even though ``is_open`` is false at that exact instant.
+    """
+
+    first = date.fromisoformat(min(start_day, end_day))
+    last = date.fromisoformat(max(start_day, end_day))
+    bounds: list[tuple[datetime, datetime]] = []
+    day = first
+    while day <= last:
+        probe = datetime(day.year, day.month, day.day, 12, 0, tzinfo=EASTERN)
+        session = regular_market_session(probe)
+        if session.opens_at and session.closes_at:
+            bounds.append(
+                (
+                    datetime.fromisoformat(session.opens_at),
+                    datetime.fromisoformat(session.closes_at),
+                )
+            )
+        day += timedelta(days=1)
+    return tuple(bounds)
+
+
+def _on_regular_session(
+    moment: datetime,
+    bounds: tuple[tuple[datetime, datetime], ...],
+) -> bool:
+    eastern = moment.astimezone(EASTERN)
+    return any(opens_at <= eastern <= closes_at for opens_at, closes_at in bounds)
+
+
+def _open_session_seconds(
+    previous: datetime,
+    current: datetime,
+    bounds: tuple[tuple[datetime, datetime], ...],
+) -> float:
+    start = previous.astimezone(EASTERN)
+    end = current.astimezone(EASTERN)
+    total = 0.0
+    for opens_at, closes_at in bounds:
+        lo = max(start, opens_at)
+        hi = min(end, closes_at)
+        if hi > lo:
+            total += (hi - lo).total_seconds()
+    return total
 
 
 class KillSwitchMonitor:
@@ -133,9 +224,13 @@ class KillSwitchMonitor:
         timeframe: str,
         timestamp: str | None,
     ) -> HaltEvent | None:
-        """Halt when consecutive closed bars are too far apart."""
+        """Halt when consecutive closed bars leave more than the stale limit.
 
-        gap = (current - previous).total_seconds()
+        Intraday close-to-next-open breaks are not gaps. A hole longer than
+        1.5 bars inside one regular session still halts.
+        """
+
+        gap = stale_gap_seconds(previous, current, timeframe)
         limit = stale_limit_seconds(timeframe)
         if gap > limit:
             return self._trip(
@@ -152,9 +247,12 @@ class KillSwitchMonitor:
         timeframe: str,
         timestamp: str | None,
     ) -> HaltEvent | None:
-        """Halt when the newest closed bar is already stale relative to ``as_of``."""
+        """Halt when the newest closed bar is already stale relative to ``as_of``.
 
-        gap = (as_of - last_bar_time).total_seconds()
+        The age uses the same session clock as ``observe_bar_gap``.
+        """
+
+        gap = stale_gap_seconds(last_bar_time, as_of, timeframe)
         limit = stale_limit_seconds(timeframe)
         if gap > limit:
             return self._trip(

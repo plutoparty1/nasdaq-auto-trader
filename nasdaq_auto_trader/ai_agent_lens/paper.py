@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 from ..models import Bar
-from .clock import parse_bar_time
+from .clock import eastern_session_date, parse_bar_time
 from .debate import DebateResult, LensReviewer, verify_setup
 from .guards import HaltEvent, KillSwitchMonitor
 from .journal import TradeJournal
@@ -244,7 +244,7 @@ class PaperRunner:
         setups = approve = veto = reduce = halt_rejections = 0
         for index, bar in enumerate(bars):
             current = parse_bar_time(bar.timestamp)
-            day = current.date().isoformat()
+            day = eastern_session_date(current)
             if previous_time is not None:
                 self._emit(
                     self.monitor.observe_bar_gap(
@@ -293,7 +293,10 @@ class PaperRunner:
             equity_curve.append(_mark(cash, position, bar.close))
             last_close = bar.close
         ending = equity_curve[-1] if equity_curve else cash
-        peak = equity_curve[0] if equity_curve else cash
+        # The peak starts at the cash the book was given. A loss that is
+        # already present on the first mark still counts; seeding the peak
+        # with that mark would report a flat drawdown.
+        peak = self.config.starting_cash
         max_drawdown = 0.0
         max_drawdown_pct = 0.0
         for equity in equity_curve:
