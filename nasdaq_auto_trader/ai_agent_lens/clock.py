@@ -1,13 +1,15 @@
 """Bar-time helpers for the closed-bar AI Agent Lens port.
 
-Timestamps are treated as bar close times. Session dates and higher-timeframe
-buckets use UTC. TradingView-style numeric timeframes are minutes (``60`` is
-one hour, ``240`` is four hours).
+Timestamps are treated as bar close times. The daily-loss session date is the
+US/Eastern calendar date. Higher-timeframe buckets stay on UTC. TradingView-style
+numeric timeframes are minutes (``60`` is one hour, ``240`` is four hours).
 """
 
 from __future__ import annotations
 
 from datetime import datetime, timezone
+
+from ..market_hours import EASTERN
 
 
 def timeframe_seconds(timeframe: str) -> int:
@@ -59,3 +61,16 @@ def format_bar_time(value: datetime) -> str:
     """Format a bar close time the way the Pine packet does."""
 
     return value.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def eastern_session_date(value: datetime) -> str:
+    """Return the US/Eastern calendar date that keys the daily-loss limit.
+
+    Regular-session prints share one New York date. The UTC date rolls over
+    in the evening (20:00 EDT is already the next UTC day) and would open a
+    fresh loss budget in the middle of that same Eastern day.
+    """
+
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    return value.astimezone(EASTERN).date().isoformat()
