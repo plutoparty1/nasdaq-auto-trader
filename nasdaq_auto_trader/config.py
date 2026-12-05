@@ -22,6 +22,24 @@ from .strategy import StrategyConfig
 from .trading_agents import TradingAgentsConfig
 
 
+@dataclass(frozen=True, slots=True)
+class AiAgentLensSettings:
+    """``ai_agent_lens`` section of ``config.kis.json``.
+
+    ``enabled`` defaults to false. While it stays false the KIS entry paths
+    do not read bars, write the lens journal, or change an order.
+    """
+
+    enabled: bool = False
+    journal_path: str = ""
+    score_threshold: int = 70
+    chart_timeframe: str = ""
+    htf_timeframe: str = "240"
+    block_high_volatility: bool = True
+    daily_loss_limit_pct: float = 2.0
+    max_slippage_pct: float = 0.5
+
+
 ConfigDataclass = TypeVar("ConfigDataclass")
 
 
@@ -47,6 +65,7 @@ class AppConfig:
     strategy: StrategyConfig = field(default_factory=StrategyConfig)
     risk: RiskConfig = field(default_factory=RiskConfig)
     trading_agents: TradingAgentsConfig = field(default_factory=TradingAgentsConfig)
+    ai_agent_lens: AiAgentLensSettings = field(default_factory=AiAgentLensSettings)
 
     def to_dict(self) -> AppConfigDict:
         """Return display-safe configuration with credentials masked."""
@@ -84,6 +103,7 @@ class AppConfig:
             "strategy": asdict(self.strategy),
             "risk": asdict(self.risk),
             "trading_agents": asdict(self.trading_agents),
+            "ai_agent_lens": asdict(self.ai_agent_lens),
         }
 
 
@@ -146,6 +166,7 @@ def load_config(
     strategy_raw = _config_section(raw, "strategy", error_path)
     risk_raw = _config_section(raw, "risk", error_path)
     trading_agents_raw = _config_section(raw, "trading_agents", error_path)
+    lens_raw = _config_section(raw, "ai_agent_lens", error_path)
 
     return AppConfig(
         mode=mode,
@@ -170,6 +191,7 @@ def load_config(
             TradingAgentsConfig,
             trading_agents_raw,
         ),
+        ai_agent_lens=_dataclass_from_dict(AiAgentLensSettings, lens_raw),
     )
 
 

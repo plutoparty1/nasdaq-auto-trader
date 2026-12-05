@@ -5,6 +5,7 @@ This package does not import the live engine, brokers, or order routes.
 """
 
 from .debate import DebateResult, LensReviewer, ReviewerOpinion, verify_setup
+from .entry_gate import EntryLensDecision, EntryLensFacts, EntryLensHooks, evaluate_entry
 from .guards import (
     HARD_CONSECUTIVE_LOSSES,
     HARD_DAILY_LOSS_LIMIT_PCT,
@@ -31,6 +32,9 @@ __all__ = [
     "HARD_MAX_SLIPPAGE_PCT",
     "AiAgentLens",
     "DebateResult",
+    "EntryLensDecision",
+    "EntryLensFacts",
+    "EntryLensHooks",
     "KillSwitchMonitor",
     "LensConfig",
     "LensReviewer",
@@ -41,5 +45,6 @@ __all__ = [
     "TradeJournal",
     "build_risk_map",
     "default_journal_path",
+    "evaluate_entry",
     "verify_setup",
 ]
