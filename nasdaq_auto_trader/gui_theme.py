@@ -53,3 +53,10 @@ def apply_operator_theme(root, ttk_module) -> None:
     style.configure("Treeview.Heading", font=("Aptos", 9, "bold"))
     style.configure("TEntry", fieldbackground=PAPER_RAISED)
     style.configure("TSpinbox", fieldbackground=PAPER_RAISED)
+    style.configure("TNotebook", background=PAPER, bordercolor=BORDER)
+    style.configure("TNotebook.Tab", padding=(12, 6), font=("Aptos", 10, "bold"))
+    style.map(
+        "TNotebook.Tab",
+        background=[("selected", PAPER_RAISED)],
+        foreground=[("selected", DEEP_GREEN)],
+    )

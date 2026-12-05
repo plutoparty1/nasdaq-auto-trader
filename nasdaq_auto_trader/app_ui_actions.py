@@ -147,6 +147,13 @@ class DashboardActionsMixin:
                 self._render_learning_result(payload)
             elif kind == "ok" and label == "report":
                 self._render_daily_report(payload)
+            elif kind == "ok" and label == "realized":
+                self.realized_pnl_panel.show(payload)
+            elif kind == "error" and label == "realized":
+                message, details = payload
+                self.realized_pnl_panel.set_status(f"조회 실패: {message}")
+                self._append_log(f"실현손익 조회 실패: {message}")
+                self._append_log(details)
             elif kind == "error":
                 message, details = payload
                 if label == "portfolio":

@@ -46,8 +46,24 @@ class GuiLauncherTests(unittest.TestCase):
         self.assertIsNone(app._worker)
         button_texts = {call.kwargs.get("text") for call in ttk_module.Button.call_args_list}
         label_texts = {call.kwargs.get("text") for call in ttk_module.Label.call_args_list}
-        self.assertEqual(len(button_texts), 7)
+        control_buttons = {
+            "자동매매 실행",
+            "정지",
+            "재개",
+            "보유현황 새로고침",
+            "학습만 실행",
+            "학습 취소",
+            "전일 보고서 열기",
+        }
+        realized_buttons = {"오늘", "1주", "1개월", "3개월", "올해", "전체", "조회"}
+        self.assertTrue(control_buttons <= button_texts)
+        self.assertTrue(realized_buttons <= button_texts)
         self.assertNotIn("설정", button_texts)
+        tab_texts = {
+            call.kwargs.get("text")
+            for call in ttk_module.Notebook.return_value.add.call_args_list
+        }
+        self.assertEqual(tab_texts, {"보유현황", "실현손익"})
         self.assertFalse(any("간격" in str(text) for text in label_texts))
         ttk_module.Spinbox.assert_not_called()
 

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .app_ui_realized import RealizedPnlPanel
 from .gui_theme import DEEP_GREEN, PAPER_RAISED
 
 
@@ -67,11 +68,28 @@ class DashboardLayoutMixin:
 
         main = self.ttk.Frame(self.root, padding=(12, 0, 12, 8))
         main.grid(row=4, column=0, sticky="nsew")
-        main.columnconfigure(0, weight=3)
-        main.columnconfigure(1, weight=2)
+        main.columnconfigure(0, weight=1)
         main.rowconfigure(0, weight=1)
+        self.notebook = self.ttk.Notebook(main)
+        self.notebook.grid(row=0, column=0, sticky="nsew")
+        holdings = self.ttk.Frame(self.notebook, padding=(4, 8, 4, 0))
+        holdings.columnconfigure(0, weight=3)
+        holdings.columnconfigure(1, weight=2)
+        holdings.rowconfigure(0, weight=1)
+        self.notebook.add(holdings, text="보유현황")
+        realized = self.ttk.Frame(self.notebook)
+        self.notebook.add(realized, text="실현손익")
+        reader = getattr(self, "_realized_history_reader", None)
+        self.realized_pnl_panel = RealizedPnlPanel(
+            realized,
+            self.tk,
+            self.ttk,
+            on_query=self._query_realized_pnl,
+        )
+        if callable(reader):
+            self.realized_pnl_panel.history_reader_factory = reader
 
-        left = self.ttk.Frame(main)
+        left = self.ttk.Frame(holdings)
         left.grid(row=0, column=0, sticky="nsew", padx=(0, 10))
         left.rowconfigure(1, weight=1)
         left.columnconfigure(0, weight=1)
@@ -175,7 +193,7 @@ class DashboardLayoutMixin:
         scrollbar.grid(row=1, column=1, sticky="ns")
         horizontal.grid(row=2, column=0, sticky="ew")
 
-        right = self.ttk.Frame(main)
+        right = self.ttk.Frame(holdings)
         right.grid(row=0, column=1, sticky="nsew")
         right.rowconfigure(1, weight=1)
         right.columnconfigure(0, weight=1)
@@ -198,3 +216,8 @@ class DashboardLayoutMixin:
         footer.columnconfigure(0, weight=1)
         self.mode_var = self.tk.StringVar(value="")
         self.ttk.Label(footer, textvariable=self.mode_var).grid(row=0, column=0, sticky="w")
+
+    def _query_realized_pnl(self) -> None:
+        panel = getattr(self, "realized_pnl_panel", None)
+        if panel is not None:
+            panel.reload_local()

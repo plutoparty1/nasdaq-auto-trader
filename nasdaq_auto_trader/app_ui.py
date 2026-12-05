@@ -117,8 +117,8 @@ class DashboardApp(
         )
 
         self.root.title("NASDAQ Auto Trader")
-        self.root.geometry("1080x700")
-        self.root.minsize(940, 580)
+        self.root.geometry("1280x780")
+        self.root.minsize(1100, 640)
         apply_operator_theme(self.root, self.ttk)
         self._build_ui()
         self._append_log("프로그램 시작")
@@ -138,3 +138,21 @@ class DashboardApp(
             self._start_task("portfolio", self.controller.refresh_portfolio)
         self._poll_results()
         self._tick()
+
+    def _query_realized_pnl(self) -> None:
+        request = self.realized_pnl_panel.snapshot_request()
+        if request is None:
+            return
+        started = self._start_task(
+            "realized",
+            lambda: self.realized_pnl_panel.collect(request),
+        )
+        if not started:
+            self.realized_pnl_panel.set_status("다른 요청이 끝난 뒤 다시 조회하세요.")
+
+    def _realized_history_reader(self):
+        from .realized_pnl_inquiry import history_reader_from_factory, is_test_double
+
+        if is_test_double(self.controller):
+            return None
+        return history_reader_from_factory(getattr(self.controller, "_create_engine", None))
