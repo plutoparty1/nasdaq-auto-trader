@@ -141,6 +141,7 @@ class TradingEngine(
             else default_client
         )
         self.market_data = market_data or default_client
+        self.entry_lens_monitor = None
 
 
 __all__ = [

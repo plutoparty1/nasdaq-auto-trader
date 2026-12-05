@@ -1,11 +1,18 @@
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from datetime import datetime
 from decimal import Decimal
+from pathlib import Path
 from typing import Protocol
 
+from .ai_agent_lens.entry_gate import (
+    EntryLensFacts,
+    EntryLensHooks,
+    evaluate_entry,
+)
 from .brokers.common import BrokerOrderError, BrokerRequestError
+from .config import AiAgentLensSettings
 from .brokers.kis_reconciliation import KISOpenOrder
 from .live_canary_audit import BoundedCanaryAuditLog
 from .live_canary_operations import (
@@ -30,7 +37,7 @@ from .live_canary_state import (
     OrderIntent,
 )
 from .market_hours import MarketSession
-from .models import AccountSnapshot, OrderRequest, Position
+from .models import AccountSnapshot, Bar, OrderRequest, Position
 
 
 class CanaryExecutionBroker(Protocol):
@@ -62,6 +69,9 @@ def maybe_buy(
     now: datetime,
     audit: BoundedCanaryAuditLog,
     market_date: str,
+    *,
+    lens_settings: AiAgentLensSettings | None = None,
+    entry_lens: EntryLensHooks | None = None,
 ) -> tuple[CanaryState, int]:
     blocked = entry_block_reason(
         CanaryEntryContext(
@@ -152,6 +162,20 @@ def maybe_buy(
             {"reason": "foreign_position_or_order_before_entry"},
         )
         return manual, 0
+    state, lens_allows_entry = _apply_canary_entry_lens(
+        state,
+        broker,
+        store,
+        audit,
+        market_date,
+        candidate.symbol,
+        fresh.equity,
+        now,
+        lens_settings,
+        entry_lens,
+    )
+    if not lens_allows_entry:
+        return state, 0
     intent = OrderIntent(
         candidate.symbol,
         OrderSide.BUY,
@@ -159,6 +183,121 @@ def maybe_buy(
         candidate.entry_price,
     )
     return post_order(state, intent, broker, store, now)
+
+
+def _apply_canary_entry_lens(
+    state: CanaryState,
+    broker: CanaryExecutionBroker,
+    store: CanaryStateStore,
+    audit: BoundedCanaryAuditLog,
+    market_date: str,
+    symbol: str,
+    equity: float,
+    now: datetime,
+    lens_settings: AiAgentLensSettings | None,
+    entry_lens: EntryLensHooks | None,
+) -> tuple[CanaryState, bool]:
+    """Return whether the fixed one-share canary buy may still be posted."""
+
+    if lens_settings is None or not lens_settings.enabled:
+        return state, True
+    hooks = entry_lens or EntryLensHooks()
+    if hooks.config_error:
+        require_audit(
+            audit,
+            market_date,
+            "entry_scan_blocked",
+            {"reason": hooks.config_error},
+        )
+        return state, False
+    if hooks.bars_for is None and callable(getattr(broker, "get_stock_bars", None)):
+        state = reserve_get_calls(state, store, 1)
+    try:
+        bars, htf_bars = _canary_lens_bars(symbol, broker, hooks)
+    except (
+        BrokerOrderError,
+        BrokerRequestError,
+        ConnectionError,
+        KeyError,
+        LookupError,
+        OSError,
+        RuntimeError,
+        TimeoutError,
+        TypeError,
+        ValueError,
+    ):
+        require_audit(
+            audit,
+            market_date,
+            "entry_scan_blocked",
+            {"reason": "lens_bars_unavailable"},
+        )
+        return state, False
+    supplied = hooks.facts or EntryLensFacts()
+    facts = EntryLensFacts(
+        equity_day=supplied.equity_day or market_date,
+        equity=equity if supplied.equity is None else supplied.equity,
+        closed_trade_pnl=supplied.closed_trade_pnl,
+        slippage_pct=supplied.slippage_pct,
+        as_of=supplied.as_of or now,
+    )
+    journal_path = hooks.journal_path
+    if journal_path is None and lens_settings.journal_path:
+        journal_path = Path(lens_settings.journal_path)
+    decision = evaluate_entry(
+        lens_settings,
+        side="buy",
+        quantity=float(CANARY_POLICY.quantity),
+        notional=None,
+        bars=bars,
+        htf_bars=htf_bars,
+        symbol=symbol,
+        timeframe="1Day",
+        facts=facts,
+        monitor=hooks.monitor,
+        journal_path=journal_path,
+    )
+    require_audit(
+        audit,
+        market_date,
+        "entry_lens",
+        {
+            "reason": decision.reason,
+            "verdict": decision.verdict,
+            "allowed": decision.allowed,
+            "kill_switch": decision.kill_switch,
+        },
+    )
+    if not decision.allowed:
+        return state, False
+    if decision.quantity is not None and int(decision.quantity) != CANARY_POLICY.quantity:
+        require_audit(
+            audit,
+            market_date,
+            "entry_scan_blocked",
+            {"reason": "lens_reduce_size_blocked_fixed_canary_quantity"},
+        )
+        return state, False
+    return state, True
+
+
+def _canary_lens_bars(
+    symbol: str,
+    broker: CanaryExecutionBroker,
+    hooks: EntryLensHooks,
+) -> tuple[Sequence[Bar], Sequence[Bar] | None]:
+    if hooks.bars_for is not None:
+        return hooks.bars_for(symbol)
+    getter = getattr(broker, "get_stock_bars", None)
+    if not callable(getter):
+        return (), None
+    payload = getter([symbol], "1Day", "19700101", None, 300)
+    if not isinstance(payload, Mapping):
+        return (), None
+    rows = payload.get(symbol, ())
+    if not isinstance(rows, Sequence) or isinstance(rows, (str, bytes)):
+        return (), None
+    return tuple(rows), None
 
 
 def maybe_sell(

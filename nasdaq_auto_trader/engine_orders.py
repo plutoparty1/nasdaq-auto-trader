@@ -1,7 +1,11 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import replace
+from pathlib import Path
 
+from .ai_agent_lens.entry_gate import EntryLensDecision, EntryLensFacts, evaluate_entry
+from .ai_agent_lens.guards import KillSwitchConfigError, KillSwitchMonitor
 from .automatic_buy_receipts import OrderHistorySource
 from .automatic_order_guard import (
     AutomaticOrderBlock,
@@ -21,7 +25,7 @@ from .config_manager import (
 from .daily_buy_objective import daily_buy_due
 from .engine_types import BrokerResponsePayload, JsonObject
 from .market_hours import EASTERN, regular_market_session
-from .models import AccountSnapshot, OrderRequest, Position, TradeDecision
+from .models import AccountSnapshot, Bar, OrderRequest, Position, TradeDecision
 from .production_policy import production_order_block
 from .safe_runtime import orders_locked
 
@@ -35,6 +39,10 @@ class EngineOrderMixin:
         *,
         daily_minimum_buy: bool = False,
         risk_per_share: float | None = None,
+        entry_bars: Sequence[Bar] | None = None,
+        entry_htf_bars: Sequence[Bar] | None = None,
+        entry_equity: float | None = None,
+        entry_lens_facts: EntryLensFacts | None = None,
     ) -> BrokerResponsePayload:
         """Submit an order only when the configured session gate permits it."""
 
@@ -80,6 +88,20 @@ class EngineOrderMixin:
                         )
                     )
                 return {"status": "blocked", "reason": "live_trading_disabled"}
+            if not self.config.live_environment_authorized:
+                if automatic_context is not None:
+                    self.automatic_order_guard.record_block(
+                        AutomaticBlockRequest(
+                            automatic_context,
+                            order,
+                            "live_environment_unauthorized",
+                        )
+                    )
+                return {
+                    "status": "blocked",
+                    "reason": "live_environment_unauthorized",
+                    "submitted_order": False,
+                }
             if not self.live_order_confirmation:
                 if automatic_context is not None:
                     self.automatic_order_guard.record_block(
@@ -184,6 +206,17 @@ class EngineOrderMixin:
                     permit, {"status": "blocked", "reason": production_reason},
                 )
             return {"status": "blocked", "reason": production_reason, "submitted_order": False}
+        order, lens_block = self._apply_kis_entry_lens(
+            order,
+            entry_bars,
+            entry_htf_bars,
+            entry_equity,
+            entry_lens_facts,
+        )
+        if lens_block is not None:
+            if permit is not None:
+                self.automatic_order_guard.finish(permit, lens_block)
+            return lens_block
         try:
             response = self.broker.submit_order(order)
         except BrokerOrderRejected as exc:
@@ -212,6 +245,62 @@ class EngineOrderMixin:
             "reason": f"order_response_not_submitted:{response_status}",
             "broker_response": response,
         }
+
+    def _apply_kis_entry_lens(
+        self,
+        order: OrderRequest,
+        entry_bars: Sequence[Bar] | None,
+        entry_htf_bars: Sequence[Bar] | None,
+        entry_equity: float | None,
+        entry_lens_facts: EntryLensFacts | None,
+    ) -> tuple[OrderRequest, JsonObject | None]:
+        """Shrink or veto a KIS buy. A disabled lens returns the original order."""
+
+        settings = self.config.ai_agent_lens
+        if not settings.enabled or self.config.broker != "kis" or order.side != "buy":
+            return order, None
+        facts = entry_lens_facts
+        if facts is None:
+            now = self._clock()
+            facts = EntryLensFacts(
+                equity_day=now.astimezone(EASTERN).date().isoformat(),
+                equity=entry_equity,
+                as_of=now,
+            )
+        elif facts.as_of is None or (facts.equity is None and entry_equity is not None):
+            now = facts.as_of or self._clock()
+            facts = EntryLensFacts(
+                equity_day=facts.equity_day or now.astimezone(EASTERN).date().isoformat(),
+                equity=entry_equity if facts.equity is None else facts.equity,
+                closed_trade_pnl=facts.closed_trade_pnl,
+                slippage_pct=facts.slippage_pct,
+                as_of=now,
+            )
+        monitor = getattr(self, "entry_lens_monitor", None)
+        if not isinstance(monitor, KillSwitchMonitor):
+            try:
+                monitor = KillSwitchMonitor(
+                    float(settings.daily_loss_limit_pct),
+                    float(settings.max_slippage_pct),
+                )
+            except (KillSwitchConfigError, TypeError, ValueError):
+                monitor = None
+            else:
+                self.entry_lens_monitor = monitor
+        decision = evaluate_entry(
+            settings,
+            side=order.side,
+            quantity=order.qty,
+            notional=order.notional,
+            bars=() if entry_bars is None else entry_bars,
+            htf_bars=entry_htf_bars,
+            symbol=order.symbol,
+            timeframe=self.config.timeframe,
+            facts=facts,
+            monitor=monitor,
+            journal_path=Path(settings.journal_path) if settings.journal_path else None,
+        )
+        return _order_after_lens(order, decision)
 
     def _settings_block_response(
         self,
@@ -261,3 +350,38 @@ class EngineOrderMixin:
             [*decision.reasons, "max_holding_minutes"],
             decision.risk_per_share,
         )
+
+
+def _order_after_lens(
+    order: OrderRequest,
+    decision: EntryLensDecision,
+) -> tuple[OrderRequest, JsonObject | None]:
+    if not decision.engaged:
+        return order, None
+    if not decision.allowed:
+        return order, {
+            "status": "blocked",
+            "reason": decision.reason,
+            "submitted_order": False,
+            "lens_verdict": decision.verdict,
+            "lens_kill_switch": decision.kill_switch,
+        }
+    if decision.quantity is not None:
+        if order.qty is None or decision.quantity > order.qty:
+            return order, {
+                "status": "blocked",
+                "reason": "lens_size_increase_rejected",
+                "submitted_order": False,
+                "lens_verdict": decision.verdict,
+            }
+        order = replace(order, qty=decision.quantity)
+    if decision.notional is not None:
+        if order.notional is None or decision.notional > order.notional:
+            return order, {
+                "status": "blocked",
+                "reason": "lens_size_increase_rejected",
+                "submitted_order": False,
+                "lens_verdict": decision.verdict,
+            }
+        order = replace(order, notional=decision.notional)
+    return order, None

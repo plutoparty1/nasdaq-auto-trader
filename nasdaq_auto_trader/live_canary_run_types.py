@@ -8,6 +8,7 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Protocol
 
+from .ai_agent_lens.entry_gate import EntryLensHooks
 from .brokers.common import BrokerOrderError, BrokerRequestError
 from .config import AppConfig
 from .live_canary_admin import windows_sid_sha256
@@ -57,6 +58,7 @@ class LiveCanaryRunRequest:
     clock: Callable[[], datetime] = lambda: datetime.now(UTC)
     sleeper: Callable[[float], None] = time.sleep
     session_provider: Callable[[datetime], MarketSession] = regular_market_session
+    entry_lens: EntryLensHooks | None = None
 
 
 @dataclass(frozen=True, slots=True)

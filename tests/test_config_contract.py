@@ -44,6 +44,7 @@ class ConfigContractTests(unittest.TestCase):
             "strategy": "not-object",
             "risk": 42,
             "trading_agents": False,
+            "ai_agent_lens": False,
         }
 
         for section, value in malformed_sections.items():

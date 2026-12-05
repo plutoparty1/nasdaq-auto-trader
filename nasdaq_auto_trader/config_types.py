@@ -42,3 +42,4 @@ class AppConfigDict(TypedDict):
     strategy: dict[str, Any]
     risk: dict[str, Any]
     trading_agents: dict[str, Any]
+    ai_agent_lens: dict[str, Any]
