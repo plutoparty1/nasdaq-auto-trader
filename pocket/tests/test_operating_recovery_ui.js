@@ -17,7 +17,7 @@ async function browser() {
   const query = selector => {
     if (!elements.has(selector)) elements.set(selector, {
       textContent: '', innerHTML: '', open: false, disabled: false,
-      classList: {add() {}, remove() {}}, showModal() {this.open = true;}, close() {this.open = false;},
+      classList: {add() {}, remove() {}}, contains() {return false;}, showModal() {this.open = true;}, close() {this.open = false;},
     });
     return elements.get(selector);
   };
@@ -128,4 +128,26 @@ test('stale fill history retains the rows and shows the last successful query', 
   app.populate({...expiryState, trade_history: {stale: false, checked_at: expiry}});
   assert.match(app.run('activity()'), /마지막 성공 조회/);
   assert.doesNotMatch(app.run('activity()'), /갱신하지 못했습니다/);
+});
+
+test('unmonitored positions show a warning banner only when active and fresh', async () => {
+  const app = await browser();
+  const active = {active: true, symbols: ['AGNC', 'ANGO'], reason: 'binding_changed', since: '2026-11-12T15:00:00Z'};
+  app.populate({...expiryState, automatic: {enabled: false, unmonitored_positions: active}});
+  const card = app.run('statusCard()');
+  assert.match(card, /role="alert"/);
+  assert.match(card, /보유 종목을 감시하는 자동 세션이 꺼져 있습니다.*AGNC, ANGO/);
+  assert.match(card, /설정·수수료·프로그램이 바뀌어 동의가 해제되었습니다/);
+  assert.match(card, /주문을 내지 않습니다/);
+
+  app.populate({...expiryState, automatic: {enabled: false, unmonitored_positions: {...active, active: false}}});
+  assert.doesNotMatch(app.run('statusCard()'), /unmonitored-positions/);
+  app.populate({...expiryState, automatic: {enabled: false}});
+  assert.doesNotMatch(app.run('statusCard()'), /unmonitored-positions/);
+  app.populate({...expiryState, stale: true, automatic: {enabled: false, unmonitored_positions: active}});
+  assert.doesNotMatch(app.run('statusCard()'), /unmonitored-positions/);
+  app.populate({...expiryState, automatic: {enabled: false, unmonitored_positions: {...active, symbols: ['<b>X</b>'], reason: 'unknown_new_code'}}});
+  const escaped = app.run('statusCard()');
+  assert.match(escaped, /&lt;b&gt;X&lt;\/b&gt;/);
+  assert.match(escaped, /자동 세션이 실행 중이 아닙니다/);
 });

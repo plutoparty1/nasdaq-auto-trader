@@ -194,7 +194,7 @@ class LiveWebService:
                 self.service.gate.set_submission_enabled(False)
             if terms_changed:
                 self.review = {}
-                if self.schedule:self.schedule.revoke()
+                if self.schedule:self.schedule.revoke('settings_changed')
             return self.status()
 
     def _order_check(self, order):
@@ -344,7 +344,7 @@ class LiveWebService:
                 equity=(checked.get('account') or {}).get('equity',self.account.equity)
                 self.store.begin_period(self.account_id,consent,equity)
             except Exception:
-                self.schedule.revoke()
+                self.schedule.revoke('period_start_failed')
                 raise
             self.last_block=""
             self.review = {}
@@ -360,7 +360,7 @@ class LiveWebService:
             if self.service:
                 self.service.shutdown()
             if self.schedule:
-                self.schedule.revoke()
+                self.schedule.revoke('user_turned_off')
             self.review = {}
             return self.status()
 
@@ -371,7 +371,7 @@ class LiveWebService:
         PocketSettings.parse({k:data.get(k) for k in ("commission_pct","minimum_fee_usd","sell_tax_pct")})
         with self.lock:
             if self.schedule:
-                self.schedule.revoke()
+                self.schedule.revoke('fee_profile_changed')
             result = self.service.configure_fee_profile(FeeScheduleInput(data["commission_pct"]/100,
                 data["minimum_fee_usd"], data["sell_tax_pct"]/100, str(data.get("source", ""))[:2000],
                 effective_from=str(data.get("effective_from", "")), effective_to=str(data.get("effective_to", ""))))
@@ -417,6 +417,7 @@ class LiveWebService:
             history = self.store.history(self.account_id) if self.account_id else []
             change = self.account.equity-history[0]["equity"] if history and self.account else None
             reasons = list(self.review.get("blockers", []))
+            from .pocket_schedule import idle_unmonitored
             automatic = self.schedule.status() if self.schedule else {"enabled": False}
             active_period=self.store.active_period(self.account_id,datetime.now(UTC)) if self.account_id else None
             if self.account_id and not active_period and not automatic.get("enabled"):
@@ -424,7 +425,8 @@ class LiveWebService:
                 if latest and datetime.fromisoformat(latest['expires_at']) <= datetime.now(UTC):
                     automatic={**automatic, "expired_at":latest['expires_at'],
                         "message":"30일 자동운용 기간이 끝났습니다."}
-            automatic={**automatic, "entries_enabled": bool(on and service_state.get("entries_enabled")),
+            automatic={**automatic, "unmonitored_positions": automatic.get("unmonitored_positions") or idle_unmonitored(),
+                       "entries_enabled": bool(on and service_state.get("entries_enabled")),
                        "entry_blockers": list(service_state.get("entry_blockers") or [])}
             reasons.extend(b for b in automatic.get("blockers", []) if b not in reasons)
             if (self.last_block and self.last_block not in reasons
@@ -497,19 +499,31 @@ class LiveWebService:
         except (AttributeError, OSError, ValueError):
             return {"status": "unavailable; new buys blocked"}
 
+    def _observe_unmonitored_positions(self):
+        # Evidence only (audit log + /api/state). It never places or changes orders, never touches
+        # consent, and a failure here must never be treated as a trading error (which revokes consent).
+        try:
+            if self.schedule:
+                self.schedule.observe_unmonitored(
+                    [p.get('symbol') for p in self.positions if (p.get('qty') or 0) > 0],
+                    self.service.controller.state == 'running')
+        except Exception:
+            pass
+
     def tick(self):
         if not self.service:return
         with self.lock:
             try:
                 if self.schedule:self.schedule.tick(self.stop_requested.is_set,
                     lambda:self.last_block or ("pocket_account_unavailable" if self.error else ""))
+                self._observe_unmonitored_positions()
                 status=self.service.status()
                 if status.get('authorization_warning'):
                     self.service.gate.set_submission_enabled(False)
                     self.service.shutdown()
                     from .market_hours import regular_market_session
                     if self.schedule and regular_market_session().is_open:
-                        self.schedule.revoke()
+                        self.schedule.revoke('authorization_condition_changed')
                         self.error='운영 승인 조건이 바뀌었습니다. 표시된 조건을 다시 확인해 주세요.'
                     return
                 if self.service.controller.is_due():
@@ -524,7 +538,7 @@ class LiveWebService:
                 if isinstance(exc,(PreOrderCycleError,TimeoutError,ConnectionError)):
                     self.error='조회가 지연되어 주문을 보류했습니다. 자동으로 다시 확인합니다.'
                 else:
-                    if self.schedule:self.schedule.revoke()
+                    if self.schedule:self.schedule.revoke('operating_error')
                     self.error='운영 오류로 주문을 중지했습니다. 진단 기록을 확인해 주세요.'
 
     def export_csv(self):
