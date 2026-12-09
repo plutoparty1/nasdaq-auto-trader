@@ -1,0 +1,2 @@
+pandas-market-calendars==5.3.1.2
+certifi==2026.7.22
