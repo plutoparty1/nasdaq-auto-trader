@@ -14,11 +14,56 @@ import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlencode, urlsplit
+from datetime import date
+import urllib.request
 
 from .pocket_live import LiveWebService
 
 ASSETS = Path(__file__).with_name("web_assets")
+# Realized P&L is read from the local read-only P&L sidecar. This server never
+# writes the ledger and never forwards tokens, cookies or broker credentials.
+PNL_UPSTREAM = "http://127.0.0.1:8766/api/pnl"
+PNL_UNAVAILABLE = "손익 데이터를 불러오지 못했습니다."
+PNL_MAX_BYTES = 5_000_000
+
+
+def _reject_constant(value):
+    raise ValueError("non-finite number")
+
+
+def pnl_view(query, opener=None, timeout=10):
+    """Return (status, payload) for GET /api/pnl. Read-only; failures degrade to 503."""
+    params = parse_qs(query or "")
+    values = {}
+    for key in ("from", "to"):
+        value = (params.get(key) or [""])[0]
+        if value:
+            try:
+                if len(value) != 10:
+                    raise ValueError(value)
+                date.fromisoformat(value)
+            except ValueError:
+                return 400, {"error": "날짜 형식을 확인해 주세요 (YYYY-MM-DD)."}
+        values[key] = value
+    if opener is None:
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({})).open
+    try:
+        request = urllib.request.Request(PNL_UPSTREAM + "?" + urlencode(values), method="GET",
+                                         headers={"Accept": "application/json"})
+        with opener(request, timeout=timeout) as response:
+            if getattr(response, "status", 200) != 200:
+                raise ValueError("upstream status")
+            body = response.read(PNL_MAX_BYTES + 1)
+        if len(body) > PNL_MAX_BYTES:
+            raise ValueError("upstream too large")
+        payload = json.loads(body, parse_constant=_reject_constant)
+        if not (isinstance(payload, dict) and isinstance(payload.get("totals"), dict)
+                and isinstance(payload.get("rows"), list)):
+            raise ValueError("upstream shape")
+        return 200, payload
+    except Exception:  # noqa: BLE001 - any sidecar problem is shown as unavailable
+        return 503, {"error": PNL_UNAVAILABLE}
 
 
 class PocketHTTPServer(ThreadingHTTPServer):
@@ -103,10 +148,14 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, self.server.service.status())
         elif path == "/api/export":
             self._send(200, self.server.service.export_csv(), "text/csv; charset=utf-8")
+        elif path == "/api/pnl":
+            status, payload = pnl_view(urlsplit(self.path).query)
+            self._send(status, payload)
         else:
             # An exact asset allowlist cannot expose database/config files or traversal paths.
             names = {"/": "index.html", "/index.html": "index.html", "/app.js": "app.js",
-                     "/styles.css": "styles.css", "/icon.svg": "icon.svg"}
+                     "/styles.css": "styles.css", "/icon.svg": "icon.svg",
+                     "/pnl.js": "pnl.js", "/pnl.css": "pnl.css"}
             filename = names.get(path)
             if filename is None or not (ASSETS / filename).is_file():
                 self._send(404, {"error": "페이지를 찾을 수 없습니다."})

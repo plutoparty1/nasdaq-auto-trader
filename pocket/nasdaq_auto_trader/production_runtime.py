@@ -14,7 +14,7 @@ from .config_settings import TradingSettings
 from .config_storage import load_or_create_settings
 from .gui_launcher import _read_dotenv
 
-BUILD_ID = "unmonitored-alert-20261209-v1"
+BUILD_ID = "pnl-overview-20261209-v1"
 STRATEGY_ID = "builtin_ai_volatility_target"
 STRATEGY_VERSION = "data-b230423351524f87-catalogue-v5"
 SPEC_DIGEST = "d2dd08f077a9d7d54d1771cdce798a0554737e4fd0b9ff1d866be3dba32b0729"
