@@ -226,6 +226,8 @@ class EngineCycleMixin(EngineAutomaticCycleMixin):
                         order, automatic_context, decision.latest_price,
                         daily_minimum_buy=(symbol == daily_minimum_symbol and order.side == "buy"),
                         risk_per_share=decision.risk_per_share,
+                        entry_bars=bars if order.side == "buy" else None,
+                        entry_equity=order_account.equity if order.side == "buy" else None,
                     )
                     record_submitted_order(
                         order,

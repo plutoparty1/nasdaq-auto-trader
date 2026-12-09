@@ -2,8 +2,12 @@ from __future__ import annotations
 
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
+from .ai_agent_lens.entry_gate import EntryLensHooks
+from .ai_agent_lens.guards import KillSwitchConfigError, KillSwitchMonitor
 from .brokers.kis_client import KISClient
+from .config import AiAgentLensSettings
 from .file_lock import FileLockTimeout, exclusive_file_lock
 from .live_canary_audit import BoundedCanaryAuditLog
 from .live_canary_arm import ArmEnvelope, ArmEnvelopeError, ArmValidationContext
@@ -120,6 +124,7 @@ def _run_locked(request: LiveCanaryRunRequest, broker: LiveCanaryBroker, paths: 
     next_scan = request.clock()
     next_position_check = next_scan
     universe = canary_universe(request.config.symbols)
+    lens_settings, entry_lens = _canary_entry_lens(request)
     loops = posts = 0
     while request.max_loops is None or loops < request.max_loops:
         now = request.clock()
@@ -241,7 +246,9 @@ def _run_locked(request: LiveCanaryRunRequest, broker: LiveCanaryBroker, paths: 
                 return _result(LiveCanaryStatus.MANUAL_RECONCILIATION_REQUIRED, "sell_post_outcome_unknown", state, loops, reconciliation.cancelled_orders, posts)
         elif now >= next_scan and state.mode is StateMode.ARMED:
             state, posted = maybe_buy(
-                state, broker, store, universe, session, now, audit, market_date
+                state, broker, store, universe, session, now, audit, market_date,
+                lens_settings=lens_settings,
+                entry_lens=entry_lens,
             )
             store.save(state)
             posts += posted
@@ -251,3 +258,28 @@ def _run_locked(request: LiveCanaryRunRequest, broker: LiveCanaryBroker, paths: 
         if request.max_loops is None or loops < request.max_loops:
             request.sleeper(CANARY_POLICY.price_poll_interval_seconds)
     return _result(LiveCanaryStatus.COMPLETED, "max_loops_reached", state, loops, reconciliation.cancelled_orders, posts)
+
+
+def _canary_entry_lens(
+    request: LiveCanaryRunRequest,
+) -> tuple[AiAgentLensSettings | None, EntryLensHooks | None]:
+    """Build the gate only when ``ai_agent_lens.enabled`` is true.
+
+    A disabled flag ignores any injected hooks, so the scan path stays the
+    same as a build that has no lens at all.
+    """
+
+    settings = request.config.ai_agent_lens
+    if not settings.enabled:
+        return None, None
+    if request.entry_lens is not None:
+        return settings, request.entry_lens
+    try:
+        monitor = KillSwitchMonitor(
+            float(settings.daily_loss_limit_pct),
+            float(settings.max_slippage_pct),
+        )
+    except (KillSwitchConfigError, TypeError, ValueError):
+        return settings, EntryLensHooks(config_error="lens_kill_switch_config_invalid")
+    journal = Path(settings.journal_path) if settings.journal_path else None
+    return settings, EntryLensHooks(monitor=monitor, journal_path=journal)

@@ -102,7 +102,11 @@ class EngineAIMixin:
         response = guard.response
         order = guard.order
         if order is not None and response is None:
-            response = self._submit_or_block_order(order)
+            response = self._submit_or_block_order(
+                order,
+                entry_bars=bars if order.side == "buy" else None,
+                entry_equity=order_account.equity if order.side == "buy" else None,
+            )
             record_submitted_order(order, response, self.trading_session_state, now)
 
         ai_log["recommendation"] = recommendation.to_dict()

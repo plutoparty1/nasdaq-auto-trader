@@ -74,5 +74,15 @@
     "memory_log_path": "logs/tradingagents/memory/trading_memory.md",
     "checkpoint_enabled": false,
     "debug": false
+  },
+  "ai_agent_lens": {
+    "enabled": false,
+    "journal_path": "",
+    "score_threshold": 70,
+    "chart_timeframe": "",
+    "htf_timeframe": "240",
+    "block_high_volatility": true,
+    "daily_loss_limit_pct": 2.0,
+    "max_slippage_pct": 0.5
   }
 }
