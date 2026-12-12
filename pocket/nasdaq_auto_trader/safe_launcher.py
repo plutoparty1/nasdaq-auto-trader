@@ -25,7 +25,6 @@ from nasdaq_auto_trader.safe_runtime import (
     sanitize_config,
     sanitize_settings,
 )
-from nasdaq_auto_trader.single_instance import SingleInstanceGuard
 
 EXPECTED_SPEC_DIGEST: Final = "d2dd08f077a9d7d54d1771cdce798a0554737e4fd0b9ff1d866be3dba32b0729"
 
@@ -130,6 +129,12 @@ def main(argv: list[str] | None = None) -> int:
     """Run only the isolated simulation GUI or its offline verification surface."""
     enable()
     action, output = parse_action(sys.argv[1:] if argv is None else argv)
+    if action == "gui":
+        print(
+            "데스크톱 GUI는 제거되었습니다. --runtime-check 또는 --replay만 사용할 수 있습니다.",
+            file=sys.stderr,
+        )
+        return 2
     app_dir = (Path(sys.executable).resolve().parent if getattr(sys, "frozen", False)
                else Path(__file__).resolve().parents[1])
     prepare_runtime(app_dir)
@@ -141,17 +146,11 @@ def main(argv: list[str] | None = None) -> int:
             raise RuntimeError("safe_release_replay_output_missing")
         run_replay(output, app_dir)
         return 0
-    from nasdaq_auto_trader.app_ui import launch_gui
-    config = load_effective_runtime(app_dir).config
-    guard = SingleInstanceGuard(app_dir / "simulation" / "safe-gui.lock")
-    if not guard.acquire():
-        raise RuntimeError("safe_release_duplicate_instance_blocked")
-    try:
-        launch_gui(config, config_path=app_dir / "config.safe.json",
-                   settings_path=app_dir / "trading_config.json", start_paused=True)
-    finally:
-        guard.release()
-    return 0
+    print(
+        "데스크톱 GUI는 제거되었습니다. --runtime-check 또는 --replay만 사용할 수 있습니다.",
+        file=sys.stderr,
+    )
+    return 2
 
 
 if __name__ == "__main__":

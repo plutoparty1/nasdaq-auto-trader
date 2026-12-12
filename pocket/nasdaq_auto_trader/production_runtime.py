@@ -12,7 +12,7 @@ from .config import AppConfig, load_config
 from .config_runtime import apply_settings_to_app_config
 from .config_settings import TradingSettings
 from .config_storage import load_or_create_settings
-from .gui_launcher import _read_dotenv
+from .env_file import read_dotenv
 
 BUILD_ID = "session-review-20261124-v1"
 STRATEGY_ID = "builtin_ai_volatility_target"
@@ -64,7 +64,7 @@ def load_runtime(app_dir: Path, original_data: Path, executable: Path | None = N
     source = Path(source_path.read_text(encoding="utf-8-sig").strip())
     values = {key: value for key, value in os.environ.items() if key.startswith("KIS_")}
     for path in (original_data / ".env", source.parent / ".env"):
-        for key, value in _read_dotenv(path).items():
+        for key, value in read_dotenv(path).items():
             if key.startswith("KIS_"):
                 values.setdefault(key, value)
     credentials = load_config(source, environ=values).kis

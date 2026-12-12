@@ -6,7 +6,7 @@ import io
 import json
 import math
 import threading
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -196,6 +196,70 @@ class LiveWebService:
                 self.review = {}
                 if self.schedule:self.schedule.revoke('settings_changed')
             return self.status()
+
+    def strategy_modes(self):
+        with self.lock:
+            return self._strategy_modes_locked()
+
+    def _strategy_modes_locked(self):
+        from .strategy_modes import load_strategy_modes, strategy_mode_view
+
+        runtime = getattr(self.service, "runtime", None) if self.service is not None else None
+        if runtime is None or not hasattr(runtime, "app_dir"):
+            return strategy_mode_view(connected=False, saved=None, strategy=None)
+        path = runtime.app_dir / "trading_config.json"
+        saved = None
+        if path.is_file():
+            try:
+                saved = load_strategy_modes(path)
+            except ValueError:
+                saved = None
+        strategy = getattr(getattr(runtime, "config", None), "strategy", None)
+        return strategy_mode_view(connected=True, saved=saved, strategy=strategy)
+
+    def configure_strategy_modes(self, payload):
+        from .strategy_modes import apply_strategy_modes, parse_strategy_mode_updates, save_strategy_modes
+
+        updates = parse_strategy_mode_updates(payload)
+        if self.service is None or not hasattr(getattr(self.service, "runtime", None), "app_dir"):
+            raise ValueError("운영 폴더의 trading_config.json에 연결한 뒤 바꿔 주세요.")
+        with self.lock:
+            controller = getattr(self.service, "controller", None)
+            if controller is not None and getattr(controller, "state", "") == "running":
+                raise ValueError("실거래를 끈 뒤 전략 모드를 바꿔 주세요.")
+            path = self.service.runtime.app_dir / "trading_config.json"
+            settings, changed = save_strategy_modes(path, updates)
+            if changed:
+                updated = apply_strategy_modes(self.service.runtime, settings)
+                self.service.runtime = updated
+                factory = getattr(self.service, "factory", None)
+                if factory is not None:
+                    factory.runtime = updated
+                self._install_controller_modes(controller, updated)
+                gate = getattr(self.service, "gate", None)
+                if gate is not None:
+                    gate.set_submission_enabled(False)
+                self.review = {}
+                if self.schedule:
+                    self.schedule.revoke("settings_changed")
+            return self.status()
+
+    @staticmethod
+    def _install_controller_modes(controller, runtime):
+        if controller is None:
+            return
+        flags = {
+            "etf_core_mode_enabled": runtime.settings.etf_core_mode_enabled,
+            "phase1_guard_enabled": runtime.settings.phase1_guard_enabled,
+        }
+        if getattr(controller, "trading_settings", None) is not None:
+            controller.trading_settings = replace(controller.trading_settings, **flags)
+        config = getattr(controller, "config", None)
+        if config is not None and getattr(config, "strategy", None) is not None:
+            controller.config = replace(config, strategy=replace(config.strategy, **flags))
+        base = getattr(controller, "base_config", None)
+        if base is not None and getattr(base, "strategy", None) is not None:
+            controller.base_config = replace(base, strategy=replace(base.strategy, **flags))
 
     def _order_check(self, order):
         if getattr(self, "stop_requested", None) and self.stop_requested.is_set():
@@ -491,6 +555,7 @@ class LiveWebService:
                 "cash_universe": getattr(getattr(getattr(self.service, 'factory', None), 'cached_market', None), 'cash_universe_report', None),
                 "health":self.health.snapshot(),
                 "research":self.research.status() if self.research else {'enabled':False},
+                "strategy_modes": self._strategy_modes_locked(),
                 "build_id":__import__('nasdaq_auto_trader.production_runtime',fromlist=['BUILD_ID']).BUILD_ID,
                 "last_trade_cycle":getattr(self.service.controller,'last_run_at',None).isoformat() if self.service and getattr(self.service.controller,'last_run_at',None) else '',
                 "next_trade_cycle":getattr(self.service.controller,'next_run_at',None).isoformat() if self.service and getattr(self.service.controller,'next_run_at',None) else '', 

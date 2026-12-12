@@ -15,7 +15,6 @@ from nasdaq_auto_trader.config_manager import (
 )
 from nasdaq_auto_trader.engine import TradingEngine
 from nasdaq_auto_trader.models import AccountSnapshot
-from nasdaq_auto_trader.settings_window_fields_advanced import SETTINGS_SECTIONS_ADVANCED
 from nasdaq_auto_trader.trading_agents import TradingAgentsAdvisor
 from nasdaq_auto_trader.trading_agents_types import TradingAgentsAnalysisResult
 from tests.ai_decision_fixtures import FakeBroker, MultiSymbolMarketData, compact_strategy
@@ -107,13 +106,6 @@ class AIFailureGuidanceTests(unittest.TestCase):
 
         self.assertEqual(result["response"]["reason"], "ai_provider_unavailable")
         self.assertEqual(result["ai_decision"]["error_code"], "ai_provider_unavailable")
-
-    def test_settings_label_identifies_ai_trading_supervisor(self):
-        section_title = SETTINGS_SECTIONS_ADVANCED[1][0]
-
-        self.assertIn("AI Trading Supervisor", section_title)
-        self.assertIn("선택 기능", section_title)
-
 
 if __name__ == "__main__":
     unittest.main()
