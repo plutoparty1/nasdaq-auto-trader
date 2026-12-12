@@ -6,10 +6,8 @@ import os
 import hashlib
 from datetime import UTC,datetime
 import json
-import mimetypes
 import secrets
 import threading
-import time
 import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer

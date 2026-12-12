@@ -13,7 +13,7 @@ from .config import AIQuantConfig, INSANE_SEARCH_PROVIDER
 from .research_models import ResearchContext, ResearchResult, SourceMetadata
 from .storage import safe_artifact_path
 from .strategy_schema import allowed_strategy_families
-from .types import JsonObject, JsonValue
+from .types import JsonValue
 
 
 class InsaneSearchRunner(Protocol):

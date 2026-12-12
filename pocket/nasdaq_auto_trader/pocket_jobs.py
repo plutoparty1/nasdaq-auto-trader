@@ -6,7 +6,6 @@ import threading
 import time
 from dataclasses import replace
 from datetime import UTC,datetime,timedelta
-from pathlib import Path
 from .market_hours import regular_market_session,latest_completed_market_date
 
 class BackgroundJobs:

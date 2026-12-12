@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
-from typing import Any
 
 from .day_trade_pricing import _unique_symbols
 from .day_trade_types import CandidateEvaluation, DayTradeDataClient, DayTradePlan, JsonObject

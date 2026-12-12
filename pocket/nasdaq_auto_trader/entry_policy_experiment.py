@@ -16,7 +16,6 @@ from .entry_policy_experiment_models import (
     parse_policy,
 )
 from .models import Bar, Position, TradeDecision
-from .strategy import TechnicalStrategy
 from .legacy_research_strategy import LegacyResearchStrategy
 from .strategy_config import StrategyConfig
 

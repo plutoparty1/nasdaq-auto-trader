@@ -3,7 +3,7 @@
 Plans preserve original marks and allowed losses. Only proven settlement cash
 offsets change valuation. Unmanaged, expired and genuine loss halts stay in place.
 """
-from datetime import datetime,timezone
+from datetime import datetime
 from decimal import Decimal
 import hashlib,json,sqlite3
 from zoneinfo import ZoneInfo

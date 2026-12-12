@@ -23,7 +23,6 @@ Known, intentional differences from the TradingView display:
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass
 from typing import Any, Sequence
 
@@ -423,12 +422,6 @@ class AiAgentLens:
             )
             for index in range(len(series))
         ]
-
-
-def packet_json(packet: dict[str, Any]) -> str:
-    """Serialize a packet. ``None`` becomes JSON null and NaN is rejected."""
-
-    return json.dumps(packet, sort_keys=True, allow_nan=False, separators=(",", ":"))
 
 
 def _packet(
