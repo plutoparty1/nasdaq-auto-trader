@@ -79,6 +79,8 @@ class TradingSettings:
     cooldown_enabled: bool = False
     cooldown_minutes: int = 0
     market_open_wait_minutes: int = 0
+    phase1_guard_enabled: bool = False
+    etf_core_mode_enabled: bool = False
     market_close_stop_minutes: int = 10
     telegram_enabled: bool = False
     discord_enabled: bool = False

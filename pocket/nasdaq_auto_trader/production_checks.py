@@ -19,7 +19,7 @@ from .live_canary_preflight import KISPreflightTransportClient
 from .live_session_authorization import LIVE_SESSION_CONFIRMATION
 from .market_hours import EASTERN, regular_market_session
 from .models import OrderRequest
-from .production_account import ProductionUSDClient, usd_account_snapshot, usd_settlement_snapshot
+from .production_account import ProductionUSDClient, usd_settlement_snapshot
 from .production_authorization import ProductionBinding
 from .production_fees import load_fee_schedule
 from .production_ownership import (
@@ -29,7 +29,6 @@ from .production_ownership import (
 )
 from .production_runtime import (
     BUILD_ID,
-    SPEC_DIGEST,
     STRATEGY_ID,
     STRATEGY_VERSION,
     ProductionRuntime,

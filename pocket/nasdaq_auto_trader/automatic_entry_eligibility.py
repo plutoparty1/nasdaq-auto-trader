@@ -16,6 +16,7 @@ from .config_manager import (
 )
 from .daily_buy_objective import daily_minimum_decision
 from .entry_pricing import price_entry_decision
+from .etf_core_mode import buy_gate, core_buy_order, core_risk_limits, is_core_entry
 from .models import AccountSnapshot, Bar, Position
 from .risk import RiskManager, RiskConfig
 from .strategy import TechnicalStrategy
@@ -59,6 +60,7 @@ class EntryEligibilityContext:
     risk_factory: Callable[[RiskConfig], RiskManager] | None = None
     entry_quotes: Mapping[str, tuple[float, float]] = field(default_factory=dict)
     cost_checker: Callable | None = None
+    market_regime: Callable[[], bool | None] | None = None
 
     def evaluate(
         self,
@@ -67,7 +69,7 @@ class EntryEligibilityContext:
         risk_limits: AutomaticRiskLimits,
         now: datetime,
     ) -> EntryEligibilityResult:
-        strategy = TechnicalStrategy(config.strategy)
+        strategy = TechnicalStrategy(config.strategy, market_regime=self.market_regime)
         risk = self.risk_factory(config.risk) if self.risk_factory else RiskManager(config.risk)
         eligible: set[str] = set()
         warnings: list[str] = []
@@ -89,9 +91,14 @@ class EntryEligibilityContext:
                         + ",".join(decision.reasons)
                     )
                 case "buy":
-                    if risk.build_order(
-                        decision, self.account, position, decision.latest_price,
-                    ) is None:
+                    core_entry = is_core_entry(config.strategy, symbol, decision)
+
+                    def size(snapshot: AccountSnapshot):
+                        if core_entry:
+                            return core_buy_order(config.strategy, decision, snapshot, position)
+                        return risk.build_order(decision, snapshot, position, decision.latest_price)
+
+                    if size(self.account) is None:
                         warnings.append(f"entry_risk_capacity:{symbol}")
                         continue
                     account = self.account
@@ -103,13 +110,18 @@ class EntryEligibilityContext:
                         except (BrokerRequestError, OSError):
                             warnings.append(f"entry_buying_power_unavailable:{symbol}")
                             continue
-                    order = risk.build_order(
-                        decision, account, position, decision.latest_price,
-                    )
+                    order = size(account)
                     if order is None:
                         warnings.append(f"entry_risk_capacity:{symbol}")
                         continue
-                    if self.cost_checker is not None:
+                    order, core_reason = buy_gate(
+                        config.strategy, symbol, order, decision.latest_price,
+                        min(account.cash, account.buying_power), position, None,
+                    )
+                    if core_reason or order is None:
+                        warnings.append(f"entry_etf_core:{symbol}:{core_reason}")
+                        continue
+                    if self.cost_checker is not None and not core_entry:
                         reason = self.cost_checker(decision, bars, order, account, self.entry_quotes.get(symbol))
                         if reason:
                             warnings.append(f"entry_cost:{symbol}:{reason}")
@@ -131,7 +143,7 @@ class EntryEligibilityContext:
                             continue
                     _, reason = CycleReservationLedger().apply_limits(
                         order, decision, decision.latest_price, self.account,
-                        dict(self.positions), risk_limits,
+                        dict(self.positions), core_risk_limits(risk_limits) if core_entry else risk_limits,
                         session.buy_count + session.sell_count,
                         session.starting_equity,
                         integer_quantity_enabled=config.risk.integer_quantity_enabled,

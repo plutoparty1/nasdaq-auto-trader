@@ -16,7 +16,9 @@ from .indicators import (
     sma,
     stochastic_oscillator,
 )
+from .etf_core_mode import core_decision, core_protective_exit, holds_without_tight_stops
 from .models import Bar, Position, TradeDecision
+from .phase1_guard import RegimeProvider, entry_block_reason, exit_reason
 from .strategy_config import StrategyConfig
 from .strategy_stop_risk import planned_stop_distance
 
@@ -24,8 +26,10 @@ from .strategy_stop_risk import planned_stop_distance
 class TechnicalStrategy:
     """Blend trend, momentum, mean-reversion, breakout, and volatility rules."""
 
-    def __init__(self, config: StrategyConfig | None = None) -> None:
+    def __init__(self, config: StrategyConfig | None = None,
+                 market_regime: RegimeProvider | None = None) -> None:
         self.config = config or StrategyConfig()
+        self.market_regime = market_regime
 
     def decide(
         self,
@@ -47,6 +51,10 @@ class TechnicalStrategy:
         if not isfinite(latest_price) or latest_price <= 0:
             return TradeDecision(symbol, "hold", 0, 0, ["invalid_price"])
 
+        core = core_decision(self.config, symbol, latest_price, position)
+        if core is not None:
+            return core
+
         minimum_bars = self._minimum_bars()
         if len(bars) < minimum_bars:
             return TradeDecision(symbol, "hold", 0, latest_price, ["not_enough_data"])
@@ -62,6 +70,9 @@ class TechnicalStrategy:
             )
 
         if position is None and buy_score >= self.config.buy_score:
+            blocked = entry_block_reason(self.config, bars, latest_price, self.market_regime)
+            if blocked is not None:
+                return TradeDecision(symbol, "hold", buy_score, latest_price, [*buy_reasons, blocked])
             return TradeDecision(
                 symbol,
                 "buy",
@@ -126,6 +137,8 @@ class TechnicalStrategy:
             return TradeDecision(symbol, "hold", 0, 0, ["invalid_price"])
         if not isfinite(entry) or entry <= 0:
             return TradeDecision(symbol, "hold", 0, latest_price, ["invalid_entry_price"])
+        if holds_without_tight_stops(self.config, symbol):
+            return core_protective_exit(self.config, symbol, position, latest_price)
         if latest_price <= entry * (1 - self.config.stop_loss_pct):
             return TradeDecision(symbol, "sell", 99, latest_price, ["fixed_stop_loss"])
         if latest_price >= entry * (1 + self.config.take_profit_pct):
@@ -150,6 +163,10 @@ class TechnicalStrategy:
                 latest_price,
                 ["trailing_profit_protection"],
             )
+
+        phase1_reason = exit_reason(self.config, bars, position, latest_price)
+        if phase1_reason is not None:
+            return TradeDecision(symbol, "sell", 97, latest_price, [phase1_reason])
 
         if len(bars) >= self.config.atr_period + 1:
             atr_value = atr(bars, self.config.atr_period)

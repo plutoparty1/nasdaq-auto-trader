@@ -3,11 +3,11 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 from dataclasses import replace
-from datetime import UTC, date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 from .market_hours import EASTERN, latest_completed_market_date
 from .models import Bar, TradeDecision
-from .session_claims import ClaimStatus, SignalKey
+from .session_claims import SignalKey
 from .trading_session_store import SessionStoreError, TradingSessionStore
 
 

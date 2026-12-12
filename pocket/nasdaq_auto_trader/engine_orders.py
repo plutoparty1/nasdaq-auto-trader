@@ -24,6 +24,8 @@ from .engine_types import BrokerResponsePayload, JsonObject
 from .market_hours import EASTERN, regular_market_session
 from .live_authorization import broker_authorization_digest
 from .models import AccountSnapshot, OrderRequest, Position, TradeDecision
+from .etf_core_mode import EtfCoreOrderLedger, buy_gate, etf_core_enabled, holds_without_tight_stops, is_core_symbol
+from .phase1_guard import time_stop_due
 from .production_policy import production_order_block
 from .safe_runtime import orders_locked
 from .session_claims import AcceptedSellReceipt
@@ -283,6 +285,17 @@ class EngineOrderMixin:
         """Turn a hold decision into sell when the GUI session hold timer expires."""
 
         settings = self.trading_settings
+        if holds_without_tight_stops(self.config.strategy, symbol):
+            return decision
+        if (
+            settings is not None and position is not None and position.qty > 0
+            and decision.action != "sell"
+            and time_stop_due(self.config.strategy, self.trading_session_state.held_minutes(symbol, self._clock()))
+        ):
+            return TradeDecision(
+                symbol, "sell", max(decision.score, 91), decision.latest_price,
+                [*decision.reasons, "phase1_time_stop"], decision.risk_per_share,
+            )
         if (
             settings is None
             or not settings.time_based_sell_enabled
@@ -302,3 +315,42 @@ class EngineOrderMixin:
             [*decision.reasons, "max_holding_minutes"],
             decision.risk_per_share,
         )
+
+    def _etf_core_ledger(self) -> EtfCoreOrderLedger:
+        ledger = getattr(self, "_etf_core_order_ledger", None)
+        if ledger is None:
+            store = getattr(getattr(self, "automatic_order_guard", None), "session_store", None)
+            path = getattr(store, "path", None)
+            ledger = EtfCoreOrderLedger(path.with_name("etf_core_order_ledger.json") if path is not None else None)
+            self._etf_core_order_ledger = ledger
+        return ledger
+
+    def _etf_core_order_gate(
+        self,
+        symbol: str,
+        decision: TradeDecision,
+        order: OrderRequest | None,
+        account: AccountSnapshot,
+        position: Position | None,
+    ) -> tuple[TradeDecision, OrderRequest | None]:
+        """ETF core whitelist, whole-share cash+fee and monthly turnover gate (buys only)."""
+
+        strategy = self.config.strategy
+        if order is None or order.side != "buy" or not etf_core_enabled(strategy):
+            return decision, order
+        gated, reason = buy_gate(
+            strategy, symbol, order, decision.latest_price,
+            min(account.cash, account.buying_power), position,
+            self._etf_core_ledger().count(self._clock()),
+            self._etf_core_ledger().days_since_sell(self._clock()),
+        )
+        if reason:
+            return replace(decision, action="hold", reasons=[*decision.reasons, reason]), None
+        return decision, gated
+
+    def _etf_core_record(self, order: OrderRequest | None, response: BrokerResponsePayload | None) -> None:
+        if order is None or response is None or not is_core_symbol(self.config.strategy, order.symbol):
+            return
+        if broker_response_submitted(response) or response.get("broker_submitted") is True \
+                or response.get("status") == "dry_run":
+            self._etf_core_ledger().record(self._clock(), order.side)

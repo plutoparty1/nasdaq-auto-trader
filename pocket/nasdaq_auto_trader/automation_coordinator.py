@@ -4,7 +4,7 @@ from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 
 from .market_hours import regular_market_session
-from .operating_state import OperatingState, OperatingStateStore, RuntimeState
+from .operating_state import OperatingState, OperatingStateStore
 
 
 @dataclass(frozen=True, slots=True)

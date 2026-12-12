@@ -1,5 +1,6 @@
 """Entry cost checks before selection, before sizing, and before submission."""
 from __future__ import annotations
+from .etf_core_mode import core_buy_order, is_core_symbol
 
 from dataclasses import replace
 
@@ -42,6 +43,8 @@ class EngineCostPolicyMixin:
     def _entry_order_cost_check(self, decision, bars, order, account):
         if order is None or order.side != "buy" or getattr(self, "execution_cost_model", None) is None:
             return ""
+        if is_core_symbol(self.config.strategy, order.symbol):
+            return ""
         quote = self._entry_cost_quotes.get(order.symbol)
         if quote is None:
             return "entry_cost_quote_unavailable"
@@ -62,6 +65,12 @@ class EngineCostPolicyMixin:
             account, _ = self._account_for_order(account, order.symbol, quote.ask)
             positions = self._load_positions(refresh=True)
             decision = TradeDecision(order.symbol, "buy", 0, quote.ask, [], quote.ask * self.config.strategy.stop_loss_pct)
+            if is_core_symbol(self.config.strategy, order.symbol):
+                allowed = core_buy_order(self.config.strategy, decision, account, positions.get(order.symbol))
+                if allowed is None or (allowed.qty or 0) < (order.qty or 0):
+                    return order, "entry_cost_capacity_changed"
+                self._entry_cost_quotes[order.symbol] = quote
+                return replace(order, type="limit", limit_price=quote.ask), ""
             allowed = self.risk_manager.build_order(decision, account, positions.get(order.symbol), quote.ask)
             if allowed is None or (allowed.qty or 0) < (order.qty or 0):
                 return order, "entry_cost_capacity_changed"

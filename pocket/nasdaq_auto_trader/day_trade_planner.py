@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from pathlib import Path
-
 from .day_trade_candidate import DayTradeCandidateMixin
 from .day_trade_plan import DayTradePlanMixin
 from .day_trade_store import OrderRecordStore

@@ -5,7 +5,7 @@ from __future__ import annotations
 import importlib
 import re
 from pathlib import Path
-from typing import Any, Callable, Final, assert_never
+from typing import Any, Final, assert_never
 
 from .models import TradeDecision
 from .trading_agents_types import (

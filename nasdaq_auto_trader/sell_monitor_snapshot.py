@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 
-from .models import AccountSnapshot, Position
 from .sell_monitor_math import _first_float
 from .sell_monitor_types import JsonObject, SellMonitorResult, SellSnapshot
 

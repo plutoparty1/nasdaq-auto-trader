@@ -25,6 +25,7 @@ from nasdaq_auto_trader.automatic_selection_data import (
 )
 from nasdaq_auto_trader.brokers.common import BrokerRequestError
 from nasdaq_auto_trader.config import AppConfig
+from nasdaq_auto_trader.etf_core_mode import etf_core_enabled
 from nasdaq_auto_trader.models import Bar
 from nasdaq_auto_trader.quant_data.market_quality import filter_tradeable_symbols
 from nasdaq_auto_trader.quant_data.symbol_selector import (
@@ -116,6 +117,9 @@ def prepare_automatic_selection(
             freshness.warnings,
         )
         return AutomaticSelectionResult(report, {})
+    if request.entry_context is not None and etf_core_enabled(config.strategy):
+        from nasdaq_auto_trader.etf_core_selection import prepare_core_selection
+        return prepare_core_selection(request, snapshot, resolution, risk_limits, freshness.warnings)
     daily_minimum_due = bool(
         request.entry_context is not None and request.entry_context.daily_minimum_due
     )

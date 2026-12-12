@@ -134,6 +134,7 @@ class EngineAutomaticCycleMixin:
                             daily_minimum_due=objective.due,
                             risk_factory=lambda _config: self.risk_manager,
                             cost_checker=self._selection_cost_check if getattr(self, "execution_cost_model", None) is not None else None,
+                            market_regime=self._phase1_market_regime,
                         )
                     ),
                 )

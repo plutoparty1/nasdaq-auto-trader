@@ -76,7 +76,7 @@ class TradingEngine(
         validate_trading_mode(config)
         self.config = config
         self.production_order_gate = production_order_gate
-        self.strategy = TechnicalStrategy(config.strategy)
+        self.strategy = TechnicalStrategy(config.strategy, market_regime=self._phase1_market_regime)
         self.risk_manager = RiskManager(config.risk)
         self.trading_agents = TradingAgentsAdvisor(config.trading_agents)
         self._account = account

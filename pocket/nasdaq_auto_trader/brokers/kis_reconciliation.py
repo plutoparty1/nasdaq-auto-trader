@@ -9,6 +9,7 @@ from math import isfinite
 from ..live_canary_lease import broker_submission_guard
 from ..live_canary_policy import CANARY_POLICY
 from ..models import OrderSide
+from .kis_exchange import order_exchange
 from .common import BrokerRequestError, JsonObject, _first_float, _format_price
 from .kis_history import history_status, history_submitted_at, is_original_order
 
@@ -122,7 +123,7 @@ class KISReconciliationMixin:
                 body={
                     "CANO": self.credentials.account_no,
                     "ACNT_PRDT_CD": self.credentials.account_product_code,
-                    "OVRS_EXCG_CD": self.credentials.order_exchange_code,
+                    "OVRS_EXCG_CD": order_exchange(self.credentials, order.symbol),
                     "PDNO": order.symbol,
                     "ORGN_ODNO": order.order_id,
                     "RVSE_CNCL_DVSN_CD": "02",
