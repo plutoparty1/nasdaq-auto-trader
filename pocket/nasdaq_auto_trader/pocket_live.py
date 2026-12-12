@@ -210,8 +210,12 @@ class LiveWebService:
             from .production_fees import load_fee_schedule
             settings = self.settings()
             risk = BudgetRiskManager(self.service.runtime.config.risk,settings).config
+            from .etf_core_mode import is_core_symbol
+            from .strategy_config import StrategyConfig
+            strategy = getattr(self.service.runtime.config, "strategy", None)
+            core = isinstance(strategy, StrategyConfig) and is_core_symbol(strategy, order.symbol)
             price, qty = order.limit_price, order.qty
-            if price is None or qty is None or isinstance(price, bool) or isinstance(qty, bool) or not math.isfinite(price) or not math.isfinite(qty) or not settings.min_price_usd <= price <= settings.max_price_usd or qty <= 0 or qty != int(qty):
+            if price is None or qty is None or isinstance(price, bool) or isinstance(qty, bool) or not math.isfinite(price) or not math.isfinite(qty) or not (core or settings.min_price_usd <= price <= settings.max_price_usd) or qty <= 0 or qty != int(qty):
                 return "pocket_price_or_quantity"
             fees = load_fee_schedule(self.service.runtime)
             if fees is None:
@@ -233,10 +237,17 @@ class LiveWebService:
             entry_fee = cents(max(amount * fees.commission_rate, fees.minimum_fee_usd), up=True)
             exposure = sum(p.market_value for p in positions.values())
             from .pocket_policy import POCKET_MAX_OPEN_POSITIONS
-            maximum = cash_budget.view(risk, exposure_usd=exposure)["max_entry_including_fee_usd"]
-            if ((not risk.cash_only_portfolio and len(positions) >= POCKET_MAX_OPEN_POSITIONS)
-                    or order.symbol in positions or amount + entry_fee > maximum):
-                return "pocket_budget_exceeded"
+            if core:
+                # ETF core: whole shares within cash minus a buffer, never adding to a held ETF.
+                spendable = min(cash_budget.cash_usd, cash_budget.spendable_usd)
+                buffer = cash_budget.capital_usd * strategy.etf_core_cash_buffer_pct
+                if order.symbol in positions or amount + entry_fee > spendable - buffer:
+                    return "pocket_budget_exceeded"
+            else:
+                maximum = cash_budget.view(risk, exposure_usd=exposure)["max_entry_including_fee_usd"]
+                if ((not risk.cash_only_portfolio and len(positions) >= POCKET_MAX_OPEN_POSITIONS)
+                        or order.symbol in positions or amount + entry_fee > maximum):
+                    return "pocket_budget_exceeded"
             now = datetime.now(UTC)
             reason = self.store.loss_block(self.account_id, account.equity, None, now)
             if reason:

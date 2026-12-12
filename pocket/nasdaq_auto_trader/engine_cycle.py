@@ -1,4 +1,5 @@
 from __future__ import annotations
+from .etf_core_mode import core_buy_order, core_risk_limits, is_core_entry
 
 from dataclasses import asdict, replace
 
@@ -185,14 +186,19 @@ class EngineCycleMixin(EngineAutomaticCycleMixin):
                 )
             order_account = reservations.adjusted_account(order_account)
             risk_manager = self.risk_manager
-            order = risk_manager.build_order(
-                decision,
-                order_account,
-                position,
-                decision.latest_price,
-            )
+            core_entry = is_core_entry(self.config.strategy, symbol, decision)
+            if core_entry:
+                order = core_buy_order(self.config.strategy, decision, order_account, position)
+            else:
+                order = risk_manager.build_order(
+                    decision,
+                    order_account,
+                    position,
+                    decision.latest_price,
+                )
             if order is None and decision.action == "buy":
                 decision = replace(decision, action="hold", reasons=[*decision.reasons, "entry_risk_capacity"])
+            decision, order = self._etf_core_order_gate(symbol, decision, order, order_account, position)
             cost_reason = self._entry_order_cost_check(decision, signal_bars, order, order_account)
             if cost_reason:
                 decision = replace(decision, action="hold", reasons=[*decision.reasons, cost_reason])
@@ -227,7 +233,7 @@ class EngineCycleMixin(EngineAutomaticCycleMixin):
                         decision.latest_price,
                         account,
                         positions,
-                        automatic_risk_limits,
+                        core_risk_limits(automatic_risk_limits) if core_entry else automatic_risk_limits,
                         self.trading_session_state.buy_count
                         + self.trading_session_state.sell_count,
                         self.trading_session_state.starting_equity,
@@ -264,6 +270,7 @@ class EngineCycleMixin(EngineAutomaticCycleMixin):
                         self.trading_session_state,
                         self._clock(),
                     )
+                    self._etf_core_record(order, response)
                     submitted = broker_response_submitted(response) or (
                         response.get("broker_submitted") is True
                     )

@@ -42,3 +42,24 @@ class StrategyConfig:
     corrected_exits: bool = False
     atr_stop_floor_pct: float = 0.0
     atr_take_profit_floor_pct: float = 0.0
+    # Phase 1 loss containment (opt-in; off keeps legacy behaviour unchanged).
+    phase1_guard_enabled: bool = False
+    phase1_regime_symbol: str = "QQQ"
+    phase1_regime_sma: int = 200
+    phase1_roundtrip_cost_pct: float = 0.009
+    phase1_min_move_cost_multiple: float = 3.0
+    phase1_atr_stop_multiplier: float = 2.0
+    phase1_atr_trail_multiplier: float = 3.0
+    phase1_surge_window: int = 20
+    phase1_max_daily_surge_pct: float = 0.15
+    phase1_max_holding_days: int = 28
+    phase1_market_open_wait_minutes: int = 30
+    # Low-turnover ETF core mode (opt-in; off keeps legacy behaviour unchanged).
+    etf_core_mode_enabled: bool = False
+    etf_core_symbols: tuple[str, ...] = ("SPYM",)
+    etf_core_fee_rate: float = 0.0045
+    etf_core_max_orders_per_month: int = 2
+    etf_core_hold_without_tight_stops: bool = True
+    etf_core_catastrophe_stop_pct: float = 0.25
+    etf_core_reentry_cooldown_days: int = 30
+    etf_core_cash_buffer_pct: float = 0.02

@@ -31,6 +31,32 @@ class EnginePortfolioMixin:
             self.config.bar_limit,
         )
 
+    def _phase1_market_regime(self) -> bool | None:
+        """Benchmark daily regime for Phase 1 entries; None (blocks entries) on any failure."""
+        from .operational_signal_gate import prepare_completed_bars
+        from .phase1_guard import benchmark_regime_ok
+
+        strategy = self.config.strategy
+        clock = getattr(self, "_clock", None)
+        now = clock() if clock is not None else datetime.now(timezone.utc)
+        cache = getattr(self, "_phase1_regime_cache", None)
+        key = now.date().isoformat()
+        if cache is not None and cache[0] == key:
+            return cache[1]
+        symbol = strategy.phase1_regime_symbol
+        try:
+            start = now - timedelta(days=max(strategy.phase1_regime_sma * 2, 400))
+            bars = self.market_data.get_stock_bars(
+                [symbol], "1Day", start.date().isoformat(), now.date().isoformat(),
+                strategy.phase1_regime_sma + 60,
+            ).get(symbol, [])
+            state = benchmark_regime_ok(prepare_completed_bars(bars, "1Day", now), strategy.phase1_regime_sma)
+        except Exception:  # noqa: BLE001 - any data failure must block entries
+            return None
+        if state is not None:
+            self._phase1_regime_cache = (key, state)
+        return state
+
     def _data_symbols(self) -> list[str]:
         if self.trading_settings is None or not ai_features_enabled(self.trading_settings):
             return self.config.symbols

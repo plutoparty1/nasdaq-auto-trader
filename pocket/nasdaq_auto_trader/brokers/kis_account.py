@@ -4,6 +4,7 @@ from math import isfinite
 
 from ..models import AccountSnapshot, Position
 from ..live_canary_policy import CANARY_POLICY
+from .kis_exchange import order_exchange
 from .common import BrokerRequestError, JsonObject, _first_float, _format_price
 
 
@@ -141,7 +142,7 @@ class KISAccountMixin:
             params={
                 "CANO": self.credentials.account_no,
                 "ACNT_PRDT_CD": self.credentials.account_product_code,
-                "OVRS_EXCG_CD": self.credentials.order_exchange_code,
+                "OVRS_EXCG_CD": order_exchange(self.credentials, symbol),
                 "OVRS_ORD_UNPR": _format_price(price),
                 "ITEM_CD": symbol,
             },

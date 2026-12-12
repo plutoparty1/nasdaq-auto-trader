@@ -6,6 +6,7 @@ from math import floor, isfinite
 from ..models import OrderRequest
 from ..live_canary_lease import broker_submission_guard
 from .common import BrokerOrderError, JsonObject
+from .kis_exchange import order_exchange
 from .kis_pricing import normalize_kis_limit_price
 
 
@@ -41,7 +42,7 @@ class KISOrderMixin:
         body = {
             "CANO": self.credentials.account_no,
             "ACNT_PRDT_CD": self.credentials.account_product_code,
-            "OVRS_EXCG_CD": self.credentials.order_exchange_code,
+            "OVRS_EXCG_CD": order_exchange(self.credentials, order.symbol),
             "PDNO": order.symbol,
             "ORD_QTY": str(qty),
             "OVRS_ORD_UNPR": str(normalized_price),

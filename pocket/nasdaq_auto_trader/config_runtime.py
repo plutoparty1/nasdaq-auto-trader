@@ -9,6 +9,9 @@ from .config_validation import _ai_features_enabled, _normalized_tickers
 from .market_hours import EASTERN, regular_market_session
 from .models import AccountSnapshot, OrderRequest, Position
 from .safe_runtime import orders_locked, sanitize_config, sanitize_settings
+from .strategy_config import StrategyConfig
+
+PHASE1_DEFAULTS = StrategyConfig()
 
 
 def apply_settings_to_app_config(
@@ -49,6 +52,8 @@ def apply_settings_to_app_config(
         trailing_stop_pct=settings.trailing_stop_rate / 100,
         time_based_sell_enabled=settings.time_based_sell_enabled,
         max_holding_minutes=settings.max_holding_minutes,
+        phase1_guard_enabled=settings.phase1_guard_enabled or base_config.strategy.phase1_guard_enabled,
+        etf_core_mode_enabled=settings.etf_core_mode_enabled or base_config.strategy.etf_core_mode_enabled,
     )
     risk = replace(
         base_config.risk,
@@ -213,8 +218,11 @@ def _market_time_buy_block(settings: TradingSettings, now: datetime) -> str | No
     opens_at = datetime.fromisoformat(session.opens_at)
     closes_at = datetime.fromisoformat(session.closes_at)
 
-    if settings.market_open_wait_minutes > 0:
-        if market_now < opens_at + timedelta(minutes=settings.market_open_wait_minutes):
+    open_wait = settings.market_open_wait_minutes
+    if settings.phase1_guard_enabled:
+        open_wait = max(open_wait, PHASE1_DEFAULTS.phase1_market_open_wait_minutes)
+    if open_wait > 0:
+        if market_now < opens_at + timedelta(minutes=open_wait):
             return "market_open_wait_active"
     if settings.market_close_stop_minutes > 0:
         if market_now >= closes_at - timedelta(minutes=settings.market_close_stop_minutes):

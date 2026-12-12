@@ -5,6 +5,7 @@ from math import isfinite
 
 from ..live_canary_policy import CANARY_POLICY
 from ..models import Bar
+from .kis_exchange import price_exchange
 from .common import (
     BrokerOrderError,
     BrokerRequestError,
@@ -125,7 +126,7 @@ class KISMarketDataMixin:
                 tr_id="HHDFS76240000",
                 params={
                     "AUTH": "",
-                    "EXCD": self.credentials.price_exchange_code,
+                    "EXCD": price_exchange(self.credentials, symbol),
                     "SYMB": symbol,
                     "GUBN": "0",
                     "BYMD": end_date,
@@ -150,7 +151,7 @@ class KISMarketDataMixin:
             tr_id="HHDFS00000300",
             params={
                 "AUTH": "",
-                "EXCD": self.credentials.price_exchange_code,
+                "EXCD": price_exchange(self.credentials, symbol),
                 "SYMB": symbol,
             },
         )
@@ -171,7 +172,7 @@ class KISMarketDataMixin:
             tr_id="HHDFS76200200",
             params={
                 "AUTH": "",
-                "EXCD": self.credentials.price_exchange_code,
+                "EXCD": price_exchange(self.credentials, symbol),
                 "SYMB": symbol,
             },
         )
@@ -186,7 +187,7 @@ class KISMarketDataMixin:
             tr_id="HHDFS76200100",
             params={
                 "AUTH": "",
-                "EXCD": self.credentials.price_exchange_code,
+                "EXCD": price_exchange(self.credentials, symbol),
                 "SYMB": symbol,
             },
         )
