@@ -51,7 +51,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Path to automatic trading settings JSON",
     )
 
-    gui = subparsers.add_parser("gui", help="Launch the desktop management app")
+    gui = subparsers.add_parser("gui", help="Desktop window removed; use the pocket web app")
     gui.add_argument("--start-paused", action="store_true", help="Wait for manual start")
     gui.add_argument(
         "--trade-interval-minutes",

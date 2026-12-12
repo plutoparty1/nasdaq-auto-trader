@@ -5,7 +5,6 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from nasdaq_auto_trader.app_ui_actions import DashboardActionsMixin
 from nasdaq_auto_trader.automation_coordinator import AutomationCoordinator, PreflightHealth
 from nasdaq_auto_trader.config import AppConfig
 from nasdaq_auto_trader.config_manager import TradingSettings
@@ -36,25 +35,6 @@ class FailingReconciliationFactory:
         return SimpleNamespace(load_portfolio=fail)
 
 
-class FakeController:
-    def __init__(self, enabled: bool) -> None:
-        self.trading_settings = TradingSettings(
-            unattended_operation_enabled=enabled,
-            unattended_interval_minutes=7,
-        )
-        self.started_with = None
-        self.unattended_starts = 0
-
-    def start(self, interval_seconds=None) -> None:
-        self.started_with = interval_seconds
-
-    def run_operating_cycle(self, force=False):
-        return [force]
-
-    def record_unattended_start(self) -> None:
-        self.unattended_starts += 1
-
-
 class UnattendedSupervisorTests(IsolatedControllerTestCase):
     def test_controller_default_does_not_write_production_runtime_journal(self):
         controller = self.create_controller(
@@ -62,33 +42,6 @@ class UnattendedSupervisorTests(IsolatedControllerTestCase):
         )
 
         self.assertIsInstance(controller.runtime_journal, NullRuntimeJournal)
-
-    def test_gui_starts_unattended_controller_on_launch(self):
-        view = DashboardActionsMixin()
-        view.controller = FakeController(True)
-        started = []
-        logs = []
-        view._start_task = lambda label, task: started.append((label, task())) or True
-        view._append_log = logs.append
-        view._update_controls = lambda: None
-
-        view._start_unattended_operation()
-
-        self.assertEqual(view.controller.started_with, 7 * 60)
-        self.assertEqual(view.controller.unattended_starts, 1)
-        self.assertEqual(started, [("auto", [True])])
-        self.assertTrue(any("무인 자동운영" in line for line in logs))
-
-    def test_gui_respects_disabled_unattended_mode(self):
-        view = DashboardActionsMixin()
-        view.controller = FakeController(False)
-        view._start_task = lambda label, task: self.fail("task must not start")
-        view._append_log = lambda message: None
-        view._update_controls = lambda: None
-
-        view._start_unattended_operation()
-
-        self.assertIsNone(view.controller.started_with)
 
     def test_single_instance_rejects_second_holder(self):
         with tempfile.TemporaryDirectory() as temp_dir:

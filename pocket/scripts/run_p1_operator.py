@@ -55,19 +55,14 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if not guard.acquire():
             raise ValueError('existing_trader_gui_running_close_it_first')
-        from nasdaq_auto_trader.p1_ops_gui import launch_p1_ops_gui
-        launch_p1_ops_gui(controller, auto_start_local=not args.start_paused)
-        return 0
+        print('데스크톱 운영 창은 제거되었습니다. 상태는 --status, 실거래는 포켓 웹앱을 사용하세요.', file=sys.stderr)
+        return 2
     except (ValueError, OSError, RuntimeError) as error:
         safe = str(error) if isinstance(error, ValueError) and str(error).isascii() and str(error).replace('_', '').isalnum() else type(error).__name__
         if len(safe) > 160 or any(word in safe.lower() for word in ('secret', 'token', 'app_key')):
             safe = type(error).__name__
         message = 'P1 operating start blocked: ' + safe
-        if args.status:
-            print(message, file=sys.stderr)
-        else:
-            from tkinter import messagebox
-            _ = messagebox.showerror('P1 operating build', message)
+        print(message, file=sys.stderr)
         return 2
     finally:
         if controller is not None:

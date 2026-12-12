@@ -75,6 +75,7 @@ def _run_gui(args: argparse.Namespace) -> int:
         payload = AIQuantGuiController(paths).desktop_smoke_payload()
         print(json.dumps(payload, ensure_ascii=False, sort_keys=True))
         return 0
-    from nasdaq_auto_trader.ai_quant_lab.operator_gui import launch_operator_gui
+    import sys
 
-    return launch_operator_gui(paths)
+    print("데스크톱 운영 창은 제거되었습니다. 포켓 웹앱을 사용하세요.", file=sys.stderr)
+    return 2

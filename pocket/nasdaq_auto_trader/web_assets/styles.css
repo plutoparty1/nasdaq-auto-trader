@@ -7,3 +7,4 @@
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
 .trade-control{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;background:#fbfcf8;gap:20px}.trade-status{font-size:24px;margin:5px 0}.trade-switch{width:70px;height:38px;border-radius:22px;background:#cad2c5;padding:4px;flex:none;transition:background .2s}.trade-switch i{display:block;width:30px;height:30px;border-radius:50%;background:white;box-shadow:0 2px 4px #0002;transition:transform .2s}.trade-switch.on{background:#346c49}.trade-switch.on i{transform:translateX(32px)}
+.mode-row{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line);cursor:pointer}.mode-row input{width:18px;height:18px;margin-top:2px;accent-color:#235b43;flex:none}.mode-row b{display:block;font-size:13px}.mode-row small{display:block;color:#8b9784;font-size:11px;margin-top:4px}

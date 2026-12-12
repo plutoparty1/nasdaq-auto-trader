@@ -59,9 +59,8 @@ def main() -> int:
     service = ProductionService(runtime)
     print("PRODUCTION_RUNTIME " + json.dumps(service.status(), ensure_ascii=False), flush=True)
     if args.gui_smoke is not None:
-        from nasdaq_auto_trader.production_gui_smoke import run_gui_smoke
-        run_gui_smoke(service, args.gui_smoke)
-        return 0
+        print("데스크톱 GUI는 제거되었습니다. --runtime-check를 사용하세요.", file=sys.stderr)
+        return 2
     if args.runtime_check:
         print(json.dumps({"executable": str(executable), "draft": True, "strategy": service.status().get("strategy_id"),
                           "minimum_buy": runtime.settings.daily_minimum_buy_enabled,
@@ -80,11 +79,8 @@ def main() -> int:
         result = service.authorize(args.confirm, args.review_digest)
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0 if result.get("status") == "authorized" else 2
-    from nasdaq_auto_trader.file_lock import exclusive_file_lock
-    from nasdaq_auto_trader.production_gui import launch_production_gui
-    with exclusive_file_lock(runtime.state_root / "runtime/gui-instance.lock", 0.05):
-        launch_production_gui(service)
-    return 0
+    print("데스크톱 GUI는 제거되었습니다. 포켓 웹앱 또는 --runtime-check를 사용하세요.", file=sys.stderr)
+    return 2
 
 
 if __name__ == "__main__":

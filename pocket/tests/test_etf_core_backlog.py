@@ -15,7 +15,6 @@ from nasdaq_auto_trader.engine import TradingEngine
 from nasdaq_auto_trader.etf_core_mode import core_buy_order, core_risk_limits
 from nasdaq_auto_trader.models import AccountSnapshot, Position, TradeDecision
 from nasdaq_auto_trader.risk import RiskConfig
-from nasdaq_auto_trader.settings_window_fields_advanced import SETTINGS_SECTIONS_ADVANCED
 from nasdaq_auto_trader.strategy_config import StrategyConfig
 from tests.config_engine_fixtures import compact_strategy_config
 from tests.test_auto_symbol_engine import AUTO_TEST_NOW, _AcceptedBroker, _AutoMarketData, _guard, _write_paper_strategy
@@ -117,10 +116,14 @@ class SettingsToggleTests(unittest.TestCase):
         self.assertFalse(off.strategy.etf_core_mode_enabled)
         self.assertFalse(off.strategy.phase1_guard_enabled)
 
-    def test_gui_exposes_both_toggles(self):
-        keys = {field[0] for _, fields in SETTINGS_SECTIONS_ADVANCED for field in fields}
-        self.assertIn("etf_core_mode_enabled", keys)
-        self.assertIn("phase1_guard_enabled", keys)
+    def test_web_app_exposes_both_toggles(self):
+        assets = Path(__file__).resolve().parents[1] / "nasdaq_auto_trader" / "web_assets"
+        page = (assets / "app.js").read_text(encoding="utf-8")
+        self.assertIn("etf_core_mode_enabled", page)
+        self.assertIn("phase1_guard_enabled", page)
+        self.assertIn("ETF 코어 모드 (SPYM 저회전 보유)", page)
+        self.assertIn("Phase 1 출혈 차단 필터", page)
+        self.assertIn("strategy-modes-form", page)
 
 
 class AutomaticCoreEndToEndTests(unittest.TestCase):

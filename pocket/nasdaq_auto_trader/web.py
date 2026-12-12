@@ -97,6 +97,8 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, "window.POCKET_RUNTIME=" + json.dumps({"local": True, "token": self.server.token}) + ";", "text/javascript; charset=utf-8")
         elif path == "/api/state":
             self._send(200, self.server.service.status())
+        elif path == "/api/strategy-modes":
+            self._send(200, self.server.service.strategy_modes())
         elif path == "/api/live":
             self._send(200, self.server.service.status())
         elif path == "/api/export":
@@ -172,6 +174,8 @@ class Handler(BaseHTTPRequestHandler):
                 return
             elif path == "/api/settings":
                 result = service.configure(value)
+            elif path == "/api/strategy-modes":
+                result = service.configure_strategy_modes(value)
             elif path == "/api/scan":
                 result = service.refresh()
             elif path == "/api/start":

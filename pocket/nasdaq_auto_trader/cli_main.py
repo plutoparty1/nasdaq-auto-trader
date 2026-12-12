@@ -120,17 +120,13 @@ def main(argv: list[str] | None = None) -> int:
         return 2 if report.status == "blocked" else 0
 
     if args.command == "gui":
-        from .app import launch_gui
+        import sys
 
-        launch_gui(
-            config,
-            config_path=args.config,
-            trade_interval_seconds=args.trade_interval_minutes * 60,
-            portfolio_refresh_seconds=args.portfolio_refresh_seconds,
-            settings_path=args.trading_config,
-            start_paused=args.start_paused,
+        print(
+            "데스크톱 GUI는 제거되었습니다. 포켓 웹앱을 사용하세요: python -m nasdaq_auto_trader.web",
+            file=sys.stderr,
         )
-        return 0
+        return 2
 
     if args.command == "backtest":
         result = _run_backtest(config, Path(args.csv), args.cash)

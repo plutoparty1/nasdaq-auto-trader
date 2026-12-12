@@ -9,16 +9,13 @@ from .app_types import (
     PortfolioSnapshot,
     PositionRow,
 )
-from .app_ui import DashboardApp, launch_gui
 
 __all__ = [
     "AppConfigurationError",
     "AutoTradeController",
     "AutoTradeState",
-    "DashboardApp",
     "EngineResult",
     "GuiUnavailableError",
     "PortfolioSnapshot",
     "PositionRow",
-    "launch_gui",
 ]
