@@ -207,6 +207,10 @@ test('loading, empty, error, and stale states stay explicit', async () => {
   assert.match(app.run('performanceBoard()'), /data-state="loading"/);
   app.run('performanceLoaded=true;performanceView={status:"empty",message:"장부가 없습니다.",unrealized_status:"unavailable",unrealized_usd:null,unrealized_krw:null}');
   assert.match(app.run('performanceBoard()'), /data-state="empty"/);
+  app.run('comparisonLoaded=true;comparisonView={status:"empty"}');
+  assert.match(app.run('performanceBoard()'), /저장된 비교 결과도 없습니다/);
+  assert.match(app.run('performanceBoard()'), /href="#compare"/);
+  app.run('comparisonView=null;comparisonLoaded=false');
   assert.match(app.run('performanceBoard()'), /다시 읽기/);
   assert.match(app.run('performanceBoard()'), /계좌 보유를 조회하지 않았습니다/);
   app.run('performanceView={status:"error",message:"형식 오류",detail:"pnl_identity"};performanceError=""');
