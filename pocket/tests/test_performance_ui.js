@@ -686,6 +686,7 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   assert.match(html, /warning-panel">거래 수가 다릅니다 \(2과 4\)/);
   assert.match(html, /<h3>비교할 때<\/h3>/);
   assert.equal(app.run('cautionHeading({paper:{status:"ok",symbol:"QQQ",timeframe:"60",trades:20,bars:1,setups:1},backtest:{status:"ok",symbol:"QQQ",timeframe:"60",trades:20,bars:1,setups:1}})'), '');
+  assert.match(app.run('cautionHeading({paper:{status:"ok",symbol:"QQQ",timeframe:"60",trades:20,bars:1,setups:1,fee_share_of_abs_pnl_pct:50},backtest:{status:"ok",symbol:"QQQ",timeframe:"60",trades:20,bars:1,setups:1,fee_share_of_abs_pnl_pct:10}})'), /비교할 때/);
   assert.match(app.run('comparisonText(comparisonView)'), /거래 수가 다릅니다 \(2과 4\)/);
   assert.equal(app.run('barGapText({paper:{bars:640},backtest:{bars:100}})'), '봉 수가 다릅니다 (640과 100).');
   assert.equal(app.run('barGapText({paper:{bars:640},backtest:{bars:640}})'), '');
