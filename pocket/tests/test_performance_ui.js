@@ -212,6 +212,8 @@ test('loading, empty, error, and stale states stay explicit', async () => {
   app.run('performanceView={status:"error",message:"형식 오류",detail:"pnl_identity"};performanceError=""');
   assert.match(app.run('performanceBoard()'), /data-state="error"/);
   assert.match(app.run('performanceBoard()'), /총손익, 수수료, 순손익이 서로 맞지 않습니다/);
+  assert.match(app.run('performanceBoard()'), /<summary>오류 코드<\/summary>/);
+  assert.match(app.run('performanceBoard()'), /pnl_identity/);
   assert.match(app.run('performanceBoard()'), /다시 읽기/);
   app.run('performanceError="연결 실패";performanceView=null');
   assert.match(app.run('performanceBoard()'), /연결 실패/);
