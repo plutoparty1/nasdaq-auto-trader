@@ -256,6 +256,8 @@ test('loading, empty, error, and stale states stay explicit', async () => {
   assert.equal(app.run('ageLabel("2026-12-14T00:00:00Z", Date.parse("2026-12-15T06:00:00Z"))'), '30시간 전');
   assert.equal(app.run('ageLabel("2026-12-15T07:00:00Z", Date.parse("2026-12-15T06:00:00Z"))'), '확인 시각이 미래');
   assert.equal(app.run('ageLabel("2026-12-01T06:00:00Z", Date.parse("2026-12-15T06:00:00Z"))'), '14일 전');
+  assert.equal(app.run('ageLabel("2026-12-13T07:00:00Z", Date.parse("2026-12-15T06:00:00Z"))'), '47시간 전');
+  assert.equal(app.run('ageLabel("2026-12-13T06:00:00Z", Date.parse("2026-12-15T06:00:00Z"))'), '2일 전');
   app.run('const realNow=Date.now;Date.now=()=>Date.parse("2026-12-15T06:00:00Z");performanceView={...performanceView,stale:true,checked_at:"2026-12-14T00:00:00Z"}');
   assert.match(app.run('performanceBoard()'), /30시간 전 · 장부 기준/);
   assert.match(app.run('performanceBoard()'), /확인 .+ · 30시간 전/);
