@@ -331,6 +331,26 @@ def _group(trades: Sequence[dict[str, Any]], key: str, order: Sequence[str], lab
     return groups
 
 
+def _extreme_row(trade: dict[str, Any], fallback: Decimal | None) -> dict[str, Any]:
+    amount, _tag = _krw_for(trade, trade["basis"], fallback)
+    return {
+        "symbol": trade["symbol"],
+        "exit_date": trade["exit_date"],
+        "exit_class": trade["exit_class"],
+        "exit_label": EXIT_LABELS.get(trade["exit_class"], trade["exit_class"]),
+        "net_usd": _money(trade["basis"]),
+        "net_krw": None if amount is None else _money(amount, KRW),
+    }
+
+
+def _extremes(rows: Sequence[dict[str, Any]], fallback: Decimal | None) -> dict[str, Any]:
+    """One best and one worst closed trade. Ties break by exit date, then symbol."""
+    if not rows:
+        return {"best": None, "worst": None}
+    ordered = sorted(rows, key=lambda row: (row["basis"], row["exit_date"] or "", row["symbol"]))
+    return {"best": _extreme_row(ordered[-1], fallback), "worst": _extreme_row(ordered[0], fallback)}
+
+
 def _trade_row(trade: dict[str, Any], basis: Decimal) -> dict[str, Any]:
     planned = trade["planned"]
     ratio = None
@@ -563,6 +583,7 @@ def summarize_round_trips(
         "entry_scores": _entry_score_groups(normalized),
         "stops": _side_summary(stops, ordered_stops),
         "trailing": _side_summary(trailing, trailing),
+        "extremes": _extremes(normalized, fallback),
         "message": _source_message(source, fees_known),
     }
     result["callouts"] = _callouts(result)
@@ -752,6 +773,7 @@ def _empty(source, positions, positions_known, fx_krw, checked_at, realized_stal
         "hold_groups": [],
         "stops": {"count": 0, "wins": 0, "losses": 0, "net_usd": 0.0, "all_losses": False, "all_wins": False, "sample_limited": True, "trades": []},
         "trailing": {"count": 0, "wins": 0, "losses": 0, "net_usd": 0.0, "all_losses": False, "all_wins": False, "sample_limited": True, "trades": []},
+        "extremes": {"best": None, "worst": None},
         "callouts": [],
         "message": "상태 폴더의 pnl_ledger.json이 없고, 맞출 수 있는 완결 체결도 없습니다. 손익을 0으로 만들지 않습니다.",
     }

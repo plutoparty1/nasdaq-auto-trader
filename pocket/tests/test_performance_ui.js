@@ -53,6 +53,7 @@ const ready = {
   entry_scores: [{key: 's7_8', label: '7~8점', count: 7, win_rate_pct: 28.6, net_usd: -2.95, fees_usd: 0.2, sample_limited: true}],
   entry_combinations: [{key: 'ema_trend,long_regime_up', label: 'ema_trend, long_regime_up', count: 3, win_rate_pct: 0, net_usd: -2.94, fees_usd: 0.25, sample_limited: true}],
   stops: {count: 7, all_losses: true, trades: [{exit_date: '2026-12-10', symbol: 'XERS', basis_usd: -0.66, fee_usd: 0.09, actual_over_planned: 0.89, reasons: ['fixed_stop_loss']}]},
+  extremes: {best: {symbol: 'WEN', exit_date: '2026-12-02', exit_label: '익절', net_usd: 1.3, net_krw: 1726}, worst: {symbol: 'AGNC', exit_date: '2026-11-17', exit_label: '손절', net_usd: -1.585, net_krw: -2118}},
 };
 
 test('overview shows ledger figures, stops, positions, and signals', async () => {
@@ -76,6 +77,13 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /42\.0<span class="unit">%/);
   assert.match(html, /35\.0<span class="unit">%/);
   assert.match(html, /class="share-bar"/);
+  assert.match(html, /가장 큰 이익/);
+  assert.match(html, /WEN · 2026-12-02 · 익절/);
+  assert.match(html, /가장 큰 손실/);
+  assert.match(html, /AGNC · 2026-11-17 · 손절/);
+  const only = app.run('extremeCards({extremes:{best:{symbol:"WEN",exit_date:"2026-12-02",exit_label:"익절",net_usd:1.3,net_krw:1726},worst:{symbol:"WEN",exit_date:"2026-12-02",exit_label:"익절",net_usd:1.3,net_krw:1726}}})');
+  assert.match(only, /유일한 완결 거래/);
+  assert.doesNotMatch(only, /가장 큰 손실/);
   assert.match(html, /width:42%/);
   assert.match(html, /평균 이익/);
   assert.match(html, /평균 손실/);

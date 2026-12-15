@@ -276,6 +276,29 @@ def test_classify_exit_priority():
     assert classify_exit([]) == "unknown"
 
 
+def test_extremes_name_the_single_best_and_worst_closed_trades():
+    result = board()
+    best = result["extremes"]["best"]
+    worst = result["extremes"]["worst"]
+    assert best["symbol"] == "WEN"
+    assert best["exit_date"] == "2026-12-02"
+    assert best["exit_class"] == "take_profit"
+    assert best["exit_label"] == "익절"
+    assert best["net_usd"] == pytest.approx(1.3)
+    assert best["net_krw"] == 1726
+    assert worst["symbol"] == "AGNC"
+    assert worst["exit_date"] == "2026-11-17"
+    assert worst["exit_class"] == "stop"
+    assert worst["net_usd"] == pytest.approx(-1.585)
+    assert worst["net_krw"] == -2118
+    tied = summarize_round_trips([
+        {"symbol": "BBB", "exit_date": "2026-12-01", "gross_pnl_usd": 1, "fee_usd": 0, "net_pnl_usd": 1},
+        {"symbol": "AAA", "exit_date": "2026-12-02", "gross_pnl_usd": 1, "fee_usd": 0, "net_pnl_usd": 1},
+    ], source="ledger")
+    assert tied["extremes"]["best"]["symbol"] == "AAA"
+    assert tied["extremes"]["worst"]["symbol"] == "BBB"
+
+
 def test_empty_ledger_does_not_invent_zero_pnl():
     result = summarize_round_trips([], positions_known=False, fx_krw=1400)
     assert result["status"] == "empty"
@@ -288,6 +311,7 @@ def test_empty_ledger_does_not_invent_zero_pnl():
     assert flat["unrealized_usd"] == 0
     assert flat["unrealized_status"] == "flat"
     assert flat["realized_usd"] is None
+    assert flat["extremes"] == {"best": None, "worst": None}
 
 
 def test_fallback_fx_is_labeled_and_not_used_when_per_trade_krw_exists():
