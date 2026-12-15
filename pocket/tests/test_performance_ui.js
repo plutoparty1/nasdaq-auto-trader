@@ -331,6 +331,7 @@ test('choosing a symbol hides the other stop rows', async () => {
   app.run('symbolFocus="XERS"');
   const focused = app.run('stopHistory(performanceView)');
   assert.match(focused, /XERS 손절 1건을 보여 줍니다\. 다른 종목은 숨겼습니다/);
+  assert.match(focused, /<span class="count">1\/7<\/span>/);
   assert.match(focused, /data-symbol-focus="XERS" aria-pressed="true"/);
   assert.match(focused, /data-symbol-focus=""/);
   app.run('symbolFocus="QQQ"');
