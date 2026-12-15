@@ -158,7 +158,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /손익비<\/span> 0\.83/);
   assert.match(html, /수수료 전 \$-1\.99/);
   assert.match(html, /2026-09-23 ~ 2026-12-10 · 78일 간격/);
-  assert.match(html, /20건 · 종목 1개 · 주당 1\.8건/);
+  assert.match(html, /20건 · <span title="완결 거래가 있는 종목 수입니다\.">종목<\/span> 1개 · 주당 1\.8건/);
   assert.equal(app.run('perWeek({count:3,period_from:"2026-12-01",period_to:"2026-12-03"})'), '');
   assert.equal(app.run('spanDays("2026-09-23","2026-12-10")'), 78);
   assert.equal(app.run('spanDays("2026-12-10","2026-09-23")'), '');
