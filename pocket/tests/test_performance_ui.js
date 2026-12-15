@@ -141,6 +141,8 @@ test('loading, empty, error, and stale states stay explicit', async () => {
   assert.match(app.run('performanceBoard()'), /연결 실패/);
   app.run('performanceError="";performanceView=' + JSON.stringify({...ready, source: 'fills', file: null, stale: false, pnl_basis: 'gross_before_fees'}));
   assert.match(app.run('performanceBoard()'), /체결 추정/);
+  app.run('performanceView={...performanceView, scratches:2, status:"ok", pnl_basis:"net"}');
+  assert.match(app.run('performanceBoard()'), /무 2/);
   app.run('performanceError="";performanceView=' + JSON.stringify({...ready, stale: true}));
   assert.match(app.run('performanceBoard()'), /data-stale="true"/);
   assert.match(app.run('performanceBoard()'), /이전 장부 기준/);
