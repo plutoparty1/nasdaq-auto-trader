@@ -100,6 +100,11 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /실현 손익/);
   assert.match(html, /title="매도금액에서 매수금액과 수수료를 뺀 값"/);
   assert.match(html, /<summary>이 숫자의 뜻<\/summary>/);
+  assert.match(html, /20건 기준 · 승 7 · 패 13 · 평균 이익/);
+  assert.doesNotMatch(html, /본전 0/);
+  app.run('performanceView={...performanceView,scratches:2}');
+  assert.match(app.run('performanceBoard()'), /승 7 · 패 13 · 본전 2 · 평균 이익/);
+  app.run('performanceView={...performanceView,scratches:0}');
   assert.doesNotMatch(html, /저장된 비교</);
   app.run('comparisonView={status:"ok"}');
   assert.match(app.run('performanceBoard()'), /href="#compare">저장된 비교</);
