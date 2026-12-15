@@ -90,8 +90,9 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /한 행에만/);
   assert.match(html, /여러 신호에 집계/);
   assert.match(html, /id="stop-history"/);
-  assert.match(html, /href="#stop-history"/);
-  assert.match(html, /href="#positions"/);
+  assert.match(html, /data-jump="stop-history"/);
+  assert.match(html, /data-jump="positions"/);
+  assert.doesNotMatch(html, /href="#stop-history"/);
   assert.match(html, /data-label="종목"/);
   assert.match(css, /#stop-history td::before\{content:attr\(data-label\)/);
   assert.match(html, /XERS/);
