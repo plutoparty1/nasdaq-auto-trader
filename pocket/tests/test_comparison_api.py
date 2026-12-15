@@ -97,6 +97,19 @@ def test_both_reports_show_a_delta_without_running_a_simulation(tmp_path):
     assert "journal" not in json.dumps(body)
 
 
+def test_comparison_symlink_outside_the_state_dir_is_not_read(tmp_path):
+    outside = tmp_path.parent / f"outside-compare-{tmp_path.name}"
+    outside.mkdir()
+    secret = outside / "secret.json"
+    secret.write_text(json.dumps({**PAPER, "symbol": "LEAK"}), encoding="utf-8")
+    (tmp_path / "paper_report.json").symlink_to(secret)
+    body = comparison_document([tmp_path])
+    assert body["status"] == "error"
+    assert body["detail"] == "path"
+    assert body["paper"] is None
+    assert "LEAK" not in json.dumps(body)
+
+
 def test_live_order_flag_is_visible_and_http_stays_read_only(tmp_path):
     flagged = dict(PAPER, live_trading_touched=True, submitted_orders=1)
     run = normalize_run(flagged, "paper")
