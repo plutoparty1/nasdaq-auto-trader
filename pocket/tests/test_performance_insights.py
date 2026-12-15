@@ -97,6 +97,8 @@ def test_diagnosis_ledger_matches_published_headline():
     result = board()
     assert result["status"] == "ok"
     assert result["count"] == 20
+    assert result["period_from"] == "2026-09-23"
+    assert result["period_to"] == "2026-12-10"
     assert result["wins"] == 7
     assert result["losses"] == 13
     assert result["scratches"] == 0

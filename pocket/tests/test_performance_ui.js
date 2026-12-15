@@ -38,6 +38,7 @@ async function browser() {
 
 const ready = {
   status: 'ok', source: 'ledger', stale: false, pnl_basis: 'net', fees_known: true,
+  period_from: '2026-09-23', period_to: '2026-12-10',
   count: 20, wins: 7, losses: 13, win_rate_pct: 35, avg_win_usd: 0.39, avg_loss_usd: -0.48,
   expectancy_usd: -0.17, payoff_ratio: 0.83, realized_usd: -3.43, realized_krw: -4586, gross_usd: -1.99,
   fees_usd: 1.44, fees_krw: 1926, fee_share_of_abs_net_pct: 42, fee_share_of_abs_gross_pct: 72.4,
@@ -79,6 +80,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /평균 손실/);
   assert.match(html, /손익비 0\.83/);
   assert.match(html, /수수료 전 \$-1\.99/);
+  assert.match(html, /2026-09-23 ~ 2026-12-10/);
   assert.match(html, /확인 시각이 없습니다/);
   assert.match(html, /원화는 장부에 적힌 값입니다/);
   assert.match(html, /월별 실현손익/);

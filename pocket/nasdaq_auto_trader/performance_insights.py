@@ -461,6 +461,7 @@ def summarize_round_trips(
     fallback = None if fx_krw is None else _decimal(fx_krw, "fx_krw")
     if fallback is not None and fallback <= 0:
         raise InsightError("fx_krw")
+    dates = sorted(row["exit_date"] for row in normalized if row["exit_date"])
     count = len(normalized)
     wins = [row for row in normalized if row["basis"] > 0]
     losses = [row for row in normalized if row["basis"] < 0]
@@ -520,6 +521,8 @@ def summarize_round_trips(
         "pnl_basis": "net" if fees_known else "gross_before_fees",
         "fees_known": fees_known,
         "sample_limited": count < SAMPLE_FLOOR,
+        "period_from": dates[0] if dates else None,
+        "period_to": dates[-1] if dates else None,
         "count": count,
         "wins": len(wins),
         "losses": len(losses),
