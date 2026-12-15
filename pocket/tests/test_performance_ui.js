@@ -254,6 +254,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /data-code="stops_all_losses"/);
   assert.match(html, /손절 7 · 35% · \$-5\.07 · -6,800원/);
   assert.match(html, /비율은 완결 거래 수 기준입니다/);
+  assert.match(html, /title="이 청산 유형은 10건 미만입니다\.">손절 7/);
   assert.doesNotMatch(html, /반을 넘습니다/);
   assert.match(app.run('exitMajority({count:10,exit_groups:[{key:"stop",label:"손절",count:6,net_usd:-1}]})'), /손절 60%로 완결 거래의 반을 넘습니다/);
   const chips = app.run('exitChips({count:10,exit_groups:[{key:"trailing",label:"트레일링",count:2,net_usd:1},{key:"stop",label:"손절",count:6,net_usd:-1}]})');
