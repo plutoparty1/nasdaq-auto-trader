@@ -104,6 +104,7 @@ def test_diagnosis_ledger_matches_published_headline():
     assert result["scratches"] == 0
     assert result["win_rate_pct"] == 35.0
     assert result["fees_usd"] == 1.44
+    assert result["avg_fee_usd"] == pytest.approx(0.072)
     assert result["realized_usd"] == pytest.approx(-3.4282, abs=0.0001)
     assert result["gross_usd"] == pytest.approx(-1.9882, abs=0.0001)
     assert result["fee_share_of_abs_net_pct"] == pytest.approx(42.0, abs=0.05)
