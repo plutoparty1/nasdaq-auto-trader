@@ -44,7 +44,7 @@ const ready = {
   fees_usd: 1.44, fees_krw: 1926, fee_share_of_abs_net_pct: 42, fee_share_of_abs_gross_pct: 72.4,
   unrealized_usd: 0.85, unrealized_krw: 1190, unrealized_status: 'known', unrealized_stale: false,
   positions_count: 2, krw_basis: 'per_trade', message: '실현손익 장부의 완결 거래입니다.',
-  callouts: [{code: 'fee_share_of_loss', text: '수수료가 순손실의 42%입니다.'}, {code: 'stops_all_losses', text: '손절 7건은 모두 손실입니다.'}],
+  callouts: [{code: 'fee_share_of_loss', text: '수수료가 순손실의 42%입니다.'}, {code: 'stops_all_losses', text: '손절 7건은 모두 손실입니다.'}, {code: 'trailing_all_wins', text: '트레일링은 이익입니다.'}, {code: 'same_day_all_losses', text: '당일 청산은 손실입니다.'}, {code: 'worst_month', text: '2026-11이 가장 낮습니다.'}],
   exit_groups: [{key: 'stop', label: '손절', count: 7, net_usd: -5.07, sample_limited: true}],
   hold_groups: [{key: 'same_day', label: '당일 청산', count: 5, win_rate_pct: 0, net_usd: -2.54, fees_usd: 0.39, sample_limited: true}],
   months: [{key: '2026-10', label: '2026-10', count: 3, win_rate_pct: 33.3, net_usd: 0.2, net_krw: 270, fees_usd: 0.18, sample_limited: true},{key: '2026-11', label: '2026-11', count: 8, win_rate_pct: 37.5, net_usd: -3.53, net_krw: -4700, fees_usd: 0.51, sample_limited: true}],
@@ -106,6 +106,8 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /XERS/);
   assert.match(html, /fixed_stop_loss/);
   assert.match(html, /data-code="stops_all_losses"/);
+  assert.match(html, /다른 관찰 1/);
+  assert.match(html, /data-code="worst_month"/);
   assert.match(html, /id="signal-status"/);
   assert.match(html, /Phase 1 켜짐/);
   assert.match(html, /SPYM/);
