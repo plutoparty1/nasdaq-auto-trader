@@ -52,7 +52,7 @@ const ready = {
   entry_signals: [{key: 'long_regime_up', label: 'long_regime_up', count: 16, win_rate_pct: 43.8, net_usd: -2.8, fees_usd: 0.96, sample_limited: false}],
   entry_scores: [{key: 's7_8', label: '7~8점', count: 7, win_rate_pct: 28.6, net_usd: -2.95, fees_usd: 0.2, sample_limited: true}],
   entry_combinations: [{key: 'ema_trend,long_regime_up', label: 'ema_trend, long_regime_up', count: 3, win_rate_pct: 0, net_usd: -2.94, fees_usd: 0.25, sample_limited: true}],
-  stops: {count: 7, all_losses: true, trades: [{exit_date: '2026-12-10', symbol: 'XERS', basis_usd: -0.66, net_krw: -871, fee_usd: 0.09, actual_over_planned: 0.89, reasons: ['fixed_stop_loss']}]},
+  stops: {count: 7, all_losses: true, net_usd: -5.07, trades: [{exit_date: '2026-12-10', symbol: 'XERS', basis_usd: -0.66, net_krw: -871, fee_usd: 0.09, actual_over_planned: 0.89, reasons: ['fixed_stop_loss']}]},
   extremes: {best: {symbol: 'WEN', exit_date: '2026-12-02', exit_label: '익절', exit_class: 'take_profit', net_usd: 1.3, net_krw: 1726}, worst: {symbol: 'AGNC', exit_date: '2026-11-17', exit_label: '손절', exit_class: 'stop', net_usd: -1.585, net_krw: -2118, share_of_abs_net_pct: 46.2}},
   losing_streak: {count: 5, from: '2026-11-17', to: '2026-11-20'},
   win_hold: {count: 7, days: 8.1}, loss_hold: {count: 9, days: 5},
@@ -156,6 +156,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(css, /#stop-history td::before,#positions td::before\{content:attr\(data-label\)/);
   assert.match(html, /XERS/);
   assert.match(html, /title="fixed_stop_loss">고정 손절/);
+  assert.match(html, /손절 합계 -\$5\.07는 순손실 -\$3\.43보다 큽니다/);
   assert.match(html, /\$-0\.66 · -871원/);
   assert.match(app.run('stopCsv(performanceView)'), /손익KRW/);
   assert.match(app.run('stopCsv(performanceView)'), /"-0\.66","-871"/);

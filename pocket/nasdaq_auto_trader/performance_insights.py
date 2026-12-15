@@ -809,9 +809,19 @@ def _callouts(result: dict[str, Any]) -> list[dict[str, str]]:
             "code": "same_day_all_losses",
             "text": f"당일 청산 {same_day['count']}건은 모두 손실입니다.",
         })
+    realized = result.get("realized_usd")
+    stop_net = result["stops"].get("net_usd")
+    if realized is not None and realized < 0 and result["stops"]["count"] and stop_net is not None and stop_net < 0 and abs(stop_net) > abs(realized):
+        notes.append({
+            "code": "stops_exceed_net_loss",
+            "text": (
+                f"손절 합계 {stop_net} USD는 순손실 {realized} USD보다 큽니다. "
+                "다른 청산이 일부를 메웠습니다."
+            ),
+        })
     order = (
         "fee_share_of_loss", "stops_all_losses", "trailing_all_wins", "same_day_all_losses",
-        "longest_losing_streak", "loss_fee_share",
+        "stops_exceed_net_loss", "longest_losing_streak", "loss_fee_share",
         "stop_versus_plan", "sample_size", "small_sample", "best_signal", "best_symbol",
         "worst_symbol", "worst_trade", "worst_month",
     )

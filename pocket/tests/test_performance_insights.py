@@ -135,6 +135,8 @@ def test_diagnosis_ledger_matches_published_headline():
     assert [note["code"] for note in result["callouts"][:4]] == [
         "fee_share_of_loss", "stops_all_losses", "trailing_all_wins", "same_day_all_losses",
     ]
+    exceeded = next(note for note in result["callouts"] if note["code"] == "stops_exceed_net_loss")
+    assert "다른 청산이 일부를 메웠습니다" in exceeded["text"]
     worst = next(note for note in result["callouts"] if note["code"] == "worst_month")
     assert "2026-11" in worst["text"]
 
