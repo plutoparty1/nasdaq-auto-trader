@@ -199,7 +199,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, />5 · 25%</);
   assert.match(html, />8 · 40%</);
   assert.match(html, />1 · 5%</);
-  assert.match(html, /장기 이평 위\(long_regime_up\)<\/b> <span class="tiny">표본 부족<\/span><\/td><td data-label="거래">3 · 15%/);
+  assert.match(html, /장기 이평 위\(long_regime_up\)<\/b> <span class="tiny" title="이 행은 10건 미만입니다.">표본 부족<\/span><\/td><td data-label="거래">3 · 15%/);
   assert.match(html, />7 · 35%</);
   assert.match(html, /장기 이평 위<\/span><\/b><\/td><td data-label="거래">16<\/td>/);
   assert.match(html, /AGNC/);
@@ -573,8 +573,8 @@ test('symbol table leads with the biggest losers and folds the middle', async ()
   assert.match(head, /S0/);
   assert.doesNotMatch(head, /S6/);
   assert.match(html, /나머지 6개/);
-  assert.match(html, /S9<\/button><\/b> <span class="tiny">표본 부족<\/span> <span class="tiny">최저<\/span>/);
-  assert.match(head, /S0<\/button><\/b> <span class="tiny">표본 부족<\/span> <span class="tiny">최고<\/span>/);
+  assert.match(html, /S9<\/button><\/b> <span class="tiny" title="이 행은 10건 미만입니다.">표본 부족<\/span> <span class="tiny">최저<\/span>/);
+  assert.match(head, /S0<\/button><\/b> <span class="tiny" title="이 행은 10건 미만입니다.">표본 부족<\/span> <span class="tiny">최고<\/span>/);
   assert.doesNotMatch(html.split('<details')[1] || '', /최저|최고/);
   assert.match(source, /손실이 큰 3개와, 따로 있으면 이익이 가장 큰 종목/);
   assert.match(app.run('breakdownTable("종목", [{key:"A",label:"A",count:1,net_usd:-1}], "종목", "손실이 큰 종목부터 보여 줍니다.")'), /role="status">손실이 큰 종목부터 보여 줍니다/);
