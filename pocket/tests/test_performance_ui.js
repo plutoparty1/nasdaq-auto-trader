@@ -113,6 +113,19 @@ test('insight cards and the comparison view stack on a narrow screen', () => {
   assert.match(css, /@media\(max-width:900px\)\{\.insight-grid\{grid-template-columns:1fr 1fr\}/);
 });
 
+test('long symbol lists keep the worst rows visible and tuck the rest away', async () => {
+  const app = await browser();
+  app.populate({connected: true});
+  const rows = Array.from({length: 10}, (_, index) => ({
+    key: 'S' + index, label: 'S' + index, count: 1, win_rate_pct: 0, net_usd: -index, fees_usd: 0.01, sample_limited: true,
+  }));
+  const html = app.run('breakdownTable("종목", ' + JSON.stringify(rows) + ', "종목", "", 8)');
+  assert.match(html, /S0/);
+  assert.match(html, /S7/);
+  assert.match(html, /나머지 2개/);
+  assert.match(html, /<details class="more-rows">/);
+});
+
 test('comparison page shows paper, backtest, and the delta', async () => {
   const app = await browser();
   app.populate({connected: true});
