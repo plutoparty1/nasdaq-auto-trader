@@ -351,6 +351,31 @@ def _krw_for(trade: dict[str, Any], basis: Decimal, fallback_fx: Decimal | None)
     return basis * fx, "fallback_fx" if trade["fx"] is None else "per_trade"
 
 
+def _named_groups(trades: Sequence[dict[str, Any]], key_fn, label_fn) -> list[dict[str, Any]]:
+    buckets: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for trade in trades:
+        buckets[str(key_fn(trade))].append(trade)
+    groups = []
+    for key in sorted(buckets):
+        rows = buckets[key]
+        net = sum((row["basis"] for row in rows), Decimal(0))
+        wins = sum(1 for row in rows if row["basis"] > 0)
+        losses = sum(1 for row in rows if row["basis"] < 0)
+        fees = sum((row["fee"] for row in rows), Decimal(0)) if all(row["fee"] is not None for row in rows) else None
+        groups.append({
+            "key": key,
+            "label": label_fn(key),
+            "count": len(rows),
+            "wins": wins,
+            "losses": losses,
+            "net_usd": _money(net),
+            "fees_usd": None if fees is None else _money(fees),
+            "win_rate_pct": _pct(Decimal(wins), Decimal(len(rows))),
+            "sample_limited": len(rows) < SAMPLE_FLOOR,
+        })
+    return groups
+
+
 def summarize_round_trips(
     trades: Sequence[dict[str, Any]],
     *,
@@ -453,6 +478,14 @@ def summarize_round_trips(
         "positions_count": 0 if not positions_known else len(list(positions or [])),
         "exit_groups": exit_groups,
         "hold_groups": hold_groups,
+        "months": sorted(
+            _named_groups(normalized, lambda row: (row["exit_date"] or "")[:7] or "unknown", lambda key: "월 없음" if key == "unknown" else key),
+            key=lambda row: (row["key"] == "unknown", row["key"]),
+        ),
+        "symbols": sorted(
+            _named_groups(normalized, lambda row: row["symbol"], lambda key: key),
+            key=lambda row: (row["net_usd"], row["key"]),
+        ),
         "stops": _side_summary(stops, ordered_stops),
         "trailing": _side_summary(trailing, trailing),
         "message": _source_message(source, fees_known),

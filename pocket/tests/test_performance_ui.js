@@ -45,6 +45,9 @@ const ready = {
   positions_count: 2, krw_basis: 'per_trade', message: '실현손익 장부의 완결 거래입니다.',
   callouts: [{code: 'fee_share_of_loss', text: '수수료가 순손실의 42%입니다.'}, {code: 'stops_all_losses', text: '손절 7건은 모두 손실입니다.'}],
   exit_groups: [{key: 'stop', label: '손절', count: 7, net_usd: -5.07, sample_limited: true}],
+  hold_groups: [{key: 'same_day', label: '당일 청산', count: 5, win_rate_pct: 0, net_usd: -2.54, fees_usd: 0.39, sample_limited: true}],
+  months: [{key: '2026-11', label: '2026-11', count: 8, win_rate_pct: 37.5, net_usd: -3.53, fees_usd: 0.51, sample_limited: true}],
+  symbols: [{key: 'AGNC', label: 'AGNC', count: 1, win_rate_pct: 0, net_usd: -1.59, fees_usd: 0.07, sample_limited: true}],
   stops: {count: 7, all_losses: true, trades: [{exit_date: '2026-12-10', symbol: 'XERS', basis_usd: -0.66, fee_usd: 0.09, actual_over_planned: 0.89, reasons: ['fixed_stop_loss']}]},
 };
 
@@ -66,6 +69,10 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /35\.0<small>%/);
   assert.match(html, /평균 이익/);
   assert.match(html, /평균 손실/);
+  assert.match(html, /월별 실현손익/);
+  assert.match(html, /2026-11/);
+  assert.match(html, /당일 청산/);
+  assert.match(html, /AGNC/);
   assert.match(html, /id="stop-history"/);
   assert.match(html, /XERS/);
   assert.match(html, /fixed_stop_loss/);

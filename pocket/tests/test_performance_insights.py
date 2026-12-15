@@ -118,6 +118,24 @@ def test_stop_and_trailing_groups_follow_exit_reasons():
     assert same_day["losses"] == 5
 
 
+def test_month_and_symbol_breakdowns_follow_the_ledger():
+    result = board()
+    months = {row["key"]: row for row in result["months"]}
+    assert list(months) == ["2026-09", "2026-10", "2026-11", "2026-12"]
+    assert months["2026-11"]["count"] == 8
+    assert months["2026-11"]["net_usd"] == pytest.approx(-3.5331, abs=0.001)
+    assert months["2026-11"]["fees_usd"] == pytest.approx(0.51, abs=0.001)
+    assert months["2026-09"]["win_rate_pct"] == 0.0
+    symbols = {row["key"]: row for row in result["symbols"]}
+    assert symbols["WEN"]["net_usd"] == pytest.approx(1.8, abs=0.001)
+    assert symbols["AGNC"]["net_usd"] == pytest.approx(-1.585, abs=0.001)
+    nets = [row["net_usd"] for row in result["symbols"]]
+    assert nets == sorted(nets)
+    holds = {row["key"]: row for row in result["hold_groups"]}
+    assert holds["same_day"]["count"] == 5
+    assert holds["d1_3"]["wins"] == 3
+
+
 def test_classify_exit_priority():
     assert classify_exit(["fixed_stop_loss"]) == "stop"
     assert classify_exit(["atr_stop_loss", "sma_downtrend"]) == "stop"
