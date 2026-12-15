@@ -517,6 +517,7 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   assert.match(html, /\$183\.27/);
   assert.match(html, /거래 수가 다릅니다/);
   assert.doesNotMatch(html, /종목이 다릅니다/);
+  assert.match(html, /같은 종목 QQQ, 같은 봉 60입니다/);
   const mismatch = app.run('compareCaution({paper:{status:"ok",symbol:"QQQ",timeframe:"60"},backtest:{status:"ok",symbol:"SPY",timeframe:"D"}})');
   assert.match(mismatch, /종목이 다릅니다 \(QQQ \/ SPY\)/);
   assert.match(mismatch, /봉 간격이 다릅니다 \(60 \/ D\)/);
