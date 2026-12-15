@@ -85,6 +85,8 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /long_regime_up/);
   assert.match(html, /여러 신호에 집계/);
   assert.match(html, /id="stop-history"/);
+  assert.match(html, /data-label="종목"/);
+  assert.match(css, /#stop-history td::before\{content:attr\(data-label\)/);
   assert.match(html, /XERS/);
   assert.match(html, /fixed_stop_loss/);
   assert.match(html, /data-code="stops_all_losses"/);
