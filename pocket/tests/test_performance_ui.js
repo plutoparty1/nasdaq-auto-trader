@@ -164,8 +164,8 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /WEN · 2026-12-02 · 익절/);
   assert.match(html, /가장 큰 손실/);
   assert.match(html, /AGNC · 2026-11-17 · 손절 · 순손실의 46\.2%/);
-  assert.match(html, /data-symbol-focus="AGNC">이 종목 손절/);
-  assert.doesNotMatch(html, /data-symbol-focus="WEN">이 종목 손절/);
+  assert.match(html, /data-symbol-focus="AGNC" aria-label="AGNC 손절 보기">이 종목 손절/);
+  assert.doesNotMatch(html, /data-symbol-focus="WEN"/);
   assert.match(html, /가장 긴 연속 손실 5건 · 2026-11-17 ~ 2026-11-20/);
   assert.match(html, /기록된 보유일 평균 이익 8\.1일 \(7건\) · 손실 5\.0일 \(9건\)/);
   const only = app.run('extremeCards({extremes:{best:{symbol:"WEN",exit_date:"2026-12-02",exit_label:"익절",net_usd:1.3,net_krw:1726},worst:{symbol:"WEN",exit_date:"2026-12-02",exit_label:"익절",net_usd:1.3,net_krw:1726}}})');
