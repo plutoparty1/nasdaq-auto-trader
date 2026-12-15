@@ -261,6 +261,7 @@ def test_fee_share_of_a_gain_is_not_described_as_a_share_of_a_loss():
         "symbol": "WEN", "gross_pnl_usd": 2, "fee_usd": 0.5, "net_pnl_usd": 1.5,
     }], source="ledger", positions_known=True, positions=[])
     assert result["fee_share_of_abs_net_pct"] == pytest.approx(33.3, abs=0.05)
+    assert result["median_usd"] == pytest.approx(1.5)
     assert all(note["code"] != "fee_share_of_loss" for note in result["callouts"])
     assert "share_of_abs_net_pct" not in result["extremes"]["worst"]
     assert result["profit_factor"] is None
