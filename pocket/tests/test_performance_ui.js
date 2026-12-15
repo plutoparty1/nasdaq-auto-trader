@@ -261,7 +261,7 @@ test('loading, empty, error, and stale states stay explicit', async () => {
   assert.match(css, /@keyframes skeleton-pulse/);
   assert.match(css, /prefers-reduced-motion:no-preference/);
   app.run('performanceLoaded=true;performanceView={status:"empty",message:"장부가 없습니다.",unrealized_status:"unavailable",unrealized_usd:null,unrealized_krw:null}');
-  assert.match(app.run('performanceBoard()'), /data-state="empty"/);
+  assert.match(app.run('performanceBoard()'), /data-state="empty" role="status"/);
   app.run('comparisonLoaded=true;comparisonView={status:"empty"}');
   assert.match(app.run('performanceBoard()'), /저장된 비교 결과도 없습니다/);
   assert.match(app.run('performanceBoard()'), /href="#compare"/);
@@ -624,6 +624,6 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   assert.match(partial, /저장된 결과가 없습니다/);
   assert.doesNotMatch(partial, /\$0\.00<\/b><\/div><div><span>승률/);
   app.run('comparisonView={status:"empty",message:"저장된 페이퍼·백테스트 결과가 없습니다.",paper:null,backtest:null,delta:null}');
-  assert.match(app.run('compare()'), /data-state="empty"/);
+  assert.match(app.run('compare()'), /data-state="empty" role="status"/);
   assert.match(app.run('compare()'), /저장된 결과가 없습니다/);
 });
