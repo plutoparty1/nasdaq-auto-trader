@@ -317,6 +317,8 @@ test('a known exit observation is shown with the signal', async () => {
   assert.match(html, /일반 청산 관찰/);
   assert.match(html, /확인 1\/2/);
   assert.match(html, /매수호가 \$10\.27/);
+  assert.match(app.run('operatingDecisions()'), /일반 청산 관찰/);
+  assert.match(app.run('operatingDecisions()'), /매수호가 \$10\.27/);
   assert.equal(app.run('evidenceNote({exit_evidence:{observation:{classification:"secret_path"}}})'), '');
   assert.match(app.run('costNote({entry_cost_evidence:{final_cost_check:{net_profit:0.12}}})'), /비용 반영 순손익 \+\$0\.12/);
   assert.equal(app.run('costNote({entry_cost_evidence:{quote:{ask:10}}})'), '');
