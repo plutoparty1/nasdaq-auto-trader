@@ -192,6 +192,16 @@ def test_entry_scores_are_bucketed_only_when_the_ledger_has_them():
     assert caught.value.code == "entry_score"
 
 
+def test_fee_rate_needs_a_positive_notional_on_every_trade():
+    row = {"symbol": "WEN", "gross_pnl_usd": 1.2, "fee_usd": 0.2, "net_pnl_usd": 1, "notional_usd": 100}
+    rated = summarize_round_trips([row], source="ledger", positions_known=True, positions=[])
+    assert rated["fee_rate_of_notional_pct"] == pytest.approx(0.2)
+    plain = dict(row)
+    plain.pop("notional_usd")
+    assert summarize_round_trips([plain], source="ledger", positions_known=True, positions=[])["fee_rate_of_notional_pct"] is None
+    assert board()["fee_rate_of_notional_pct"] is None
+
+
 def test_classify_exit_priority():
     assert classify_exit(["fixed_stop_loss"]) == "stop"
     assert classify_exit(["atr_stop_loss", "sma_downtrend"]) == "stop"

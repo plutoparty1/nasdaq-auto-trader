@@ -454,6 +454,8 @@ def summarize_round_trips(
     scratches = count - len(wins) - len(losses)
     gross = sum((row["gross"] for row in normalized), Decimal(0))
     fees = sum((row["fee"] or Decimal(0) for row in normalized), Decimal(0)) if fees_known else None
+    notionals = [row["notional"] for row in normalized]
+    fee_rate = _pct(fees, sum(notionals, Decimal(0))) if fees_known and notionals and all(value is not None and value > 0 for value in notionals) else None
     net = sum((row["net"] or Decimal(0) for row in normalized), Decimal(0)) if fees_known else None
     basis_total = net if fees_known else gross
     krw_parts = []
@@ -520,6 +522,7 @@ def summarize_round_trips(
         "fees_krw": fee_krw,
         "fee_share_of_abs_net_pct": None if not fees_known or net == 0 else _pct(fees, net),
         "fee_share_of_abs_gross_pct": None if not fees_known or gross == 0 else _pct(fees, gross),
+        "fee_rate_of_notional_pct": fee_rate,
         "unrealized_usd": unrealized,
         "unrealized_krw": unrealized_krw,
         "unrealized_status": unrealized_status,
@@ -679,6 +682,7 @@ def _empty(source, positions, positions_known, fx_krw, checked_at, realized_stal
         "fees_krw": None,
         "fee_share_of_abs_net_pct": None,
         "fee_share_of_abs_gross_pct": None,
+        "fee_rate_of_notional_pct": None,
         "unrealized_usd": unrealized,
         "unrealized_krw": unrealized_krw,
         "unrealized_status": unrealized_status,
