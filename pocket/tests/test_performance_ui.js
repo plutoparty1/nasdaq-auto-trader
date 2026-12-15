@@ -257,6 +257,9 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /data-code="worst_month"/);
   assert.match(html, /id="signal-status"/);
   assert.match(app.run('signalStatus()'), /조회 12\. 15\./);
+  app.run('const realNow=Date.now;Date.now=()=>Date.parse("2026-12-15T06:00:00Z")');
+  assert.match(app.run('signalStatus()'), /· 6시간 전/);
+  app.run('Date.now=realNow');
   app.run('state.decisions=' + JSON.stringify(Array.from({length: 6}, (_, index) => ({symbol: 'S' + index, action: 'hold', status: 'watching', explanation: '대기'}))));
   assert.match(app.run('signalStatus()'), /최근 5건만 보여 줍니다\. 전체 6건은 <a href="#candidates">판단 기록<\/a>에 있습니다/);
   assert.doesNotMatch(app.run('signalStatus()'), />S0</);
