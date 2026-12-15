@@ -141,6 +141,8 @@ test('a stop that beat its plan is marked as a loss in the ratio column', async 
   app.populate({connected: true});
   const html = app.run('stopHistory({stops:{count:1,all_losses:true,trades:[{symbol:"AGNC",exit_date:"2026-11-17",basis_usd:-1.59,fee_usd:0.07,actual_over_planned:1.63,reasons:["fixed_stop_loss"]}]}})');
   assert.match(html, /data-label="실제\/계획" class="negative"/);
+  const held = app.run('stopHistory({stops:{count:1,all_losses:true,trades:[{symbol:"XERS",exit_date:"2026-12-10",basis_usd:-0.66,fee_usd:0.09,hold_days:0,actual_over_planned:0.89,reasons:["fixed_stop_loss"]}]}})');
+  assert.match(held, /data-label="보유">0일/);
   const calm = app.run('stopHistory({stops:{count:1,all_losses:true,trades:[{symbol:"XERS",exit_date:"2026-12-10",basis_usd:-0.66,fee_usd:0.09,actual_over_planned:0.89,reasons:["fixed_stop_loss"]}]}})');
   assert.doesNotMatch(calm, /data-label="실제\/계획" class="negative"/);
 });
