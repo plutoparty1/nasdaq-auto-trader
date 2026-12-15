@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 import math
 from collections import defaultdict, deque
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 from typing import Any, Mapping, Sequence
@@ -1070,6 +1070,12 @@ def _load_run(path: Path | None, label: str) -> dict[str, Any] | None:
             "message": "저장된 결과 형식을 확인하지 못했습니다.",
         }
     run["file"] = path.name
+    try:
+        modified = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc)
+    except OSError:
+        modified = None
+    if modified is not None:
+        run["file_mtime"] = modified.isoformat()
     return run
 
 

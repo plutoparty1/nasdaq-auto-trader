@@ -3,6 +3,7 @@ from __future__ import annotations
 import http.client
 import json
 import threading
+from datetime import datetime
 
 from nasdaq_auto_trader.performance_insights import comparison_document, normalize_run
 from nasdaq_auto_trader.pocket_live import LiveWebService
@@ -99,6 +100,7 @@ def test_both_reports_show_a_delta_without_running_a_simulation(tmp_path):
     assert body["delta"]["max_drawdown_usd"] == 183.27
     assert body["delta"]["win_rate_pct"] == 25.0
     assert body["paper"]["approve_count"] == 0
+    assert datetime.fromisoformat(body["paper"]["file_mtime"]).tzinfo is not None
     assert "journal" not in json.dumps(body)
 
 
