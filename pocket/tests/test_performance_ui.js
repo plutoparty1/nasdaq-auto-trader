@@ -390,6 +390,8 @@ test('a stop that beat its plan is marked as a loss in the ratio column', async 
   assert.equal(app.run('stopFeeBit({stops:{count:2,net_usd:-2,trades:[{fee_usd:0.1},{fee_usd:0.1}]}})'), ', 손절 수수료 10.0%');
   assert.equal(app.run('stopFeeBit({stops:{count:7,net_usd:-5,trades:[{fee_usd:0.1}]}})'), '');
   assert.equal(app.run('stopFeeBit({stops:{fee_share_of_abs_net_pct:10.3,count:1,trades:[]}})'), ', 손절 수수료 10.3%');
+  assert.equal(app.run('trailingFeeBit({trailing:{all_wins:true,fee_share_of_abs_net_pct:13.8}})'), ', 트레일링 수수료 13.8%');
+  assert.equal(app.run('trailingFeeBit({trailing:{all_wins:false,fee_share_of_abs_net_pct:13.8}})'), '');
   assert.match(app.run('officialStopFee({stops:{count:7,net_usd:-5.0681,fee_usd:0.52,fee_share_of_abs_net_pct:10.3}})'), /손절 합의 10\.3%입니다\. 건당 \$0\.07/);
   assert.match(app.run('trailingFeeNote({trailing:{all_wins:true,count:5,fee_usd:0.2,fee_share_of_abs_net_pct:13.8}})'), /트레일링 합의 13\.8%입니다\. 건당 \$0\.04/);
   assert.equal(app.run('trailingFeeNote({trailing:{all_wins:false,count:5,fee_usd:0.2,fee_share_of_abs_net_pct:13.8}})'), '');
