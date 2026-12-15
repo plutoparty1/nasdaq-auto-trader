@@ -305,6 +305,30 @@ def test_extremes_name_the_single_best_and_worst_closed_trades():
     assert tied["extremes"]["worst"]["symbol"] == "BBB"
 
 
+def test_longest_losing_streak_keeps_the_later_run_and_a_scratch_breaks_it():
+    result = board()
+    assert result["losing_streak"] == {"count": 5, "from": "2026-11-17", "to": "2026-11-20"}
+    note = next(item for item in result["callouts"] if item["code"] == "longest_losing_streak")
+    assert "5건(2026-11-17~2026-11-20)" in note["text"]
+    rows = [
+        {"symbol": "AAA", "exit_date": "2026-01-01", "gross_pnl_usd": -1, "fee_usd": 0, "net_pnl_usd": -1},
+        {"symbol": "BBB", "exit_date": "2026-01-02", "gross_pnl_usd": -1, "fee_usd": 0, "net_pnl_usd": -1},
+        {"symbol": "CCC", "exit_date": "2026-01-03", "gross_pnl_usd": 1, "fee_usd": 0, "net_pnl_usd": 1},
+        {"symbol": "DDD", "exit_date": "2026-01-04", "gross_pnl_usd": -1, "fee_usd": 0, "net_pnl_usd": -1},
+        {"symbol": "EEE", "exit_date": "2026-01-05", "gross_pnl_usd": -1, "fee_usd": 0, "net_pnl_usd": -1},
+    ]
+    later = summarize_round_trips(rows, source="ledger")
+    assert later["losing_streak"] == {"count": 2, "from": "2026-01-04", "to": "2026-01-05"}
+    assert all(item["code"] != "longest_losing_streak" for item in later["callouts"])
+    scratched = summarize_round_trips([
+        {"symbol": "AAA", "exit_date": "2026-02-01", "gross_pnl_usd": -1, "fee_usd": 0, "net_pnl_usd": -1},
+        {"symbol": "BBB", "exit_date": "2026-02-02", "gross_pnl_usd": -1, "fee_usd": 0, "net_pnl_usd": -1},
+        {"symbol": "CCC", "exit_date": "2026-02-03", "gross_pnl_usd": 0, "fee_usd": 0, "net_pnl_usd": 0},
+        {"symbol": "DDD", "exit_date": "2026-02-04", "gross_pnl_usd": -1, "fee_usd": 0, "net_pnl_usd": -1},
+    ], source="ledger")
+    assert scratched["losing_streak"] == {"count": 2, "from": "2026-02-01", "to": "2026-02-02"}
+
+
 def test_empty_ledger_does_not_invent_zero_pnl():
     result = summarize_round_trips([], positions_known=False, fx_krw=1400)
     assert result["status"] == "empty"
@@ -318,6 +342,7 @@ def test_empty_ledger_does_not_invent_zero_pnl():
     assert flat["unrealized_status"] == "flat"
     assert flat["realized_usd"] is None
     assert flat["extremes"] == {"best": None, "worst": None}
+    assert flat["losing_streak"] is None
 
 
 def test_fallback_fx_is_labeled_and_not_used_when_per_trade_krw_exists():

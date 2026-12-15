@@ -343,6 +343,28 @@ def _extreme_row(trade: dict[str, Any], fallback: Decimal | None) -> dict[str, A
     }
 
 
+def _losing_streak(rows: Sequence[dict[str, Any]]) -> dict[str, Any] | None:
+    """Longest run of losing closes. A win or a scratch resets the run. Equal lengths keep the later run."""
+    ordered = sorted(rows, key=lambda row: (row["exit_date"] or "", row["symbol"]))
+    best = 0
+    current = 0
+    start = None
+    span = None
+    for row in ordered:
+        if row["basis"] < 0:
+            if current == 0:
+                start = row["exit_date"]
+            current += 1
+            if current >= best:
+                best = current
+                span = (start, row["exit_date"])
+        else:
+            current = 0
+    if best < 2 or span is None:
+        return None
+    return {"count": best, "from": span[0], "to": span[1]}
+
+
 def _extremes(rows: Sequence[dict[str, Any]], fallback: Decimal | None, net: Decimal | None) -> dict[str, Any]:
     """One best and one worst closed trade. Ties break by exit date, then symbol."""
     if not rows:
@@ -587,6 +609,7 @@ def summarize_round_trips(
         "stops": _side_summary(stops, ordered_stops),
         "trailing": _side_summary(trailing, trailing),
         "extremes": _extremes(normalized, fallback, net if fees_known else None),
+        "losing_streak": _losing_streak(normalized),
         "message": _source_message(source, fees_known),
     }
     result["callouts"] = _callouts(result)
@@ -726,6 +749,12 @@ def _callouts(result: dict[str, Any]) -> list[dict[str, str]]:
                 f"순손실 절대값의 {share}%입니다."
             ),
         })
+    streak = result.get("losing_streak")
+    if streak and streak["count"] >= 3:
+        notes.append({
+            "code": "longest_losing_streak",
+            "text": f"가장 긴 연속 손실은 {streak['count']}건({streak['from']}~{streak['to']})입니다.",
+        })
     same_day = next(group for group in result["hold_groups"] if group["key"] == "same_day")
     if same_day["count"] and same_day["losses"] == same_day["count"]:
         notes.append({
@@ -734,6 +763,7 @@ def _callouts(result: dict[str, Any]) -> list[dict[str, str]]:
         })
     order = (
         "fee_share_of_loss", "stops_all_losses", "trailing_all_wins", "same_day_all_losses",
+        "longest_losing_streak",
         "stop_versus_plan", "sample_size", "small_sample", "best_signal", "best_symbol",
         "worst_symbol", "worst_trade", "worst_month",
     )
@@ -787,6 +817,7 @@ def _empty(source, positions, positions_known, fx_krw, checked_at, realized_stal
         "stops": {"count": 0, "wins": 0, "losses": 0, "net_usd": 0.0, "all_losses": False, "all_wins": False, "sample_limited": True, "trades": []},
         "trailing": {"count": 0, "wins": 0, "losses": 0, "net_usd": 0.0, "all_losses": False, "all_wins": False, "sample_limited": True, "trades": []},
         "extremes": {"best": None, "worst": None},
+        "losing_streak": None,
         "callouts": [],
         "message": "상태 폴더의 pnl_ledger.json이 없고, 맞출 수 있는 완결 체결도 없습니다. 손익을 0으로 만들지 않습니다.",
     }
