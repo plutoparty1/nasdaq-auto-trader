@@ -328,7 +328,10 @@ test('open orders are mentioned on the overview without placing any', async () =
 
 test('activity links to the overview summary instead of repeating it', async () => {
   const app = await browser();
-  app.populate({connected: false, positions: [], open_orders: [], trades: []});
+  app.populate({connected: false, positions: [], open_orders: [], trades: [{symbol: 'XERS', side: 'sell', qty: 1, price: 7, at: '2026-12-10T00:00:00Z'}]});
+  const linked = app.run('activity()');
+  assert.match(linked, /data-symbol-focus="XERS"/);
+  assert.match(linked, /data-goto="overview"/);
   const html = app.run('activity()');
   assert.match(html, /href="#overview"/);
   assert.match(html, /한눈에 보기/);
