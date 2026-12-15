@@ -230,6 +230,8 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   assert.match(html, /킬스위치로 거절/);
   assert.match(html, /1 · 페이퍼\/백테스트/);
   assert.match(html, /실주문 없음/);
+  const bare = app.run('runColumn({status:"ok",label:"backtest",trades:1,wins:0,losses:1,submitted_orders:0},"백테스트")');
+  assert.doesNotMatch(bare, /실주문 없음/);
   assert.match(html, /종가 봉만 사용/);
   assert.match(html, /\$261\.53/);
   assert.match(html, /거래 수가 다릅니다/);
