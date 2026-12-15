@@ -189,6 +189,21 @@ test('a stop that beat its plan is marked as a loss in the ratio column', async 
   assert.doesNotMatch(calm, /data-label="실제\/계획" class="negative"/);
 });
 
+test('choosing a symbol hides the other stop rows', async () => {
+  const app = await browser();
+  app.populate({connected: true});
+  app.run('performanceLoaded=true;performanceError="";performanceView=' + JSON.stringify(ready));
+  assert.match(app.run('overview()'), /data-symbol-focus="AGNC"/);
+  assert.match(source, /symbolFocus=next&&symbolFocus===next/);
+  app.run('symbolFocus="XERS"');
+  const focused = app.run('stopHistory(performanceView)');
+  assert.match(focused, /XERS 손절 1건을 보여 줍니다\. 다른 종목은 숨겼습니다/);
+  assert.match(focused, /data-symbol-focus=""/);
+  app.run('symbolFocus="QQQ"');
+  assert.match(app.run('stopHistory(performanceView)'), /이 종목의 손절은 없습니다/);
+  assert.match(css, /\.text-button\{border:0/);
+});
+
 test('open orders are mentioned on the overview without placing any', async () => {
   const app = await browser();
   app.populate({connected: true, positions: [], open_orders: [{symbol: 'QQQ', side: 'buy', qty: 1, price: 10}]});
