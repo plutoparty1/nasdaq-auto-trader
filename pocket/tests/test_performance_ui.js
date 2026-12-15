@@ -578,7 +578,7 @@ test('symbol table leads with the biggest losers and folds the middle', async ()
   assert.match(head, /S7/);
   assert.match(head, /S0/);
   assert.doesNotMatch(head, /S6/);
-  assert.match(html, /나머지 6개/);
+  assert.match(html, /가운데 6개/);
   assert.match(html, /S9<\/button><\/b> <span class="tiny" title="이 행은 10건 미만입니다.">표본 부족<\/span> <span class="tiny">최저<\/span>/);
   assert.match(head, /S0<\/button><\/b> <span class="tiny" title="이 행은 10건 미만입니다.">표본 부족<\/span> <span class="tiny">최고<\/span>/);
   assert.doesNotMatch(html.split('<details')[1] || '', /최저|최고/);
