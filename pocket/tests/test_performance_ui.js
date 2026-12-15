@@ -286,7 +286,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   app.populate({connected: true, positions: [{symbol: 'AAA', qty: 1, entry: 10, value: 12, pnl: 2}, {symbol: 'ZZZ', qty: 1, entry: 10, value: 8, pnl: -2}]});
   const held = app.run('positionsTable()');
   assert.ok(held.indexOf('ZZZ') < held.indexOf('AAA'));
-  assert.match(held, /평가손익이 작은 종목부터 보여 줍니다/);
+  assert.match(held, /role="status">평가손익이 작은 종목부터 보여 줍니다/);
   assert.ok(html.indexOf('id="stop-history"') < html.indexOf('실제 보유 종목'));
   assert.ok(html.indexOf('실제 보유 종목') < html.indexOf('월별 실현손익'));
   assert.doesNotMatch(source, /-3\.43/);
