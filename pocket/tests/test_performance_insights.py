@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -10,6 +11,7 @@ from nasdaq_auto_trader.performance_insights import (
     classify_exit,
     pair_fills,
     parse_ledger,
+    performance_document,
     summarize_round_trips,
 )
 
@@ -195,6 +197,29 @@ def test_entry_scores_are_bucketed_only_when_the_ledger_has_them():
     with pytest.raises(InsightError) as caught:
         summarize_round_trips([{**rows[0], "entry_score": 101}], source="ledger", positions_known=False)
     assert caught.value.code == "entry_score"
+
+
+def test_ledger_file_round_trip_keeps_signals_scores_and_notional(tmp_path):
+    rows = trades()
+    rows[4]["entry_score"] = 8
+    rows[4]["notional_usd"] = 40
+    checked = datetime.now(UTC).isoformat()
+    (tmp_path / "pnl_ledger.json").write_text(json.dumps({
+        "schema": SCHEMA, "checked_at": checked, "trades": rows,
+    }), encoding="utf-8")
+    body = performance_document([tmp_path], positions_known=False, now=datetime.now(UTC))
+    assert body["status"] == "ok"
+    assert body["count"] == 20
+    assert body["fee_rate_of_notional_pct"] is None
+    assert any(row["count"] for row in body["entry_scores"])
+    assert any(row["key"] == "s7_8" and row["count"] >= 1 for row in body["entry_scores"])
+    assert body["entry_combinations"]
+    rated = [dict(rows[4])]
+    (tmp_path / "pnl_ledger.json").write_text(json.dumps({
+        "schema": SCHEMA, "checked_at": checked, "trades": rated,
+    }), encoding="utf-8")
+    one = performance_document([tmp_path], positions_known=False, now=datetime.now(UTC))
+    assert one["fee_rate_of_notional_pct"] == 0.1
 
 
 def test_fee_rate_needs_a_positive_notional_on_every_trade():
