@@ -70,6 +70,10 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   app.run('performanceLoaded=true;performanceError="";performanceView=' + JSON.stringify(ready));
   const html = app.run('overview()');
   assert.match(html, /data-testid="performance-board"/);
+  assert.equal(app.run('pageTitle()'), '나스닥 포켓 · 2026-09-23~2026-12-10');
+  app.run('page="compare"');
+  assert.equal(app.run('pageTitle()'), '나스닥 포켓 · 비교');
+  app.run('page="overview"');
   assert.match(html, /data-state="ready"/);
   assert.match(html, /data-action="reload-insights">다시 읽기/);
   assert.match(html, /data-action="copy-headline">문장 복사/);
