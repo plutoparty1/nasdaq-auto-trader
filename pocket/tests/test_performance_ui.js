@@ -436,6 +436,18 @@ test('a known exit observation is shown with the signal', async () => {
   assert.match(app.run('evidenceNote({exit_evidence:{observation:{classification:"emergency"}}})'), /비상 손절은 관찰을 건너뜁니다/);
 });
 
+test('candidate reasons keep twelve symbols and fold the rest', async () => {
+  const app = await browser();
+  const rows = Array.from({length: 14}, (_, index) => ({symbol: 'W' + index, text: '사유', code: 'code' + index}));
+  const html = app.run('warningTable(' + JSON.stringify(rows) + ')');
+  const head = html.split('<details class="more-rows">')[0];
+  assert.match(head, />W0</);
+  assert.match(head, />W11</);
+  assert.doesNotMatch(head, />W12</);
+  assert.match(html, /나머지 종목 2개/);
+  assert.match(html, /data-label="이유"/);
+});
+
 test('long decision lists keep eight rows and fold the rest', async () => {
   const app = await browser();
   const decisions = Array.from({length: 10}, (_, index) => ({symbol: 'T' + index, status: 'blocked', explanation: '이유' + index}));
