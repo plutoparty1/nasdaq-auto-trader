@@ -591,6 +591,8 @@ def summarize_round_trips(
     profit_factor = None
     if loss_total < 0:
         profit_factor = float((win_total / abs(loss_total)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+    gross_win = _money(win_total) if wins else None
+    gross_loss = _money(loss_total) if losses else None
     checked_text = checked_at.isoformat() if checked_at else None
     result = {
         "status": "ok",
@@ -619,6 +621,8 @@ def summarize_round_trips(
         "avg_loss_krw": None if not losses or any(row["krw"] is None for row in losses) else _money(sum((row["krw"] for row in losses), Decimal(0)) / Decimal(len(losses)), KRW),
         "payoff_ratio": payoff,
         "profit_factor": profit_factor,
+        "gross_win_usd": gross_win,
+        "gross_loss_usd": gross_loss,
         "expectancy_usd": _money(basis_total / Decimal(count)),
         "expectancy_krw": None if any(row["krw"] is None for row in normalized) else _money(sum((row["krw"] for row in normalized), Decimal(0)) / Decimal(count), KRW),
         "median_usd": _money(_median([row["basis"] for row in normalized])),
@@ -871,6 +875,8 @@ def _empty(source, positions, positions_known, fx_krw, checked_at, realized_stal
         "avg_loss_krw": None,
         "payoff_ratio": None,
         "profit_factor": None,
+        "gross_win_usd": None,
+        "gross_loss_usd": None,
         "expectancy_usd": None,
         "expectancy_krw": None,
         "median_usd": None,

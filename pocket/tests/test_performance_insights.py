@@ -120,6 +120,8 @@ def test_diagnosis_ledger_matches_published_headline():
     assert result["median_usd"] == pytest.approx(-0.095, abs=0.0001)
     assert result["median_krw"] == -127
     assert result["profit_factor"] == pytest.approx(0.45)
+    assert result["gross_win_usd"] == pytest.approx(2.7492, abs=0.0001)
+    assert result["gross_loss_usd"] == pytest.approx(-6.1774, abs=0.0001)
     assert result["loss_fees_usd"] == pytest.approx(1.13, abs=0.0001)
     assert result["loss_fee_share_pct"] == pytest.approx(78.5, abs=0.05)
     loss_fee = next(note for note in result["callouts"] if note["code"] == "loss_fee_share")

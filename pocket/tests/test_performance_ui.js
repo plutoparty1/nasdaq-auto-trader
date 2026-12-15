@@ -41,7 +41,7 @@ const ready = {
   status: 'ok', source: 'ledger', stale: false, pnl_basis: 'net', fees_known: true,
   period_from: '2026-09-23', period_to: '2026-12-10',
   count: 20, wins: 7, losses: 13, win_rate_pct: 35, avg_win_usd: 0.39, avg_loss_usd: -0.48, avg_win_krw: 522, avg_loss_krw: -634,
-  expectancy_usd: -0.17, expectancy_krw: -229, payoff_ratio: 0.83, profit_factor: 0.45, median_usd: -0.095, median_krw: -127, realized_usd: -3.43, realized_krw: -4586, gross_usd: -1.99,
+  expectancy_usd: -0.17, expectancy_krw: -229, payoff_ratio: 0.83, profit_factor: 0.45, gross_win_usd: 2.7492, gross_loss_usd: -6.1774, median_usd: -0.095, median_krw: -127, realized_usd: -3.43, realized_krw: -4586, gross_usd: -1.99,
   fees_usd: 1.44, fees_krw: 1926, avg_fee_usd: 0.072, fee_share_of_abs_net_pct: 42, fee_share_of_abs_gross_pct: 72.4, loss_fees_usd: 1.13, loss_fee_share_pct: 78.5,
   unrealized_usd: 0.85, unrealized_krw: 1190, unrealized_status: 'known', unrealized_stale: false,
   positions_count: 2, file: 'pnl_ledger.json', krw_basis: 'per_trade', message: '실현손익 장부의 완결 거래입니다.',
@@ -111,7 +111,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   app.run('performanceView={...performanceView,sample_limited:true,count:3,wins:1,losses:2}');
   assert.match(app.run('performanceBoard()'), /card-label">승률 <span class="pill amber">표본 부족/);
   app.run('performanceView=' + JSON.stringify(ready));
-  assert.match(html, /이익합\/손실합 0\.45/);
+  assert.match(html, /이익합\/손실합 0\.45 · 이익합 \+\$2\.75 · 손실합 \$-6\.18/);
   assert.match(html, /class="card-actions"/);
   assert.match(css, /#performance-board>\.card-top\{align-items:flex-start\}/);
   assert.match(css, /\.compare-grid \.card-top h2\{white-space:nowrap\}/);
