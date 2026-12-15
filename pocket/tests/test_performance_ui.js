@@ -148,6 +148,10 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /\$-0\.66 · -871원/);
   assert.match(app.run('stopCsv(performanceView)'), /손익KRW/);
   assert.match(app.run('stopCsv(performanceView)'), /"-0\.66","-871"/);
+  app.run('symbolFocus="QQQ"');
+  assert.equal(app.run('stopCsv(performanceView)'), '');
+  assert.doesNotMatch(app.run('stopHistory(performanceView)'), /손절 저장/);
+  app.run('symbolFocus=""');
   const named = app.run('reasonText(["atr_stop_loss","custom_exit"])');
   assert.match(named, /title="atr_stop_loss">ATR 손절/);
   assert.match(named, /title="custom_exit">custom_exit/);
