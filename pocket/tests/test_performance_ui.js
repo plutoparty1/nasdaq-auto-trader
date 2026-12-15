@@ -385,6 +385,8 @@ test('a stop that beat its plan is marked as a loss in the ratio column', async 
   assert.match(foot, /\$-2\.25 · -2,989원/);
   const official = app.run('stopHistory({stops:{count:2,all_losses:true,net_usd:-2.2,trades:[{symbol:"AGNC",exit_date:"2026-11-17",basis_usd:-1.59,fee_usd:0.07,reasons:["fixed_stop_loss"]},{symbol:"XERS",exit_date:"2026-12-10",basis_usd:-0.66,fee_usd:0.09,reasons:["fixed_stop_loss"]}]}})');
   assert.match(official, /\$-2\.20/);
+  const feeShare = app.run('stopHistory({stops:{count:2,all_losses:true,net_usd:-2.25,trades:[{symbol:"AGNC",exit_date:"2026-11-17",basis_usd:-1.59,fee_usd:0.1,reasons:["fixed_stop_loss"]},{symbol:"XERS",exit_date:"2026-12-10",basis_usd:-0.66,fee_usd:0.05,reasons:["fixed_stop_loss"]}]}})');
+  assert.match(feeShare, /손절 수수료는 손절 합의 6\.7%입니다/);
   assert.doesNotMatch(official, /합계는 지금 보이는 손절입니다/);
   app.run('stopFilter="over"');
   const narrowed = app.run('stopHistory({stops:{count:2,all_losses:true,trades:[{symbol:"AGNC",exit_date:"2026-11-17",basis_usd:-1.5,fee_usd:0.1,actual_over_planned:1.2,reasons:["fixed_stop_loss"]},{symbol:"XERS",exit_date:"2026-12-10",basis_usd:-1.2,fee_usd:0.1,actual_over_planned:1.1,reasons:["fixed_stop_loss"]}]}})');
