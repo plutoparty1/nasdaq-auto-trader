@@ -426,6 +426,9 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   assert.doesNotMatch(flagged, /실주문 없음/);
   assert.match(html, /종가 봉만 사용/);
   assert.match(html, /\$261\.53/);
+  assert.match(html, /data-action="copy-comparison">문장 복사/);
+  assert.match(app.run('comparisonText(comparisonView)'), /페이퍼 실현손익이 \$261\.53 더 큽니다/);
+  assert.match(app.run('comparisonText(comparisonView)'), /더 많이 내려갔습니다/);
   assert.match(html, /페이퍼 실현손익이 \$261\.53 더 큽니다/);
   assert.match(html, /페이퍼 승률이 25\.0%p 더 높습니다/);
   assert.equal(app.run('winRateSentence({win_rate_pct:-10})'), '백테스트 승률이 10.0%p 더 높습니다.');
