@@ -231,6 +231,13 @@ test('a stop that beat its plan is marked as a loss in the ratio column', async 
   assert.match(filtered, /aria-pressed="true"/);
   assert.match(filtered, /AGNC/);
   assert.doesNotMatch(filtered, /XERS/);
+  app.run('stopFilter="all";symbolFocus="";monthFocus=""');
+  const foot = app.run('stopHistory({stops:{count:2,all_losses:true,trades:[{symbol:"AGNC",exit_date:"2026-11-17",basis_usd:-1.59,net_krw:-2118,fee_usd:0.07,actual_over_planned:1.63,reasons:["fixed_stop_loss"]},{symbol:"XERS",exit_date:"2026-12-10",basis_usd:-0.66,net_krw:-871,fee_usd:0.09,actual_over_planned:0.89,reasons:["fixed_stop_loss"]}]}})');
+  assert.match(foot, /<tfoot>/);
+  assert.match(foot, /합계 2건/);
+  assert.match(foot, /\$-2\.25 · -2,989원/);
+  assert.match(foot, /\$0\.16/);
+  assert.match(css, /#stop-history tfoot td\{font-weight:700/);
   app.run('stopFilter="all"');
   const calm = app.run('stopHistory({stops:{count:1,all_losses:true,trades:[{symbol:"XERS",exit_date:"2026-12-10",basis_usd:-0.66,fee_usd:0.09,actual_over_planned:0.89,reasons:["fixed_stop_loss"]}]}})');
   assert.doesNotMatch(calm, /data-label="실제\/계획" class="negative"/);
