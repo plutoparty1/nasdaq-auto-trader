@@ -102,6 +102,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /id="stop-history"/);
   assert.match(html, /data-jump="stop-history"/);
   assert.match(html, /data-jump="positions"/);
+  assert.match(html, /data-jump="performance-board"/);
   assert.doesNotMatch(html, /href="#stop-history"/);
   assert.match(html, /data-label="종목"/);
   assert.match(html, /data-label="평가손익"/);
