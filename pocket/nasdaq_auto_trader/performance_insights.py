@@ -396,6 +396,7 @@ def _trade_row(trade: dict[str, Any], basis: Decimal) -> dict[str, Any]:
         "gross_usd": _money(trade["gross"]),
         "fee_usd": None if trade["fee"] is None else _money(trade["fee"]),
         "net_usd": None if trade["net"] is None else _money(trade["net"]),
+        "net_krw": None if trade["krw"] is None else _money(trade["krw"], KRW),
         "basis_usd": _money(basis),
         "reasons": list(trade["reasons"]),
         "entry_signals": list(trade["entry_signals"]),

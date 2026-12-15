@@ -148,6 +148,7 @@ def test_stop_and_trailing_groups_follow_exit_reasons():
     assert [row["symbol"] for row in result["stops"]["trades"][:2]] == ["XERS", "JVA"]
     xers = result["stops"]["trades"][0]
     assert xers["actual_over_planned"] == pytest.approx(0.66 / 0.746, abs=0.01)
+    assert xers["net_krw"] == -871
     assert result["stops"]["compared_with_plan"] == 7
     assert result["stops"]["worse_than_plan"] == 2
     assert result["stops"]["mean_actual_over_planned"] == pytest.approx(0.89, abs=0.02)
