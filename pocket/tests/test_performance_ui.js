@@ -99,6 +99,8 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(source, /나스닥포켓-실현손익\.json/);
   assert.match(html, /실현 손익/);
   assert.match(html, /title="매도금액에서 매수금액과 수수료를 뺀 값"/);
+  assert.match(html, /<summary>이 숫자의 뜻<\/summary>/);
+  assert.match(html, /본전도 분모에 들어갑니다/);
   assert.match(html, /data-jump="performance-board">실현손익 요약/);
   assert.match(html, /중앙값<\/span> \$-0\.10 \(-127원\)/);
   assert.match(html, /title="완결 거래를 손익 순으로 놓았을 때 가운데 값입니다\."/);
