@@ -181,6 +181,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(app.run('stopCsv(performanceView)'), /fixed_stop_loss,고정 손절/);
   assert.match(app.run('stopCsv(performanceView)'), /사유표시/);
   assert.match(html, /data-code="stops_all_losses"/);
+  assert.match(html, /손절 7 · 35% ·/);
   assert.match(html, /다른 관찰 1/);
   assert.match(html, /data-code="worst_month"/);
   assert.match(html, /id="signal-status"/);
