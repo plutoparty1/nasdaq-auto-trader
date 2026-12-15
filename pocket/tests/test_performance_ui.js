@@ -199,7 +199,8 @@ test('loading, empty, error, and stale states stay explicit', async () => {
   assert.match(app.run('performanceBoard()'), /연결 실패/);
   app.run('performanceError="";performanceView=' + JSON.stringify({...ready, krw_basis: 'fallback_fx', fx_krw: 1400}));
   assert.match(app.run('performanceBoard()'), /화면 환율 1,400\.00원/);
-  assert.match(app.run('performanceBoard()'), /href="#settings">환율/);
+  assert.match(app.run('performanceBoard()'), /data-action="show-fx">원화 표시용 환율/);
+  assert.match(source, /name="fx_krw"/);
   app.run('performanceError="";performanceView=' + JSON.stringify({...ready, source: 'fills', file: null, stale: false, pnl_basis: 'gross_before_fees'}));
   assert.match(app.run('performanceBoard()'), /체결 추정/);
   app.run('performanceView={...performanceView, scratches:2, status:"ok", pnl_basis:"net"}');
