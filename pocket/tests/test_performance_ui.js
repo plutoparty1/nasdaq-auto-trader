@@ -88,7 +88,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.equal(app.run('pageTitle()'), '나스닥 포켓 · 예산 설정');
   app.run('page="overview"');
   assert.match(html, /data-state="ready"/);
-  assert.match(html, /data-action="reload-insights">다시 읽기/);
+  assert.match(html, /data-action="reload-insights" title="장부와 비교 파일을 다시 읽습니다\. 주문하지 않습니다\.">다시 읽기/);
   assert.match(html, /data-action="copy-headline">문장 복사/);
   assert.match(html, /data-action="download-performance">요약 저장/);
   assert.match(html, /data-action="print-page">인쇄/);
