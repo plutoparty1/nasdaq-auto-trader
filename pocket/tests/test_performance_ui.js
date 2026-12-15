@@ -84,6 +84,8 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /Phase 1 켜짐/);
   assert.match(html, /SPYM/);
   assert.match(html, /실제 보유 종목/);
+  assert.ok(html.indexOf('id="stop-history"') < html.indexOf('실제 보유 종목'));
+  assert.ok(html.indexOf('실제 보유 종목') < html.indexOf('월별 실현손익'));
   assert.doesNotMatch(source, /-3\.43/);
 });
 
