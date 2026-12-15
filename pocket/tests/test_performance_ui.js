@@ -398,6 +398,8 @@ test('choosing a symbol hides the other stop rows', async () => {
   assert.match(bars, /2026-11 · 1건 <em class="tag">최근<\/em>/);
   assert.match(bars, /<em class="tag">최저<\/em>/);
   assert.match(bars, /2026-10 · 1건 <em class="tag">최고<\/em>/);
+  assert.match(app.run('holdBars([{label:"당일",count:5,net_usd:-2},{label:"4~10일",count:3,net_usd:1}])'), /당일 · 5건/);
+  assert.equal(app.run('holdBars([{label:"당일",count:5,net_usd:-2}])'), '');
   const down = app.run('monthBars([{key:"2026-10",label:"2026-10",count:1,net_usd:-1},{key:"2026-11",label:"2026-11",count:1,net_usd:-2}])');
   assert.doesNotMatch(down, /최고/);
   assert.match(down, /최저/);
