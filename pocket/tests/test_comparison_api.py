@@ -59,6 +59,10 @@ def test_normalize_keeps_paper_report_fields_and_drops_paths():
     assert run["win_rate_pct"] == 50.0
     assert run["realized_pnl_usd"] == 361.53
     assert normalize_run({**PAPER, "fees_usd": 1.44}, "paper")["fees_usd"] == 1.44
+    assert normalize_run({**PAPER, "fees_usd": 1.44}, "paper")["fee_share_of_abs_pnl_pct"] == 0.4
+    assert normalize_run({**PAPER, "realized_pnl": -3.43, "fees_usd": 1.44}, "paper")["fee_share_of_abs_pnl_pct"] == 42.0
+    assert normalize_run({**PAPER, "realized_pnl": 0, "fees_usd": 1}, "paper")["fee_share_of_abs_pnl_pct"] is None
+    assert normalize_run(PAPER, "paper")["fee_share_of_abs_pnl_pct"] is None
     assert run["max_drawdown_pct"] == 0.222
     assert run["veto_count"] == 26
     assert run["reduce_size_count"] == 2

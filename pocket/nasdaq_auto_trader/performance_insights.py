@@ -1053,6 +1053,20 @@ def _optional_label(payload: Mapping[str, Any], key: str, limit: int) -> str | N
     return _text(value, key, limit=limit)
 
 
+def _run_fee_share(payload: Mapping[str, Any]) -> float | None:
+    fees = payload.get("fees_usd")
+    if fees is None:
+        return None
+    realized = None
+    for key in ("realized_pnl", "realized_pnl_usd"):
+        if payload.get(key) is not None:
+            realized = _decimal(payload[key], key)
+            break
+    if realized is None:
+        return None
+    return _pct(_decimal(fees, "fees_usd"), realized)
+
+
 def normalize_run(payload: Mapping[str, Any], label: str) -> dict[str, Any]:
     """Keep the public fields of an AI Agent Lens paper report or the same shape for a backtest."""
     if not isinstance(payload, Mapping):
@@ -1106,6 +1120,7 @@ def normalize_run(payload: Mapping[str, Any], label: str) -> dict[str, Any]:
         "win_rate_pct": win_rate_pct,
         "realized_pnl_usd": _optional_money(payload, "realized_pnl", "realized_pnl_usd"),
         "fees_usd": _optional_money(payload, "fees_usd"),
+        "fee_share_of_abs_pnl_pct": _run_fee_share(payload),
         "total_pnl_usd": _optional_money(payload, "total_pnl", "total_pnl_usd"),
         "ending_equity_usd": _optional_money(payload, "ending_equity", "ending_equity_usd"),
         "max_drawdown_usd": _optional_money(payload, "max_drawdown", "max_drawdown_usd"),
