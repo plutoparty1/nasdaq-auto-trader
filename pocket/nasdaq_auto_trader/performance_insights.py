@@ -414,6 +414,19 @@ def _entry_score_groups(trades: Sequence[dict[str, Any]]) -> list[dict[str, Any]
     return _group(trades, "score_class", SCORE_ORDER, SCORE_LABELS, "basis")
 
 
+def _entry_combo_groups(trades: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+    tagged = [trade for trade in trades if trade["entry_signals"]]
+    if not tagged:
+        return []
+    groups = _named_groups(
+        [{**trade, "combo": ",".join(sorted(trade["entry_signals"]))} for trade in tagged],
+        lambda row: row["combo"],
+        lambda key: key.replace(",", ", "),
+    )
+    groups.sort(key=lambda row: (-row["count"], row["key"]))
+    return groups
+
+
 def _entry_signal_groups(trades: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
     tagged = []
     for trade in trades:
@@ -538,6 +551,7 @@ def summarize_round_trips(
             key=lambda row: (row["net_usd"], row["key"]),
         ),
         "entry_signals": _entry_signal_groups(normalized),
+        "entry_combinations": _entry_combo_groups(normalized),
         "entry_scores": _entry_score_groups(normalized),
         "stops": _side_summary(stops, ordered_stops),
         "trailing": _side_summary(trailing, trailing),

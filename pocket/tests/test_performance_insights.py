@@ -172,6 +172,11 @@ def test_entry_signal_rows_overlap_and_match_the_diagnosis():
     assert signals["volume_confirmation"]["wins"] == 4
     assert signals["volume_confirmation"]["net_usd"] == pytest.approx(2.15, abs=0.001)
     assert sum(row["count"] for row in result["entry_signals"]) > result["count"]
+    combos = {row["key"]: row for row in result["entry_combinations"]}
+    exact = combos["ema_trend,long_regime_up,macd_positive,rsi_trend,sma_trend"]
+    assert exact["count"] == 3
+    assert exact["losses"] == 3
+    assert exact["net_usd"] == pytest.approx(-2.94, abs=0.001)
 
 
 def test_entry_scores_are_bucketed_only_when_the_ledger_has_them():
