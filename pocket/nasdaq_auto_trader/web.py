@@ -101,6 +101,8 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, self.server.service.strategy_modes())
         elif path == "/api/performance":
             self._send(200, self.server.service.performance())
+        elif path == "/api/comparison":
+            self._send(200, self.server.service.comparison())
         elif path == "/api/live":
             self._send(200, self.server.service.status())
         elif path == "/api/export":

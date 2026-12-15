@@ -98,7 +98,31 @@ test('loading, empty, error, and stale states stay explicit', async () => {
   assert.match(app.run('signalStatus()'), /최근 판단 기록이 없습니다/);
 });
 
-test('insight cards stack on a narrow screen', () => {
-  assert.match(css, /@media\(max-width:650px\)\{[^}]*\.insight-grid\{grid-template-columns:1fr/);
+test('insight cards and the comparison view stack on a narrow screen', () => {
+  assert.match(css, /@media\(max-width:650px\)\{[^}]*\.insight-grid,\.compare-grid\{grid-template-columns:1fr/);
   assert.match(css, /@media\(max-width:900px\)\{\.insight-grid\{grid-template-columns:1fr 1fr\}/);
+});
+
+test('comparison page shows paper, backtest, and the delta', async () => {
+  const app = await browser();
+  app.populate({connected: true});
+  app.run('comparisonLoaded=false');
+  assert.match(app.run('compare()'), /data-state="loading"/);
+  app.run('comparisonLoaded=true;comparisonError="";comparisonView=' + JSON.stringify({
+    status: 'ok',
+    message: '저장된 결과입니다.',
+    paper: {status: 'ok', label: 'paper', file: 'ai_agent_lens_paper_report.json', symbol: 'QQQ', timeframe: '60', trades: 2, wins: 1, losses: 1, win_rate_pct: 50, realized_pnl_usd: 361.53, max_drawdown_usd: 223.27, max_drawdown_pct: 0.222, approve_count: 0, veto_count: 26, reduce_size_count: 2, submitted_orders: 0, warning: null},
+    backtest: {status: 'ok', label: 'backtest', file: 'backtest_report.json', symbol: 'QQQ', timeframe: '60', trades: 4, wins: 1, losses: 3, win_rate_pct: 25, realized_pnl_usd: 100, max_drawdown_usd: 40, max_drawdown_pct: 1.5, approve_count: 1, veto_count: 3, reduce_size_count: 0, submitted_orders: 0, warning: null},
+    delta: {realized_pnl_usd: 261.53, win_rate_pct: 25},
+  }));
+  const html = app.run('compare()');
+  assert.match(html, /data-testid="comparison-view"/);
+  assert.match(html, /data-state="ok"/);
+  assert.match(html, /페이퍼/);
+  assert.match(html, /백테스트/);
+  assert.match(html, /거부 26/);
+  assert.match(html, /\$261\.53/);
+  app.run('comparisonView={status:"empty",message:"저장된 페이퍼·백테스트 결과가 없습니다.",paper:null,backtest:null,delta:null}');
+  assert.match(app.run('compare()'), /data-state="empty"/);
+  assert.match(app.run('compare()'), /저장된 결과가 없습니다/);
 });

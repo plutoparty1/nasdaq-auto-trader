@@ -11,7 +11,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from .performance_insights import performance_document
+from .performance_insights import comparison_document, performance_document
 from .pocket_policy import BudgetRiskManager, PocketSettings, cents
 from .pocket_store import PocketStore
 from .broker_response import broker_response_submitted
@@ -662,6 +662,30 @@ class LiveWebService:
             self.health.error("performance", exc)
             from .performance_insights import error_document
             return error_document("unexpected", positions, known, fx)
+
+    def _comparison_roots(self):
+        roots = [self.launch_state_dir, self.launch_state_dir / "reports"]
+        runtime = getattr(self.service, "runtime", None) if self.service else None
+        if runtime is not None:
+            state_root = getattr(runtime, "state_root", None)
+            app_dir = getattr(runtime, "app_dir", None)
+            if state_root:
+                roots.append(Path(state_root) / "logs")
+            if app_dir:
+                roots.append(Path(app_dir) / "logs")
+        return roots
+
+    def comparison(self):
+        with self.lock:
+            roots = self._comparison_roots()
+        try:
+            return comparison_document(roots)
+        except Exception as exc:
+            self.health.error("comparison", exc)
+            return {
+                "status": "error", "detail": "unexpected", "paper": None, "backtest": None,
+                "delta": None, "message": "비교 결과를 읽지 못했습니다.",
+            }
 
     def status(self):
         if not self.lock.acquire(blocking=False):

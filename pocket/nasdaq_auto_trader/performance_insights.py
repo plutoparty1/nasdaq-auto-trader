@@ -37,6 +37,8 @@ SAMPLE_FLOOR = 10
 LEDGER_STALE_AFTER = timedelta(hours=24)
 MAX_LEDGER_BYTES = 1_500_000
 LEDGER_NAMES = ("pnl_ledger.json",)
+PAPER_NAMES = ("ai_agent_lens_paper_report.json", "paper_report.json")
+BACKTEST_NAMES = ("backtest_report.json", "ai_agent_lens_backtest_report.json")
 USD = Decimal("0.0001")
 KRW = Decimal("1")
 PCT = Decimal("0.1")
@@ -691,3 +693,152 @@ def performance_document(
         now=now,
         realized_stale=False,
     )
+
+
+def _optional_count(payload: Mapping[str, Any], key: str) -> int | None:
+    if key not in payload or payload[key] is None:
+        return None
+    number = _decimal(payload[key], key)
+    if number < 0 or number != number.to_integral_value():
+        raise InsightError(key)
+    return int(number)
+
+
+def _optional_money(payload: Mapping[str, Any], *keys: str) -> float | None:
+    for key in keys:
+        if key in payload and payload[key] is not None:
+            return _money(_decimal(payload[key], key))
+    return None
+
+
+def _optional_label(payload: Mapping[str, Any], key: str, limit: int) -> str | None:
+    value = payload.get(key)
+    if value is None:
+        return None
+    return _text(value, key, limit=limit)
+
+
+def normalize_run(payload: Mapping[str, Any], label: str) -> dict[str, Any]:
+    """Keep the public fields of an AI Agent Lens paper report or the same shape for a backtest."""
+    if not isinstance(payload, Mapping):
+        raise InsightError("report")
+    if label not in ("paper", "backtest"):
+        raise InsightError("label")
+    trades = _optional_count(payload, "trades")
+    wins = _optional_count(payload, "wins")
+    losses = _optional_count(payload, "losses")
+    scratches = _optional_count(payload, "scratches")
+    win_rate = payload.get("win_rate")
+    win_rate_pct = None
+    if win_rate is not None:
+        rate = _decimal(win_rate, "win_rate")
+        if rate < 0 or rate > 1:
+            raise InsightError("win_rate")
+        win_rate_pct = float((rate * Decimal(100)).quantize(PCT, rounding=ROUND_HALF_UP))
+    elif trades and wins is not None:
+        win_rate_pct = _pct(Decimal(wins), Decimal(trades))
+    drawdown_pct = payload.get("max_drawdown_pct")
+    drawdown_pct_value = None
+    if drawdown_pct is not None:
+        drawdown_pct_value = float(_decimal(drawdown_pct, "max_drawdown_pct").quantize(Decimal("0.001"), rounding=ROUND_HALF_UP))
+    touched = payload.get("live_trading_touched")
+    if touched is not None and not isinstance(touched, bool):
+        raise InsightError("live_trading_touched")
+    closed_only = payload.get("closed_bars_only")
+    if closed_only is not None and not isinstance(closed_only, bool):
+        raise InsightError("closed_bars_only")
+    submitted = _optional_count(payload, "submitted_orders")
+    warning = None
+    if touched is True or (submitted or 0) > 0:
+        warning = "이 기록은 실주문 표시가 있습니다. 화면은 읽기만 하고 주문을 만들지 않습니다."
+    return {
+        "status": "ok",
+        "label": label,
+        "symbol": _optional_label(payload, "symbol", 16),
+        "timeframe": _optional_label(payload, "timeframe", 16),
+        "bars": _optional_count(payload, "bars"),
+        "setups": _optional_count(payload, "setups"),
+        "trades": trades,
+        "wins": wins,
+        "losses": losses,
+        "scratches": scratches,
+        "open_positions": _optional_count(payload, "open_positions"),
+        "win_rate_pct": win_rate_pct,
+        "realized_pnl_usd": _optional_money(payload, "realized_pnl", "realized_pnl_usd"),
+        "total_pnl_usd": _optional_money(payload, "total_pnl", "total_pnl_usd"),
+        "ending_equity_usd": _optional_money(payload, "ending_equity", "ending_equity_usd"),
+        "max_drawdown_usd": _optional_money(payload, "max_drawdown", "max_drawdown_usd"),
+        "max_drawdown_pct": drawdown_pct_value,
+        "approve_count": _optional_count(payload, "approve_count"),
+        "veto_count": _optional_count(payload, "veto_count"),
+        "reduce_size_count": _optional_count(payload, "reduce_size_count"),
+        "halt_rejections": _optional_count(payload, "halt_rejections"),
+        "submitted_orders": submitted,
+        "live_trading_touched": touched,
+        "closed_bars_only": closed_only,
+        "warning": warning,
+    }
+
+
+def _load_run(path: Path | None, label: str) -> dict[str, Any] | None:
+    if path is None:
+        return None
+    try:
+        run = normalize_run(read_json(path), label)
+    except InsightError as exc:
+        return {
+            "status": "error",
+            "label": label,
+            "detail": exc.code,
+            "file": path.name,
+            "message": "저장된 결과 형식을 확인하지 못했습니다.",
+        }
+    run["file"] = path.name
+    return run
+
+
+def _delta(paper: Mapping[str, Any] | None, backtest: Mapping[str, Any] | None) -> dict[str, float] | None:
+    if not paper or not backtest or paper.get("status") != "ok" or backtest.get("status") != "ok":
+        return None
+    delta: dict[str, float] = {}
+    if paper.get("realized_pnl_usd") is not None and backtest.get("realized_pnl_usd") is not None:
+        delta["realized_pnl_usd"] = _money(_decimal(paper["realized_pnl_usd"], "realized_pnl") - _decimal(backtest["realized_pnl_usd"], "realized_pnl"))
+    if paper.get("win_rate_pct") is not None and backtest.get("win_rate_pct") is not None:
+        delta["win_rate_pct"] = float(
+            (_decimal(paper["win_rate_pct"], "win_rate") - _decimal(backtest["win_rate_pct"], "win_rate")).quantize(PCT, rounding=ROUND_HALF_UP)
+        )
+    return delta or None
+
+
+def comparison_document(roots: Sequence[Path]) -> dict[str, Any]:
+    """Read saved paper and backtest reports. This does not run either simulation."""
+    try:
+        paper_path = first_named_file(roots, PAPER_NAMES)
+        backtest_path = first_named_file(roots, BACKTEST_NAMES)
+    except InsightError as exc:
+        return {
+            "status": "error", "detail": exc.code, "paper": None, "backtest": None, "delta": None,
+            "message": "비교 결과 파일을 읽지 못했습니다.",
+        }
+    paper = _load_run(paper_path, "paper")
+    backtest = _load_run(backtest_path, "backtest")
+    broken = [side for side in (paper, backtest) if side and side.get("status") == "error"]
+    if paper is None and backtest is None:
+        status = "empty"
+        message = "저장된 페이퍼·백테스트 결과가 없습니다. 결과를 만들어 표시하지 않습니다."
+    elif broken:
+        status = "error"
+        message = "저장된 결과 중 형식이 맞지 않는 파일이 있습니다."
+    elif paper is None or backtest is None:
+        status = "partial"
+        message = "한쪽 결과만 있습니다. 없는 쪽을 0으로 채우지 않습니다."
+    else:
+        status = "ok"
+        message = "저장된 페이퍼 결과와 백테스트 결과를 나란히 봅니다. 다시 계산하지 않습니다."
+    return {
+        "status": status,
+        "message": message,
+        "paper": paper,
+        "backtest": backtest,
+        "delta": _delta(paper, backtest),
+    }
