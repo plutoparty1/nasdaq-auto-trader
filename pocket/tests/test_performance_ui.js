@@ -72,7 +72,13 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /data-testid="performance-board"/);
   assert.match(html, /data-state="ready"/);
   assert.match(html, /data-action="reload-insights">다시 읽기/);
+  assert.match(html, /data-action="copy-headline">문장 복사/);
   assert.match(html, /data-action="download-performance">요약 저장/);
+  assert.equal(app.run('headlineText(performanceView)'), '실현 -$3.43, 승률 35.0%, 수수료 비중 42.0%, 손절 7건.');
+  assert.equal(app.run('headlineText({status:"empty"})'), '');
+  app.run('navigator={clipboard:{text:"",async writeText(value){this.text=value}}}');
+  await app.run('act("copy-headline")');
+  assert.equal(app.run('navigator.clipboard.text'), '실현 -$3.43, 승률 35.0%, 수수료 비중 42.0%, 손절 7건.');
   assert.match(source, /나스닥포켓-실현손익\.json/);
   assert.match(html, /실현 손익/);
   assert.match(html, /평가 손익/);
