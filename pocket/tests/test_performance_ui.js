@@ -579,6 +579,9 @@ test('symbol table leads with the biggest losers and folds the middle', async ()
   assert.match(head, /S0/);
   assert.doesNotMatch(head, /S6/);
   assert.match(html, /가운데 6개/);
+  const months = app.run('breakdownTable("월", ' + JSON.stringify(Array.from({length: 10}, (_, index) => ({key: 'M' + index, label: 'M' + index, count: 1}))) + ', "월", "", 3)');
+  assert.match(months, /나머지 4개/);
+  assert.doesNotMatch(months, /가운데/);
   assert.match(html, /S9<\/button><\/b> <span class="tiny" title="이 행은 10건 미만입니다.">표본 부족<\/span> <span class="tiny">최저<\/span>/);
   assert.match(head, /S0<\/button><\/b> <span class="tiny" title="이 행은 10건 미만입니다.">표본 부족<\/span> <span class="tiny">최고<\/span>/);
   assert.doesNotMatch(html.split('<details')[1] || '', /최저|최고/);
