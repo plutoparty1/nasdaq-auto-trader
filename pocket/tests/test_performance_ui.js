@@ -215,6 +215,16 @@ test('choosing a symbol hides the other stop rows', async () => {
   app.run('symbolFocus="QQQ"');
   assert.match(app.run('stopHistory(performanceView)'), /이 종목의 손절은 없습니다/);
   assert.match(css, /\.text-button\{border:0/);
+  app.run('symbolFocus=""');
+  const bars = app.run('monthBars([{key:"2026-10",label:"2026-10",count:1,net_usd:1},{key:"2026-11",label:"2026-11",count:1,net_usd:-1}])');
+  assert.match(bars, /data-month-focus="2026-11"/);
+  app.run('monthFocus="2026-11"');
+  const month = app.run('stopHistory({stops:{count:2,all_losses:true,trades:[{symbol:"AGNC",exit_date:"2026-11-17",actual_over_planned:1,reasons:["fixed_stop_loss"]},{symbol:"XERS",exit_date:"2026-12-10",actual_over_planned:1,reasons:["fixed_stop_loss"]}]}})');
+  assert.match(month, /2026-11 손절 1건을 보여 줍니다\. 다른 달은 숨겼습니다/);
+  assert.match(month, /AGNC/);
+  assert.doesNotMatch(month, /XERS/);
+  assert.match(month, /data-month-focus=""/);
+  app.run('monthFocus=""');
 });
 
 test('open orders are mentioned on the overview without placing any', async () => {
