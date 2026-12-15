@@ -389,6 +389,11 @@ test('a stop that beat its plan is marked as a loss in the ratio column', async 
   assert.match(feeShare, /title="손절 수수료 합을 손절 합의 절대값으로 나눈 값입니다\.">손절 수수료는 손절 합의 6\.7%입니다\. 건당 \$0\.08\./);
   assert.equal(app.run('stopFeeBit({stops:{count:2,net_usd:-2,trades:[{fee_usd:0.1},{fee_usd:0.1}]}})'), ', 손절 수수료 10.0%');
   assert.equal(app.run('stopFeeBit({stops:{count:7,net_usd:-5,trades:[{fee_usd:0.1}]}})'), '');
+  assert.equal(app.run('stopFeeBit({stops:{fee_share_of_abs_net_pct:10.3,count:1,trades:[]}})'), ', 손절 수수료 10.3%');
+  assert.match(app.run('officialStopFee({stops:{count:7,net_usd:-5.0681,fee_usd:0.52,fee_share_of_abs_net_pct:10.3}})'), /손절 합의 10\.3%입니다\. 건당 \$0\.07/);
+  app.run('stopFilter="over"');
+  assert.equal(app.run('officialStopFee({stops:{count:7,fee_usd:0.52,fee_share_of_abs_net_pct:10.3}})'), '');
+  app.run('stopFilter="all"');
   assert.doesNotMatch(official, /합계는 지금 보이는 손절입니다/);
   app.run('stopFilter="over"');
   const narrowed = app.run('stopHistory({stops:{count:2,all_losses:true,trades:[{symbol:"AGNC",exit_date:"2026-11-17",basis_usd:-1.5,fee_usd:0.1,actual_over_planned:1.2,reasons:["fixed_stop_loss"]},{symbol:"XERS",exit_date:"2026-12-10",basis_usd:-1.2,fee_usd:0.1,actual_over_planned:1.1,reasons:["fixed_stop_loss"]}]}})');

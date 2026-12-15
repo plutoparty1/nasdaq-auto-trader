@@ -687,11 +687,14 @@ def _side_summary(rows: Sequence[dict[str, Any]], ordered: Sequence[dict[str, An
     net = sum((row["basis"] for row in rows), Decimal(0))
     wins = sum(1 for row in rows if row["basis"] > 0)
     losses = sum(1 for row in rows if row["basis"] < 0)
+    fees = sum((row["fee"] for row in rows), Decimal(0)) if rows and all(row["fee"] is not None for row in rows) else None
     return {
         "count": len(rows),
         "wins": wins,
         "losses": losses,
         "net_usd": _money(net) if rows else 0.0,
+        "fee_usd": None if fees is None else _money(fees),
+        "fee_share_of_abs_net_pct": None if fees is None else _pct(fees, net),
         "all_losses": bool(rows) and wins == 0 and losses == len(rows),
         "all_wins": bool(rows) and losses == 0 and wins == len(rows),
         "sample_limited": len(rows) < SAMPLE_FLOOR,

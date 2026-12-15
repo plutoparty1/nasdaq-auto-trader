@@ -155,6 +155,8 @@ def test_stop_and_trailing_groups_follow_exit_reasons():
     assert result["stops"]["all_losses"] is True
     assert result["stops"]["wins"] == 0
     assert result["stops"]["net_usd"] == pytest.approx(-5.0681, abs=0.001)
+    assert result["stops"]["fee_usd"] == 0.52
+    assert result["stops"]["fee_share_of_abs_net_pct"] == 10.3
     assert result["stops"]["sample_limited"] is True
     assert [row["symbol"] for row in result["stops"]["trades"][:2]] == ["XERS", "JVA"]
     xers = result["stops"]["trades"][0]
