@@ -525,6 +525,7 @@ def summarize_round_trips(
     scratches = count - len(wins) - len(losses)
     gross = sum((row["gross"] for row in normalized), Decimal(0))
     fees = sum((row["fee"] or Decimal(0) for row in normalized), Decimal(0)) if fees_known else None
+    loss_fees = sum((row["fee"] or Decimal(0) for row in losses), Decimal(0)) if fees_known else None
     notionals = [row["notional"] for row in normalized]
     fee_rate = _pct(fees, sum(notionals, Decimal(0))) if fees_known and notionals and all(value is not None and value > 0 for value in notionals) else None
     net = sum((row["net"] or Decimal(0) for row in normalized), Decimal(0)) if fees_known else None
@@ -599,6 +600,8 @@ def summarize_round_trips(
         "gross_usd": _money(gross),
         "realized_krw": realized_krw if fees_known else None,
         "fees_usd": None if fees is None else _money(fees),
+        "loss_fees_usd": None if loss_fees is None else _money(loss_fees),
+        "loss_fee_share_pct": None if loss_fees is None or not fees else _pct(loss_fees, fees),
         "fees_krw": fee_krw,
         "fee_share_of_abs_net_pct": None if not fees_known or net == 0 else _pct(fees, net),
         "fee_share_of_abs_gross_pct": None if not fees_known or gross == 0 else _pct(fees, gross),
@@ -697,6 +700,12 @@ def _callouts(result: dict[str, Any]) -> list[dict[str, str]]:
             "code": "sample_size",
             "text": f"완결 거래 {count}건입니다. 10건 미만인 청산 그룹은 표본 부족입니다.",
         })
+    loss_fee_share = result.get("loss_fee_share_pct")
+    if result["fees_known"] and loss_fee_share is not None and loss_fee_share >= 50 and (result["realized_usd"] or 0) < 0:
+        notes.append({
+            "code": "loss_fee_share",
+            "text": f"손실 거래의 수수료 {result['loss_fees_usd']} USD는 전체 수수료의 {loss_fee_share}%입니다.",
+        })
     share = result["fee_share_of_abs_net_pct"]
     if result["fees_known"] and share is not None and (result["realized_usd"] or 0) < 0:
         notes.append({
@@ -779,7 +788,7 @@ def _callouts(result: dict[str, Any]) -> list[dict[str, str]]:
         })
     order = (
         "fee_share_of_loss", "stops_all_losses", "trailing_all_wins", "same_day_all_losses",
-        "longest_losing_streak",
+        "longest_losing_streak", "loss_fee_share",
         "stop_versus_plan", "sample_size", "small_sample", "best_signal", "best_symbol",
         "worst_symbol", "worst_trade", "worst_month",
     )
@@ -821,6 +830,8 @@ def _empty(source, positions, positions_known, fx_krw, checked_at, realized_stal
         "gross_usd": None,
         "realized_krw": None,
         "fees_usd": None,
+        "loss_fees_usd": None,
+        "loss_fee_share_pct": None,
         "fees_krw": None,
         "fee_share_of_abs_net_pct": None,
         "fee_share_of_abs_gross_pct": None,

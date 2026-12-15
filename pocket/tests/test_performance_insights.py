@@ -114,6 +114,10 @@ def test_diagnosis_ledger_matches_published_headline():
     assert result["avg_loss_usd"] == pytest.approx(-0.4752, abs=0.001)
     assert result["expectancy_usd"] == pytest.approx(-0.1714, abs=0.001)
     assert result["profit_factor"] == pytest.approx(0.45)
+    assert result["loss_fees_usd"] == pytest.approx(1.13, abs=0.0001)
+    assert result["loss_fee_share_pct"] == pytest.approx(78.5, abs=0.05)
+    loss_fee = next(note for note in result["callouts"] if note["code"] == "loss_fee_share")
+    assert "손실 거래의 수수료" in loss_fee["text"]
     assert result["unrealized_usd"] == pytest.approx(0.85, abs=0.0001)
     assert result["unrealized_krw"] == 1190
     assert result["unrealized_status"] == "known"
@@ -258,6 +262,8 @@ def test_fee_share_of_a_gain_is_not_described_as_a_share_of_a_loss():
     assert all(note["code"] != "fee_share_of_loss" for note in result["callouts"])
     assert "share_of_abs_net_pct" not in result["extremes"]["worst"]
     assert result["profit_factor"] is None
+    assert result["loss_fee_share_pct"] == 0.0
+    assert all(note["code"] != "loss_fee_share" for note in result["callouts"])
     assert all(note["code"] != "worst_trade" for note in result["callouts"])
 
 
