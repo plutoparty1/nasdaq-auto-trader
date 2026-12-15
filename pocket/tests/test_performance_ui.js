@@ -159,6 +159,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /신호 조합/);
   assert.match(html, /한 행에만/);
   assert.match(html, /여러 신호에 집계/);
+  assert.match(html, /전체 대비 비율은 적지 않습니다/);
   assert.match(html, /id="stop-history"/);
   assert.match(html, /data-jump="stop-history"/);
   assert.match(html, /data-jump="positions"/);
