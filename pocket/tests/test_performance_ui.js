@@ -214,6 +214,11 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   assert.match(html, /종가 봉만 사용/);
   assert.match(html, /\$261\.53/);
   assert.match(html, /거래 수가 다릅니다/);
+  app.run('comparisonLoaded=true;comparisonView={status:"partial",message:"한쪽 결과만 있습니다.",paper:{status:"ok",label:"paper",trades:2,wins:1,losses:1,win_rate_pct:50,realized_pnl_usd:1,submitted_orders:0,approve_count:0,veto_count:1,reduce_size_count:0},backtest:null,delta:null}');
+  const partial = app.run('compare()');
+  assert.match(partial, /data-state="partial"/);
+  assert.match(partial, /저장된 결과가 없습니다/);
+  assert.doesNotMatch(partial, /\$0\.00<\/b><\/div><div><span>승률/);
   app.run('comparisonView={status:"empty",message:"저장된 페이퍼·백테스트 결과가 없습니다.",paper:null,backtest:null,delta:null}');
   assert.match(app.run('compare()'), /data-state="empty"/);
   assert.match(app.run('compare()'), /저장된 결과가 없습니다/);
