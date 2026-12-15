@@ -5,10 +5,12 @@ This module does not place orders, read broker credentials, or change strategy.
 """
 from __future__ import annotations
 
+import json
 import math
 from collections import defaultdict, deque
-from datetime import datetime
+from datetime import datetime, timedelta
 from decimal import Decimal, ROUND_HALF_UP
+from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 SCHEMA = "pocket-realized-pnl/v1"
@@ -32,6 +34,9 @@ HOLD_LABELS = {
     "unknown": "보유기간 없음",
 }
 SAMPLE_FLOOR = 10
+LEDGER_STALE_AFTER = timedelta(hours=24)
+MAX_LEDGER_BYTES = 1_500_000
+LEDGER_NAMES = ("pnl_ledger.json",)
 USD = Decimal("0.0001")
 KRW = Decimal("1")
 PCT = Decimal("0.1")
@@ -575,3 +580,114 @@ def _empty(source, positions, positions_known, fx_krw, checked_at, realized_stal
         "callouts": [],
         "message": "실현손익 장부가 없고, 맞출 수 있는 완결 체결도 없습니다. 손익을 0으로 만들지 않습니다.",
     }
+
+
+def ledger_is_stale(checked_at: datetime | None, now: datetime | None) -> bool:
+    if checked_at is None or now is None or checked_at.tzinfo is None or now.tzinfo is None:
+        return True
+    age = now - checked_at
+    return age < timedelta(0) or age > LEDGER_STALE_AFTER
+
+
+def resolve_under(root: Path, name: str) -> Path | None:
+    if "/" in name or "\\" in name or name.startswith("."):
+        raise InsightError("path")
+    base = Path(root).resolve()
+    lexical = base / name
+    if not lexical.exists():
+        return None
+    candidate = lexical.resolve()
+    if not candidate.is_file() or not candidate.is_relative_to(base):
+        raise InsightError("path")
+    return candidate
+
+
+def first_named_file(roots: Sequence[Path], names: Sequence[str]) -> Path | None:
+    for root in roots:
+        for name in names:
+            found = resolve_under(Path(root), name)
+            if found is not None:
+                return found
+    return None
+
+
+def read_json(path: Path) -> Any:
+    try:
+        size = path.stat().st_size
+    except OSError as exc:
+        raise InsightError("unreadable") from exc
+    if size > MAX_LEDGER_BYTES:
+        raise InsightError("too_large")
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise InsightError("unreadable") from exc
+    if len(text.encode("utf-8")) > MAX_LEDGER_BYTES:
+        raise InsightError("too_large")
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise InsightError("json") from exc
+
+
+def error_document(code: str, positions, positions_known: bool, fx_krw) -> dict[str, Any]:
+    body = _empty("none", positions, positions_known, fx_krw, None, True)
+    body["status"] = "error"
+    body["detail"] = code
+    body["message"] = "실현손익 장부를 읽지 못했습니다. 형식 또는 파일을 확인해 주세요."
+    return body
+
+
+def performance_document(
+    roots: Sequence[Path],
+    *,
+    positions: Sequence[Mapping[str, Any]] | None = None,
+    positions_known: bool = False,
+    fx_krw: float | None = None,
+    fills: Sequence[Mapping[str, Any]] | None = None,
+    fills_stale: bool = True,
+    now: datetime | None = None,
+) -> dict[str, Any]:
+    """Read a local ledger if one is present. Otherwise pair fills already in memory."""
+    try:
+        path = first_named_file(roots, LEDGER_NAMES)
+    except InsightError as exc:
+        return error_document(exc.code, positions, positions_known, fx_krw)
+    if path is not None:
+        try:
+            parsed = parse_ledger(read_json(path))
+        except InsightError as exc:
+            return error_document(exc.code, positions, positions_known, fx_krw)
+        result = summarize_round_trips(
+            parsed["trades"],
+            positions=positions,
+            positions_known=positions_known,
+            fx_krw=fx_krw,
+            source="ledger",
+            checked_at=parsed["checked_at"],
+            now=now,
+            realized_stale=ledger_is_stale(parsed["checked_at"], now),
+        )
+        result["file"] = path.name
+        return result
+    closed = pair_fills(fills or [])
+    if closed:
+        return summarize_round_trips(
+            closed,
+            positions=positions,
+            positions_known=positions_known,
+            fx_krw=fx_krw,
+            source="fills",
+            checked_at=None,
+            now=now,
+            realized_stale=fills_stale,
+        )
+    return summarize_round_trips(
+        [],
+        positions=positions,
+        positions_known=positions_known,
+        fx_krw=fx_krw,
+        source="none",
+        now=now,
+        realized_stale=False,
+    )
