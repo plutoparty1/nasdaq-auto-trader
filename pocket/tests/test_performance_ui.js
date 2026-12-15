@@ -231,6 +231,8 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   assert.match(html, /data-action="download-comparison"/);
   assert.match(source, /나스닥포켓-비교\.json/);
   assert.match(html, /거부 26/);
+  assert.match(html, /거부 비율/);
+  assert.match(html, /92\.9%/);
   assert.match(html, /미청산/);
   assert.match(html, /봉 수/);
   assert.match(html, /평가 셋업/);
