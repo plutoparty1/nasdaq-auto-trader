@@ -9,6 +9,7 @@ from nasdaq_auto_trader.performance_insights import (
     SCHEMA,
     InsightError,
     classify_exit,
+    ledger_is_stale,
     pair_fills,
     parse_ledger,
     performance_document,
@@ -310,6 +311,14 @@ def test_pair_fills_is_fifo_and_does_not_invent_fees_or_reasons():
     assert result["win_rate_pct"] == 50.0
     assert result["fee_share_of_abs_net_pct"] is None
     assert "수수료 전" in result["message"]
+
+
+def test_a_future_or_missing_check_time_is_stale():
+    now = datetime(2026, 12, 15, 10, tzinfo=UTC)
+    assert ledger_is_stale(None, now) is True
+    assert ledger_is_stale(now + timedelta(minutes=5), now) is True
+    assert ledger_is_stale(now - timedelta(hours=23), now) is False
+    assert ledger_is_stale(now - timedelta(hours=25), now) is True
 
 
 def test_stale_flag_follows_the_caller_clock_hint():

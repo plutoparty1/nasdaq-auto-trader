@@ -125,10 +125,12 @@ def test_live_order_flag_is_visible_and_http_stays_read_only(tmp_path):
     headers = {"Host": f"127.0.0.1:{port}", "Content-Type": "application/json", "X-Pocket-Token": server.token}
     try:
         ok = call("GET", "/api/comparison")
+        denied = call("GET", "/api/comparison", headers={"Host": "evil.example"})
         posted = call("POST", "/api/comparison", {"realized_pnl": 1}, headers)
     finally:
         server.shutdown()
         server.server_close()
     assert ok[0] == 200
     assert json.loads(ok[1])["paper"]["realized_pnl_usd"] == 361.53
+    assert denied[0] == 403
     assert posted[0] == 404
