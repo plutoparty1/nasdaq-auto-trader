@@ -48,6 +48,7 @@ const ready = {
   hold_groups: [{key: 'same_day', label: '당일 청산', count: 5, win_rate_pct: 0, net_usd: -2.54, fees_usd: 0.39, sample_limited: true}],
   months: [{key: '2026-11', label: '2026-11', count: 8, win_rate_pct: 37.5, net_usd: -3.53, fees_usd: 0.51, sample_limited: true}],
   symbols: [{key: 'AGNC', label: 'AGNC', count: 1, win_rate_pct: 0, net_usd: -1.59, fees_usd: 0.07, sample_limited: true}],
+  entry_signals: [{key: 'long_regime_up', label: 'long_regime_up', count: 16, win_rate_pct: 43.8, net_usd: -2.8, fees_usd: 0.96, sample_limited: false}],
   stops: {count: 7, all_losses: true, trades: [{exit_date: '2026-12-10', symbol: 'XERS', basis_usd: -0.66, fee_usd: 0.09, actual_over_planned: 0.89, reasons: ['fixed_stop_loss']}]},
 };
 
@@ -73,6 +74,8 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /2026-11/);
   assert.match(html, /당일 청산/);
   assert.match(html, /AGNC/);
+  assert.match(html, /long_regime_up/);
+  assert.match(html, /여러 신호에 집계/);
   assert.match(html, /id="stop-history"/);
   assert.match(html, /XERS/);
   assert.match(html, /fixed_stop_loss/);

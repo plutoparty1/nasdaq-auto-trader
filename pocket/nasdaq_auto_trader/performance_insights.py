@@ -376,6 +376,16 @@ def _named_groups(trades: Sequence[dict[str, Any]], key_fn, label_fn) -> list[di
     return groups
 
 
+def _entry_signal_groups(trades: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+    tagged = []
+    for trade in trades:
+        for signal in trade["entry_signals"]:
+            tagged.append({**trade, "signal": signal})
+    groups = _named_groups(tagged, lambda row: row["signal"], lambda key: key) if tagged else []
+    groups.sort(key=lambda row: (-row["count"], row["key"]))
+    return groups
+
+
 def summarize_round_trips(
     trades: Sequence[dict[str, Any]],
     *,
@@ -486,6 +496,7 @@ def summarize_round_trips(
             _named_groups(normalized, lambda row: row["symbol"], lambda key: key),
             key=lambda row: (row["net_usd"], row["key"]),
         ),
+        "entry_signals": _entry_signal_groups(normalized),
         "stops": _side_summary(stops, ordered_stops),
         "trailing": _side_summary(trailing, trailing),
         "message": _source_message(source, fees_known),

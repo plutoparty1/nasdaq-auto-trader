@@ -39,6 +39,26 @@ DIAGNOSIS = [
 ]
 
 
+SIGNALS = {
+    ("2026-10-20", "APAC"): ["long_regime_up", "sma_trend", "ema_trend", "momentum_positive"],
+    ("2026-10-23", "WHF"): ["long_regime_up", "sma_trend", "ema_trend", "macd_positive", "rsi_trend", "momentum_positive", "volume_confirmation"],
+    ("2026-11-04", "CFFN"): ["long_regime_up", "macd_positive", "rsi_trend", "volume_confirmation"],
+    ("2026-11-17", "AGNC"): ["long_regime_up", "sma_trend", "ema_trend", "macd_positive", "rsi_trend"],
+    ("2026-11-17", "ANGO"): ["long_regime_up", "sma_trend", "macd_positive", "rsi_trend"],
+    ("2026-11-19", "AOUT"): ["long_regime_up", "sma_trend", "ema_trend", "macd_positive", "rsi_trend", "momentum_positive", "donchian_breakout"],
+    ("2026-11-19", "ASLE"): ["long_regime_up", "sma_trend", "ema_trend", "macd_positive", "rsi_trend"],
+    ("2026-11-20", "JVA"): ["long_regime_up", "sma_trend", "ema_trend", "rsi_trend", "momentum_positive"],
+    ("2026-11-25", "AXIN"): ["long_regime_up", "sma_trend", "ema_trend", "macd_positive", "rsi_trend", "momentum_positive"],
+    ("2026-11-27", "WEN"): ["long_regime_up", "sma_trend", "ema_trend", "macd_positive"],
+    ("2026-12-02", "WEN"): ["long_regime_up", "sma_trend", "ema_trend", "macd_positive", "rsi_trend", "momentum_positive", "donchian_breakout", "volume_confirmation"],
+    ("2026-12-04", "AACI"): ["long_regime_up", "sma_trend", "ema_trend", "macd_positive", "rsi_trend", "momentum_positive"],
+    ("2026-12-04", "HLMN"): ["long_regime_up", "ema_trend", "rsi_trend", "momentum_positive"],
+    ("2026-12-08", "ARCC"): ["long_regime_up", "sma_trend", "ema_trend", "macd_positive", "rsi_trend"],
+    ("2026-12-10", "GNTX"): ["long_regime_up", "sma_trend", "ema_trend", "macd_positive", "rsi_trend", "volume_confirmation"],
+    ("2026-12-10", "XERS"): ["long_regime_up", "sma_trend", "ema_trend", "momentum_positive"],
+}
+
+
 def trades():
     rows = []
     for exit_date, symbol, qty, gross, fee, net, krw, reasons, hold, planned in DIAGNOSIS:
@@ -51,6 +71,7 @@ def trades():
             "net_pnl_usd": net,
             "net_pnl_krw": krw,
             "exit_reasons": reasons,
+            "entry_signals": SIGNALS.get((exit_date, symbol), []),
             "hold_days": hold,
             "planned_loss_usd": planned,
         })
@@ -138,6 +159,19 @@ def test_month_and_symbol_breakdowns_follow_the_ledger():
     holds = {row["key"]: row for row in result["hold_groups"]}
     assert holds["same_day"]["count"] == 5
     assert holds["d1_3"]["wins"] == 3
+
+
+def test_entry_signal_rows_overlap_and_match_the_diagnosis():
+    result = board()
+    signals = {row["key"]: row for row in result["entry_signals"]}
+    assert signals["long_regime_up"]["count"] == 16
+    assert signals["long_regime_up"]["wins"] == 7
+    assert signals["long_regime_up"]["losses"] == 9
+    assert signals["long_regime_up"]["net_usd"] == pytest.approx(-2.804, abs=0.001)
+    assert signals["volume_confirmation"]["count"] == 4
+    assert signals["volume_confirmation"]["wins"] == 4
+    assert signals["volume_confirmation"]["net_usd"] == pytest.approx(2.15, abs=0.001)
+    assert sum(row["count"] for row in result["entry_signals"]) > result["count"]
 
 
 def test_classify_exit_priority():
