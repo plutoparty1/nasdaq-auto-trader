@@ -239,6 +239,14 @@ def test_ledger_file_round_trip_keeps_signals_scores_and_notional(tmp_path):
     assert one["fee_rate_of_notional_pct"] == 0.1
 
 
+def test_fee_share_of_a_gain_is_not_described_as_a_share_of_a_loss():
+    result = summarize_round_trips([{
+        "symbol": "WEN", "gross_pnl_usd": 2, "fee_usd": 0.5, "net_pnl_usd": 1.5,
+    }], source="ledger", positions_known=True, positions=[])
+    assert result["fee_share_of_abs_net_pct"] == pytest.approx(33.3, abs=0.05)
+    assert all(note["code"] != "fee_share_of_loss" for note in result["callouts"])
+
+
 def test_fee_rate_needs_a_positive_notional_on_every_trade():
     row = {"symbol": "WEN", "gross_pnl_usd": 1.2, "fee_usd": 0.2, "net_pnl_usd": 1, "notional_usd": 100}
     rated = summarize_round_trips([row], source="ledger", positions_known=True, positions=[])
