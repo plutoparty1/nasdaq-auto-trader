@@ -124,6 +124,10 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   app.run('comparisonView=null');
   assert.match(html, /본전도 분모에 들어갑니다/);
   assert.match(html, /data-jump="performance-board">실현손익 요약/);
+  assert.match(html, /이 장부의 실현 -4,586원/);
+  app.run('const savedGoal=performanceView;performanceView={status:"ok",pnl_basis:"net",realized_krw:null}');
+  assert.equal(app.run('goalLedgerNote()'), '');
+  app.run('performanceView=savedGoal');
   assert.match(html, /중앙값<\/span> \$-0\.10 \(-127원\)/);
   assert.match(html, /title="완결 거래를 손익 순으로 놓았을 때 가운데 값입니다\."/);
   assert.match(html, /기대값<\/span> \$-0\.17 \(-229원\)/);
