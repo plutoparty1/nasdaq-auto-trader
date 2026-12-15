@@ -313,7 +313,7 @@ test('several positions show a total of value and unrealized P&L', async () => {
   const html = app.run('positionsTable()');
   assert.match(html, /합계 2종목/);
   assert.match(html, /\$88\.05/);
-  assert.match(html, /\+\$0\.65 · \+910원/);
+  assert.match(html, /\+\$0\.65 \(\+0\.7%\) · \+910원/);
 });
 
 test('a position total that disagrees with the card is called out', async () => {
