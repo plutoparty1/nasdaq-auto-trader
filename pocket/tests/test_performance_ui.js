@@ -81,6 +81,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /손익비 0\.83/);
   assert.match(html, /수수료 전 \$-1\.99/);
   assert.match(html, /2026-09-23 ~ 2026-12-10/);
+  assert.match(html, /장부 기준/);
   assert.match(html, /pnl_ledger\.json/);
   assert.match(html, /확인 시각이 없습니다/);
   assert.match(html, /원화는 장부에 적힌 값입니다/);
@@ -133,9 +134,11 @@ test('loading, empty, error, and stale states stay explicit', async () => {
   assert.match(app.run('performanceBoard()'), /다시 읽기/);
   app.run('performanceError="연결 실패";performanceView=null');
   assert.match(app.run('performanceBoard()'), /연결 실패/);
+  app.run('performanceError="";performanceView=' + JSON.stringify({...ready, source: 'fills', file: null, stale: false, pnl_basis: 'gross_before_fees'}));
+  assert.match(app.run('performanceBoard()'), /체결 추정/);
   app.run('performanceError="";performanceView=' + JSON.stringify({...ready, stale: true}));
   assert.match(app.run('performanceBoard()'), /data-stale="true"/);
-  assert.match(app.run('performanceBoard()'), /이전 기록/);
+  assert.match(app.run('performanceBoard()'), /이전 장부 기준/);
   app.populate({connected: true, stale: true, decisions: [], positions: []});
   assert.match(app.run('signalStatus()'), /data-stale="true"/);
   assert.match(app.run('signalStatus()'), /최근 판단 기록이 없습니다/);
