@@ -494,6 +494,22 @@ def summarize_round_trips(
     return result
 
 
+def _plan_compare(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    ratios = []
+    for row in rows:
+        planned = row["planned"]
+        if planned is not None and planned > 0 and row["basis"] < 0:
+            ratios.append(abs(row["basis"]) / planned)
+    if not ratios:
+        return {"compared_with_plan": 0, "worse_than_plan": 0, "mean_actual_over_planned": None}
+    mean = sum(ratios, Decimal(0)) / Decimal(len(ratios))
+    return {
+        "compared_with_plan": len(ratios),
+        "worse_than_plan": sum(1 for ratio in ratios if ratio > 1),
+        "mean_actual_over_planned": float(mean.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)),
+    }
+
+
 def _side_summary(rows: Sequence[dict[str, Any]], ordered: Sequence[dict[str, Any]]) -> dict[str, Any]:
     net = sum((row["basis"] for row in rows), Decimal(0))
     wins = sum(1 for row in rows if row["basis"] > 0)
@@ -506,6 +522,7 @@ def _side_summary(rows: Sequence[dict[str, Any]], ordered: Sequence[dict[str, An
         "all_losses": bool(rows) and wins == 0 and losses == len(rows),
         "all_wins": bool(rows) and losses == 0 and wins == len(rows),
         "sample_limited": len(rows) < SAMPLE_FLOOR,
+        **_plan_compare(rows),
         "trades": [_trade_row(row, row["basis"]) for row in ordered],
     }
 
@@ -549,6 +566,14 @@ def _callouts(result: dict[str, Any]) -> list[dict[str, str]]:
             "text": f"수수료 {result['fees_usd']} USD는 순손실 절대값의 {share}%입니다.",
         })
     stops = result["stops"]
+    if stops.get("compared_with_plan"):
+        notes.append({
+            "code": "stop_versus_plan",
+            "text": (
+                f"손절 {stops['compared_with_plan']}건 중 계획보다 더 잃은 거래는 {stops['worse_than_plan']}건이고, "
+                f"평균 실제/계획은 {stops['mean_actual_over_planned']}입니다."
+            ),
+        })
     if stops["count"] and stops["all_losses"]:
         notes.append({
             "code": "stops_all_losses",

@@ -106,6 +106,10 @@ def test_stop_and_trailing_groups_follow_exit_reasons():
     assert [row["symbol"] for row in result["stops"]["trades"][:2]] == ["XERS", "JVA"]
     xers = result["stops"]["trades"][0]
     assert xers["actual_over_planned"] == pytest.approx(0.66 / 0.746, abs=0.01)
+    assert result["stops"]["compared_with_plan"] == 7
+    assert result["stops"]["worse_than_plan"] == 2
+    assert result["stops"]["mean_actual_over_planned"] == pytest.approx(0.89, abs=0.02)
+    assert any(note["code"] == "stop_versus_plan" for note in result["callouts"])
     assert result["trailing"]["count"] == 5
     assert result["trailing"]["all_wins"] is True
     assert result["trailing"]["net_usd"] == pytest.approx(1.4442, abs=0.001)
