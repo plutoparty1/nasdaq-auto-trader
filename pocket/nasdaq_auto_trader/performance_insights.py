@@ -1126,6 +1126,10 @@ def _delta(paper: Mapping[str, Any] | None, backtest: Mapping[str, Any] | None) 
         delta["max_drawdown_usd"] = _money(_decimal(paper["max_drawdown_usd"], "max_drawdown") - _decimal(backtest["max_drawdown_usd"], "max_drawdown"))
     if paper.get("fees_usd") is not None and backtest.get("fees_usd") is not None:
         delta["fees_usd"] = _money(_decimal(paper["fees_usd"], "fees_usd") - _decimal(backtest["fees_usd"], "fees_usd"))
+    if paper.get("ending_equity_usd") is not None and backtest.get("ending_equity_usd") is not None:
+        delta["ending_equity_usd"] = _money(
+            _decimal(paper["ending_equity_usd"], "ending_equity") - _decimal(backtest["ending_equity_usd"], "ending_equity")
+        )
     return delta or None
 
 

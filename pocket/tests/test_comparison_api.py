@@ -104,6 +104,14 @@ def test_both_reports_show_a_delta_without_running_a_simulation(tmp_path):
     assert "journal" not in json.dumps(body)
 
 
+def test_ending_equity_delta_needs_both_reports(tmp_path):
+    (tmp_path / "paper_report.json").write_text(json.dumps({**PAPER, "ending_equity": 100}), encoding="utf-8")
+    (tmp_path / "backtest_report.json").write_text(json.dumps({**BACKTEST, "ending_equity": 80}), encoding="utf-8")
+    assert comparison_document([tmp_path])["delta"]["ending_equity_usd"] == 20
+    (tmp_path / "backtest_report.json").write_text(json.dumps(BACKTEST), encoding="utf-8")
+    assert "ending_equity_usd" not in comparison_document([tmp_path])["delta"]
+
+
 def test_fee_delta_needs_fees_on_both_reports(tmp_path):
     (tmp_path / "paper_report.json").write_text(json.dumps({**PAPER, "fees_usd": 1.5}), encoding="utf-8")
     (tmp_path / "backtest_report.json").write_text(json.dumps({**BACKTEST, "fees_usd": 0.5}), encoding="utf-8")

@@ -422,6 +422,7 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   assert.match(html, /페이퍼 승률이 25\.0%p 더 높습니다/);
   assert.equal(app.run('winRateSentence({win_rate_pct:-10})'), '백테스트 승률이 10.0%p 더 높습니다.');
   assert.equal(app.run('winRateSentence({win_rate_pct:0})'), '승률은 같습니다.');
+  assert.equal(app.run('equitySentence({ending_equity_usd:20})'), '페이퍼 종료 평가액이 $20.00 더 큽니다. 시작 금액이 같다는 뜻은 아닙니다.');
   assert.match(html, /페이퍼가 \$183\.27 더 많이 내려갔습니다/);
   assert.match(html, /최대 낙폭<\/span><b class="negative">\+\$183\.27/);
   assert.match(html, /페이퍼 수수료가 \$0\.50 더 많습니다/);
