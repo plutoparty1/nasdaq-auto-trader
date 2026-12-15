@@ -39,7 +39,7 @@ async function browser() {
 const ready = {
   status: 'ok', source: 'ledger', stale: false, pnl_basis: 'net', fees_known: true,
   count: 20, wins: 7, losses: 13, win_rate_pct: 35, avg_win_usd: 0.39, avg_loss_usd: -0.48,
-  expectancy_usd: -0.17, realized_usd: -3.43, realized_krw: -4586, gross_usd: -1.99,
+  expectancy_usd: -0.17, payoff_ratio: 0.83, realized_usd: -3.43, realized_krw: -4586, gross_usd: -1.99,
   fees_usd: 1.44, fees_krw: 1926, fee_share_of_abs_net_pct: 42, fee_share_of_abs_gross_pct: 72.4,
   unrealized_usd: 0.85, unrealized_krw: 1190, unrealized_status: 'known', unrealized_stale: false,
   positions_count: 2, krw_basis: 'per_trade', message: '실현손익 장부의 완결 거래입니다.',
@@ -71,6 +71,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /35\.0<small>%/);
   assert.match(html, /평균 이익/);
   assert.match(html, /평균 손실/);
+  assert.match(html, /손익비 0\.83/);
   assert.match(html, /월별 실현손익/);
   assert.match(html, /2026-11/);
   assert.match(html, /당일 청산/);
