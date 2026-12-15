@@ -113,6 +113,8 @@ def test_diagnosis_ledger_matches_published_headline():
     assert result["krw_basis"] == "per_trade"
     assert result["avg_win_usd"] == pytest.approx(0.3927, abs=0.001)
     assert result["avg_loss_usd"] == pytest.approx(-0.4752, abs=0.001)
+    assert result["avg_win_krw"] == 522
+    assert result["avg_loss_krw"] == -634
     assert result["expectancy_usd"] == pytest.approx(-0.1714, abs=0.001)
     assert result["expectancy_krw"] == -229
     assert result["median_usd"] == pytest.approx(-0.095, abs=0.0001)
