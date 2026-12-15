@@ -89,7 +89,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   app.run('page="overview"');
   assert.match(html, /data-state="ready"/);
   assert.match(html, /data-action="reload-insights" title="장부와 비교 파일을 다시 읽습니다\. 주문하지 않습니다\.">다시 읽기/);
-  assert.match(html, /data-action="copy-headline">문장 복사/);
+  assert.match(html, /data-action="copy-headline" title="지금 장부의 손익 문장을 복사합니다\.">문장 복사/);
   assert.match(html, /data-action="download-performance">요약 저장/);
   assert.match(html, /data-action="print-page">인쇄/);
   assert.match(source, /window\.print\(\)/);
@@ -638,7 +638,7 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   assert.doesNotMatch(flagged, /실주문 없음/);
   assert.match(html, /종가 봉만 사용/);
   assert.match(html, /\$261\.53/);
-  assert.match(html, /data-action="copy-comparison">문장 복사/);
+  assert.match(html, /data-action="copy-comparison" title="지금 비교 문장을 복사합니다\.">문장 복사/);
   assert.equal(app.run('page="compare";pageTitle()'), '나스닥 포켓 · 비교 · QQQ');
   app.run('const saved=comparisonView;comparisonView={paper:{symbol:"QQQ"},backtest:{symbol:"SPY"}};page="compare"');
   assert.equal(app.run('pageTitle()'), '나스닥 포켓 · 비교 · QQQ/SPY');
