@@ -255,6 +255,8 @@ def test_fee_share_of_a_gain_is_not_described_as_a_share_of_a_loss():
     }], source="ledger", positions_known=True, positions=[])
     assert result["fee_share_of_abs_net_pct"] == pytest.approx(33.3, abs=0.05)
     assert all(note["code"] != "fee_share_of_loss" for note in result["callouts"])
+    assert "share_of_abs_net_pct" not in result["extremes"]["worst"]
+    assert all(note["code"] != "worst_trade" for note in result["callouts"])
 
 
 def test_fee_rate_needs_a_positive_notional_on_every_trade():
@@ -291,6 +293,10 @@ def test_extremes_name_the_single_best_and_worst_closed_trades():
     assert worst["exit_class"] == "stop"
     assert worst["net_usd"] == pytest.approx(-1.585)
     assert worst["net_krw"] == -2118
+    assert worst["share_of_abs_net_pct"] == pytest.approx(46.2, abs=0.05)
+    assert "share_of_abs_net_pct" not in best
+    note = next(item for item in result["callouts"] if item["code"] == "worst_trade")
+    assert note["text"].startswith("AGNC 한 건(2026-11-17)")
     tied = summarize_round_trips([
         {"symbol": "BBB", "exit_date": "2026-12-01", "gross_pnl_usd": 1, "fee_usd": 0, "net_pnl_usd": 1},
         {"symbol": "AAA", "exit_date": "2026-12-02", "gross_pnl_usd": 1, "fee_usd": 0, "net_pnl_usd": 1},

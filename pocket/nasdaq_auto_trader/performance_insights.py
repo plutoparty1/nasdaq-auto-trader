@@ -343,12 +343,15 @@ def _extreme_row(trade: dict[str, Any], fallback: Decimal | None) -> dict[str, A
     }
 
 
-def _extremes(rows: Sequence[dict[str, Any]], fallback: Decimal | None) -> dict[str, Any]:
+def _extremes(rows: Sequence[dict[str, Any]], fallback: Decimal | None, net: Decimal | None) -> dict[str, Any]:
     """One best and one worst closed trade. Ties break by exit date, then symbol."""
     if not rows:
         return {"best": None, "worst": None}
     ordered = sorted(rows, key=lambda row: (row["basis"], row["exit_date"] or "", row["symbol"]))
-    return {"best": _extreme_row(ordered[-1], fallback), "worst": _extreme_row(ordered[0], fallback)}
+    worst = _extreme_row(ordered[0], fallback)
+    if net is not None and net < 0 and ordered[0]["basis"] < 0:
+        worst["share_of_abs_net_pct"] = _pct(abs(ordered[0]["basis"]), net)
+    return {"best": _extreme_row(ordered[-1], fallback), "worst": worst}
 
 
 def _trade_row(trade: dict[str, Any], basis: Decimal) -> dict[str, Any]:
@@ -583,7 +586,7 @@ def summarize_round_trips(
         "entry_scores": _entry_score_groups(normalized),
         "stops": _side_summary(stops, ordered_stops),
         "trailing": _side_summary(trailing, trailing),
-        "extremes": _extremes(normalized, fallback),
+        "extremes": _extremes(normalized, fallback, net if fees_known else None),
         "message": _source_message(source, fees_known),
     }
     result["callouts"] = _callouts(result)
@@ -713,6 +716,16 @@ def _callouts(result: dict[str, Any]) -> list[dict[str, str]]:
             "code": "worst_month",
             "text": f"{worst['label']} 순손익이 {worst['net_usd']} USD로 가장 낮습니다.",
         })
+    worst_trade = (result.get("extremes") or {}).get("worst") or {}
+    share = worst_trade.get("share_of_abs_net_pct")
+    if share is not None and (worst_trade.get("net_usd") or 0) < 0:
+        notes.append({
+            "code": "worst_trade",
+            "text": (
+                f"{worst_trade['symbol']} 한 건({worst_trade['exit_date']})이 "
+                f"순손실 절대값의 {share}%입니다."
+            ),
+        })
     same_day = next(group for group in result["hold_groups"] if group["key"] == "same_day")
     if same_day["count"] and same_day["losses"] == same_day["count"]:
         notes.append({
@@ -722,7 +735,7 @@ def _callouts(result: dict[str, Any]) -> list[dict[str, str]]:
     order = (
         "fee_share_of_loss", "stops_all_losses", "trailing_all_wins", "same_day_all_losses",
         "stop_versus_plan", "sample_size", "small_sample", "best_signal", "best_symbol",
-        "worst_symbol", "worst_month",
+        "worst_symbol", "worst_trade", "worst_month",
     )
     rank = {code: index for index, code in enumerate(order)}
     notes.sort(key=lambda note: rank.get(note["code"], len(order)))
