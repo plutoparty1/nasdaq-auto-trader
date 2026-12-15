@@ -164,6 +164,9 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /여러 신호에 집계/);
   assert.match(html, /전체 대비 비율은 적지 않습니다/);
   assert.match(html, /id="stop-history"/);
+  assert.match(html, /<caption class="sr-only">손절 이력<\/caption>/);
+  assert.match(html, /<caption class="sr-only">실제 보유 종목<\/caption>/);
+  assert.match(css, /\.sr-only\{position:absolute/);
   assert.match(html, /data-jump="stop-history"/);
   assert.match(html, /data-jump="positions"/);
   assert.match(html, /data-jump="performance-board"/);
