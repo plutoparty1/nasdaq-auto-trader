@@ -488,6 +488,20 @@ test('open orders are mentioned on the overview without placing any', async () =
   assert.match(html, /주문을 내지 않습니다/);
 });
 
+test('long fill lists keep fifteen rows and name each cell', async () => {
+  const app = await browser();
+  const trades = Array.from({length: 16}, (_, index) => ({symbol: 'F' + index, side: 'sell', qty: 1, price: 1, at: '2026-12-10T00:00:00Z'}));
+  app.populate({connected: true, trades, positions: [], open_orders: []});
+  const html = app.run('activity()');
+  const head = html.split('<details class="more-rows">')[0];
+  assert.match(head, />F0</);
+  assert.match(head, />F14</);
+  assert.doesNotMatch(head, />F15</);
+  assert.match(html, /나머지 체결 1건/);
+  assert.match(html, /data-label="체결 수량"/);
+  assert.match(css, /#recent-fills td::before\{content:attr\(data-label\)/);
+});
+
 test('activity links to the overview summary instead of repeating it', async () => {
   const app = await browser();
   app.populate({connected: false, positions: [], open_orders: [], trades: [{symbol: 'XERS', side: 'sell', qty: 1, price: 7, at: '2026-12-10T00:00:00Z'}]});
