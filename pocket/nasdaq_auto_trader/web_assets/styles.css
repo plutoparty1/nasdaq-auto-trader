@@ -21,3 +21,4 @@
 .skeleton .caption{width:72%;margin-top:10px}
 @media(prefers-reduced-motion:no-preference){.skeleton .card-label,.skeleton .number,.skeleton .caption{animation:skeleton-pulse 1.2s ease-in-out infinite}}
 @keyframes skeleton-pulse{50%{opacity:.45}}
+@media(max-width:650px){.warning-panel{padding:12px;margin:10px 0;font-size:12px}}
