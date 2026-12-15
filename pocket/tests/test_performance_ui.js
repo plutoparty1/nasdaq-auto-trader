@@ -286,7 +286,10 @@ test('choosing a symbol hides the other stop rows', async () => {
   app.run('symbolFocus="QQQ"');
   assert.match(app.run('stopHistory(performanceView)'), /이 종목의 손절은 없습니다/);
   assert.match(css, /\.text-button\{border:0/);
-  app.run('symbolFocus=""');
+  app.run('symbolFocus="XERS";monthFocus="2026-11";stopFilter="over";stopSort="pnl"');
+  assert.match(app.run('stopHistory(performanceView)'), /필터 지우기/);
+  await app.run('act("reset-stops")');
+  assert.equal(app.run('[symbolFocus,monthFocus,stopFilter,stopSort].join("|")'), '||all|date');
   const bars = app.run('monthBars([{key:"2026-10",label:"2026-10",count:1,net_usd:1},{key:"2026-11",label:"2026-11",count:1,net_usd:-1}])');
   assert.match(bars, /data-month-focus="2026-11"/);
   assert.match(bars, /2026-11 <em class="tag">최근<\/em>/);
