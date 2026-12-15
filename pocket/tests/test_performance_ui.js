@@ -90,6 +90,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /2026-11/);
   assert.match(html, /class="month-bars"/);
   assert.match(css, /\.month-bars\{[^}]*grid-column:1\/-1/);
+  assert.match(css, /\.breakdown-grid>\.jump-row\{grid-column:1\/-1\}/);
   assert.match(html, /class="neg"/);
   assert.match(html, /-4,700원/);
   assert.match(html, /당일 청산/);
