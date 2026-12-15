@@ -360,6 +360,7 @@ test('activity links to the overview summary instead of repeating it', async () 
   const linked = app.run('activity()');
   assert.match(linked, /data-symbol-focus="XERS"/);
   assert.match(linked, /data-goto="overview"/);
+  assert.match(linked, /title="이 종목의 손절만 보기"/);
   const html = app.run('activity()');
   assert.match(html, /href="#overview"/);
   assert.match(html, /한눈에 보기/);
