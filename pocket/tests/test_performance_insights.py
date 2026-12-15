@@ -113,6 +113,7 @@ def test_diagnosis_ledger_matches_published_headline():
     assert result["avg_win_usd"] == pytest.approx(0.3927, abs=0.001)
     assert result["avg_loss_usd"] == pytest.approx(-0.4752, abs=0.001)
     assert result["expectancy_usd"] == pytest.approx(-0.1714, abs=0.001)
+    assert result["profit_factor"] == pytest.approx(0.45)
     assert result["unrealized_usd"] == pytest.approx(0.85, abs=0.0001)
     assert result["unrealized_krw"] == 1190
     assert result["unrealized_status"] == "known"
@@ -256,6 +257,7 @@ def test_fee_share_of_a_gain_is_not_described_as_a_share_of_a_loss():
     assert result["fee_share_of_abs_net_pct"] == pytest.approx(33.3, abs=0.05)
     assert all(note["code"] != "fee_share_of_loss" for note in result["callouts"])
     assert "share_of_abs_net_pct" not in result["extremes"]["worst"]
+    assert result["profit_factor"] is None
     assert all(note["code"] != "worst_trade" for note in result["callouts"])
 
 
