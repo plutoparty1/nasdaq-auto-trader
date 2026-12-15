@@ -148,7 +148,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, />5 · 25%</);
   assert.match(html, />8 · 40%</);
   assert.match(html, />1 · 5%</);
-  assert.match(html, /long_regime_up<\/b> <span class="tiny">표본 부족<\/span><\/td><td>3 · 15%/);
+  assert.match(html, /장기 이평 위\(long_regime_up\)<\/b> <span class="tiny">표본 부족<\/span><\/td><td>3 · 15%/);
   assert.match(html, />7 · 35%</);
   assert.match(html, /장기 이평 위<\/span><\/b><\/td><td>16<\/td>/);
   assert.match(html, /AGNC/);
