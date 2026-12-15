@@ -120,6 +120,8 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /7일 미만이면 적지 않습니다/);
   assert.match(html, /이익은 초록과 \+이고, 손실은 붉은색과 −입니다/);
   assert.match(html, /청산 유형의 비율은 완결 거래 수 기준입니다/);
+  assert.match(html, /손절 수수료 비중은 손절 수수료 합을 손절 합의 절대값으로 나눈 값입니다/);
+  assert.match(html, /트레일링이 모두 이익일 때만 보여 줍니다/);
   assert.match(html, /20건 기준 · 승 7 · 패 13 · 평균 이익/);
   assert.doesNotMatch(html, /본전 0/);
   app.run('performanceView={...performanceView,scratches:2}');
