@@ -57,6 +57,7 @@ def test_missing_ledger_is_empty_and_does_not_refresh(tmp_path):
     assert body["realized_usd"] is None
     assert body["win_rate_pct"] is None
     assert "0으로" in body["message"]
+    assert "pnl_ledger.json" in body["message"]
 
 
 def test_ledger_file_is_summarized_and_bad_file_is_an_error(tmp_path):

@@ -649,7 +649,7 @@ def _empty(source, positions, positions_known, fx_krw, checked_at, realized_stal
         "stops": {"count": 0, "wins": 0, "losses": 0, "net_usd": 0.0, "all_losses": False, "all_wins": False, "sample_limited": True, "trades": []},
         "trailing": {"count": 0, "wins": 0, "losses": 0, "net_usd": 0.0, "all_losses": False, "all_wins": False, "sample_limited": True, "trades": []},
         "callouts": [],
-        "message": "실현손익 장부가 없고, 맞출 수 있는 완결 체결도 없습니다. 손익을 0으로 만들지 않습니다.",
+        "message": "상태 폴더의 pnl_ledger.json이 없고, 맞출 수 있는 완결 체결도 없습니다. 손익을 0으로 만들지 않습니다.",
     }
 
 
