@@ -305,6 +305,7 @@ def test_pair_fills_is_fifo_and_does_not_invent_fees_or_reasons():
     assert closed[0]["fee_usd"] is None
     assert closed[0]["exit_reasons"] == []
     result = summarize_round_trips(closed, source="fills", positions_known=False)
+    assert result["schema"] is None
     assert result["pnl_basis"] == "gross_before_fees"
     assert result["fees_known"] is False
     assert result["realized_usd"] is None
