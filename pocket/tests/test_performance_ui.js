@@ -219,7 +219,7 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   app.run('comparisonLoaded=true;comparisonError="";comparisonView=' + JSON.stringify({
     status: 'ok',
     message: '저장된 결과입니다.',
-    paper: {status: 'ok', label: 'paper', file: 'ai_agent_lens_paper_report.json', symbol: 'QQQ', timeframe: '60', stage: 1, trades: 2, wins: 1, losses: 1, open_positions: 0, win_rate_pct: 50, realized_pnl_usd: 361.53, fees_usd: 1.44, max_drawdown_usd: 223.27, max_drawdown_pct: 0.222, approve_count: 0, veto_count: 26, reduce_size_count: 2, submitted_orders: 0, live_trading_touched: false, halt_rejections: 0, closed_bars_only: true, warning: null},
+    paper: {status: 'ok', label: 'paper', file: 'ai_agent_lens_paper_report.json', symbol: 'QQQ', timeframe: '60', stage: 1, bars: 640, trades: 2, wins: 1, losses: 1, scratches: 0, open_positions: 0, win_rate_pct: 50, realized_pnl_usd: 361.53, fees_usd: 1.44, max_drawdown_usd: 223.27, max_drawdown_pct: 0.222, approve_count: 0, veto_count: 26, reduce_size_count: 2, submitted_orders: 0, live_trading_touched: false, halt_rejections: 0, closed_bars_only: true, warning: null},
     backtest: {status: 'ok', label: 'backtest', file: 'backtest_report.json', symbol: 'QQQ', timeframe: '60', trades: 4, wins: 1, losses: 3, win_rate_pct: 25, realized_pnl_usd: 100, max_drawdown_usd: 40, max_drawdown_pct: 1.5, approve_count: 1, veto_count: 3, reduce_size_count: 0, submitted_orders: 0, warning: null},
     delta: {realized_pnl_usd: 261.53, win_rate_pct: 25, fees_usd: 0.5, max_drawdown_usd: 183.27},
   }));
@@ -232,6 +232,10 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   assert.match(source, /나스닥포켓-비교\.json/);
   assert.match(html, /거부 26/);
   assert.match(html, /미청산/);
+  assert.match(html, /봉 수/);
+  assert.match(html, />640</);
+  const scratched = app.run('runColumn({status:"ok",label:"paper",trades:3,wins:1,losses:1,scratches:1},"페이퍼")');
+  assert.match(scratched, /무 1/);
   assert.match(html, /킬스위치로 거절/);
   assert.match(html, /1 · 페이퍼\/백테스트/);
   assert.match(html, /실주문 없음/);
