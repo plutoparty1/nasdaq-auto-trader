@@ -660,6 +660,17 @@ def _callouts(result: dict[str, Any]) -> list[dict[str, str]]:
             "code": "trailing_all_wins",
             "text": f"트레일링 이익보호 {trailing['count']}건은 모두 이익이고 합계 {trailing['net_usd']} USD입니다.",
         })
+    signals = [group for group in result.get("entry_signals") or [] if group["count"]]
+    if signals:
+        best_signal = max(signals, key=lambda group: group["net_usd"])
+        if best_signal["net_usd"] > 0:
+            notes.append({
+                "code": "best_signal",
+                "text": (
+                    f"진입 신호 {best_signal['label']} {best_signal['count']}건의 순손익은 "
+                    f"{best_signal['net_usd']} USD입니다. 한 거래가 여러 신호에 들어갈 수 있습니다."
+                ),
+            })
     symbols = [group for group in result.get("symbols") or [] if group["count"]]
     if len(symbols) > 1:
         best = max(symbols, key=lambda group: group["net_usd"])
