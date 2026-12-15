@@ -91,11 +91,11 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(app.run('stopCsv(performanceView)'), /2026-12-10,XERS/);
   assert.equal(app.run('stopCsv({stops:{trades:[]}})'), '');
   assert.equal(app.run('csvCell("=cmd")'), '"=cmd"');
-  assert.equal(app.run('headlineText(performanceView)'), '2026-09-23~2026-12-10 78일 주당 1.8건 실현 -$3.43 (-4,586원), 평가 +$0.85 (+1,190원), 승률 35.0%, 수수료 비중 42.0% (건당 $0.07), 이익합/손실합 0.45 (이익합 +$2.75, 손실합 -$6.18), 중앙값 -$0.10 (-127원), 손절 7건.');
+  assert.equal(app.run('headlineText(performanceView)'), '2026-09-23~2026-12-10 78일 주당 1.8건 실현 -$3.43 (-4,586원), 평가 +$0.85 (+1,190원), 승률 35.0%, 수수료 비중 42.0% (건당 $0.07), 이익합/손실합 0.45 (이익합 +$2.75, 손실합 -$6.18), 중앙값 -$0.10 (-127원), 손절 7건 (35%).');
   assert.equal(app.run('headlineText({status:"empty"})'), '');
   app.run('navigator={clipboard:{text:"",async writeText(value){this.text=value}}}');
   await app.run('act("copy-headline")');
-  assert.equal(app.run('navigator.clipboard.text'), '2026-09-23~2026-12-10 78일 주당 1.8건 실현 -$3.43 (-4,586원), 평가 +$0.85 (+1,190원), 승률 35.0%, 수수료 비중 42.0% (건당 $0.07), 이익합/손실합 0.45 (이익합 +$2.75, 손실합 -$6.18), 중앙값 -$0.10 (-127원), 손절 7건.');
+  assert.equal(app.run('navigator.clipboard.text'), '2026-09-23~2026-12-10 78일 주당 1.8건 실현 -$3.43 (-4,586원), 평가 +$0.85 (+1,190원), 승률 35.0%, 수수료 비중 42.0% (건당 $0.07), 이익합/손실합 0.45 (이익합 +$2.75, 손실합 -$6.18), 중앙값 -$0.10 (-127원), 손절 7건 (35%).');
   assert.match(source, /나스닥포켓-실현손익\.json/);
   assert.match(html, /실현 손익/);
   assert.match(html, /title="매도금액에서 매수금액과 수수료를 뺀 값"/);
@@ -286,7 +286,7 @@ test('loading, empty, error, and stale states stay explicit', async () => {
   app.run('const realNow=Date.now;Date.now=()=>Date.parse("2026-12-15T06:00:00Z");performanceView={...performanceView,stale:true,checked_at:"2026-12-14T00:00:00Z"}');
   assert.match(app.run('performanceBoard()'), /30시간 전 · 장부 기준/);
   assert.match(app.run('performanceBoard()'), /확인 .+ · 30시간 전/);
-  assert.match(app.run('headlineText(performanceView)'), /손절 7건\. \(30시간 전\)$/);
+  assert.match(app.run('headlineText(performanceView)'), /손절 7건 \(35%\)\. \(30시간 전\)$/);
   app.run('Date.now=realNow');
   app.populate({connected: true, stale: true, decisions: [], positions: []});
   assert.match(app.run('signalStatus()'), /data-stale="true"/);
