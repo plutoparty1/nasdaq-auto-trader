@@ -227,7 +227,7 @@ test('loading, empty, error, and stale states stay explicit', async () => {
 
 test('insight cards and the comparison view stack on a narrow screen', () => {
   assert.match(css, /@media\(max-width:650px\)\{[^}]*\.insight-grid,\.compare-grid\{grid-template-columns:1fr/);
-  assert.match(css, /@media\(max-width:650px\)\{[\s\S]*\.month-bar\{grid-template-columns:64px minmax\(0,1fr\)\}/);
+  assert.match(css, /@media\(max-width:650px\)\{[\s\S]*\.month-bar\{grid-template-columns:minmax\(88px,max-content\) minmax\(0,1fr\)\}/);
   assert.match(css, /#stop-history tfoot td:empty,#positions tfoot td:empty\{display:none\}/);
   assert.match(css, /@media\(max-width:900px\)\{\.insight-grid\{grid-template-columns:1fr 1fr\}/);
   assert.match(css, /@media print\{\.sidebar,\.topbar,#toast\{display:none!important\}/);
