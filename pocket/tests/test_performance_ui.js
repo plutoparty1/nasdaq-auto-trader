@@ -466,6 +466,7 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   app.populate({connected: true});
   app.run('comparisonLoaded=false');
   assert.match(app.run('compare()'), /data-state="loading"/);
+  assert.match(app.run('compare()'), /href="#overview">실현손익 요약/);
   app.run('comparisonLoaded=true;comparisonError="";comparisonView=' + JSON.stringify({
     status: 'ok',
     message: '저장된 결과입니다.',
