@@ -46,7 +46,7 @@ const ready = {
   callouts: [{code: 'fee_share_of_loss', text: '수수료가 순손실의 42%입니다.'}, {code: 'stops_all_losses', text: '손절 7건은 모두 손실입니다.'}],
   exit_groups: [{key: 'stop', label: '손절', count: 7, net_usd: -5.07, sample_limited: true}],
   hold_groups: [{key: 'same_day', label: '당일 청산', count: 5, win_rate_pct: 0, net_usd: -2.54, fees_usd: 0.39, sample_limited: true}],
-  months: [{key: '2026-11', label: '2026-11', count: 8, win_rate_pct: 37.5, net_usd: -3.53, fees_usd: 0.51, sample_limited: true}],
+  months: [{key: '2026-10', label: '2026-10', count: 3, win_rate_pct: 33.3, net_usd: 0.2, fees_usd: 0.18, sample_limited: true},{key: '2026-11', label: '2026-11', count: 8, win_rate_pct: 37.5, net_usd: -3.53, fees_usd: 0.51, sample_limited: true}],
   symbols: [{key: 'AGNC', label: 'AGNC', count: 1, win_rate_pct: 0, net_usd: -1.59, fees_usd: 0.07, sample_limited: true}],
   entry_signals: [{key: 'long_regime_up', label: 'long_regime_up', count: 16, win_rate_pct: 43.8, net_usd: -2.8, fees_usd: 0.96, sample_limited: false}],
   entry_scores: [{key: 's7_8', label: '7~8점', count: 7, win_rate_pct: 28.6, net_usd: -2.95, fees_usd: 0.2, sample_limited: true}],
@@ -83,6 +83,8 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /원화는 장부에 적힌 값입니다/);
   assert.match(html, /월별 실현손익/);
   assert.match(html, /2026-11/);
+  assert.match(html, /class="month-bars"/);
+  assert.match(html, /class="neg"/);
   assert.match(html, /당일 청산/);
   assert.match(html, /AGNC/);
   assert.match(html, /long_regime_up/);
