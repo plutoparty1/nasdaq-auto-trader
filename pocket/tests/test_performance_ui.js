@@ -259,7 +259,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   const chips = app.run('exitChips({count:10,exit_groups:[{key:"trailing",label:"트레일링",count:2,net_usd:1},{key:"stop",label:"손절",count:6,net_usd:-1}]})');
   assert.ok(chips.indexOf('손절') < chips.indexOf('트레일링'));
   assert.match(html, /다른 관찰 1/);
-  assert.match(html, /<h3>먼저 볼 점<\/h3>/);
+  assert.match(html, /<h3>먼저 볼 점 <span class="count">4<\/span><\/h3>/);
   app.run('const savedCalls=performanceView.callouts;performanceView={...performanceView,callouts:[]}');
   assert.doesNotMatch(app.run('performanceBoard()'), /먼저 볼 점/);
   app.run('performanceView={...performanceView,callouts:savedCalls}');
