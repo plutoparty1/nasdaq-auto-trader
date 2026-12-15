@@ -69,10 +69,10 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(source, /a\.download='나스닥포켓-실현손익\.json'/);
   assert.match(html, /실현 손익/);
   assert.match(html, /평가 손익/);
-  assert.match(html, /42\.0<small>%/);
+  assert.match(html, /42\.0<span class="unit">%/);
+  assert.match(html, /35\.0<span class="unit">%/);
   assert.match(html, /class="share-bar"/);
   assert.match(html, /width:42%/);
-  assert.match(html, /35\.0<small>%/);
   assert.match(html, /평균 이익/);
   assert.match(html, /평균 손실/);
   assert.match(html, /손익비 0\.83/);
