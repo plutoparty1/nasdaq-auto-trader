@@ -251,6 +251,8 @@ test('choosing a symbol hides the other stop rows', async () => {
   app.run('symbolFocus=""');
   const bars = app.run('monthBars([{key:"2026-10",label:"2026-10",count:1,net_usd:1},{key:"2026-11",label:"2026-11",count:1,net_usd:-1}])');
   assert.match(bars, /data-month-focus="2026-11"/);
+  assert.match(bars, /2026-11 <em class="tag">최근<\/em>/);
+  assert.doesNotMatch(bars, /2026-10 <em/);
   app.run('monthFocus="2026-11"');
   const month = app.run('stopHistory({stops:{count:2,all_losses:true,trades:[{symbol:"AGNC",exit_date:"2026-11-17",actual_over_planned:1,reasons:["fixed_stop_loss"]},{symbol:"XERS",exit_date:"2026-12-10",actual_over_planned:1,reasons:["fixed_stop_loss"]}]}})');
   assert.match(month, /2026-11 손절 1건을 보여 줍니다\. 다른 달은 숨겼습니다/);
