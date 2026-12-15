@@ -73,6 +73,8 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.equal(app.run('pageTitle()'), '나스닥 포켓 · 2026-09-23~2026-12-10');
   app.run('page="compare"');
   assert.equal(app.run('pageTitle()'), '나스닥 포켓 · 비교');
+  app.run('page="settings"');
+  assert.equal(app.run('pageTitle()'), '나스닥 포켓 · 예산 설정');
   app.run('page="overview"');
   assert.match(html, /data-state="ready"/);
   assert.match(html, /data-action="reload-insights">다시 읽기/);
