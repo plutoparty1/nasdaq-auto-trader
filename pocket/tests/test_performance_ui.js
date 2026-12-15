@@ -270,6 +270,19 @@ test('choosing a symbol hides the other stop rows', async () => {
   app.run('monthFocus=""');
 });
 
+test('several positions show a total of value and unrealized P&L', async () => {
+  const app = await browser();
+  app.populate({connected: true, positions: [
+    {symbol: 'SPYM', qty: 1, entry: 80, value: 81.15, pnl: 1.15},
+    {symbol: 'XERS', qty: 1, entry: 7.4, value: 6.9, pnl: -0.5},
+  ]});
+  app.run('state.settings.fx_krw=1400');
+  const html = app.run('positionsTable()');
+  assert.match(html, /합계 2종목/);
+  assert.match(html, /\$88\.05/);
+  assert.match(html, /\+\$0\.65 · \+910원/);
+});
+
 test('a position total that disagrees with the card is called out', async () => {
   const app = await browser();
   app.populate({connected: true, positions: [{symbol: 'SPYM', qty: 1, entry: 80, value: 81, pnl: 1}]});
