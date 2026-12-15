@@ -170,7 +170,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(css, /\.sr-only\{position:absolute/);
   assert.match(pageHtml, /data-action="to-top">맨 위/);
   assert.match(source, /action==='to-top'/);
-  assert.match(css, /@media\(max-width:650px\)\{\.to-top\{bottom:84px\}/);
+  assert.match(css, /@media\(max-width:650px\)\{\.to-top\{left:auto;right:16px;bottom:84px\}#toast\{bottom:132px\}/);
   assert.match(html, /data-jump="stop-history"/);
   assert.match(html, /data-jump="positions"/);
   assert.match(html, /data-jump="performance-board"/);
