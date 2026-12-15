@@ -269,7 +269,7 @@ test('loading, empty, error, and stale states stay explicit', async () => {
   assert.match(app.run('performanceBoard()'), /다시 읽기/);
   assert.match(app.run('performanceBoard()'), /계좌 보유를 조회하지 않았습니다/);
   app.run('performanceView={status:"error",message:"형식 오류",detail:"pnl_identity"};performanceError=""');
-  assert.match(app.run('performanceBoard()'), /data-state="error"/);
+  assert.match(app.run('performanceBoard()'), /data-state="error" role="alert"/);
   assert.match(app.run('performanceBoard()'), /총손익, 수수료, 순손익이 서로 맞지 않습니다/);
   assert.match(app.run('performanceBoard()'), /<summary>오류 코드<\/summary>/);
   assert.match(app.run('performanceBoard()'), /pnl_identity/);
