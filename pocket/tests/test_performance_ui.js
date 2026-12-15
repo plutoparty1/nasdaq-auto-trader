@@ -137,7 +137,8 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.doesNotMatch(html, /href="#stop-history"/);
   assert.match(html, /data-label="종목"/);
   assert.match(html, /data-label="평가손익"/);
-  assert.match(html, /\+\$1\.00 · \+1,400원/);
+  assert.match(html, /\+\$1\.00 \(\+1\.3%\) · \+1,400원/);
+  assert.match(html, /원가 대비입니다/);
   assert.match(html, /평가 조회/);
   assert.match(css, /#stop-history td::before,#positions td::before\{content:attr\(data-label\)/);
   assert.match(html, /XERS/);
@@ -152,6 +153,10 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /id="signal-status"/);
   assert.match(html, /Phase 1 켜짐/);
   assert.match(html, /SPYM/);
+  assert.match(html, /\(\+1\.3%\)/);
+  assert.equal(app.run('positionReturn({pnl:1,value:81})'), ' (+1.3%)');
+  assert.equal(app.run('positionReturn({pnl:-0.5,value:6.9})'), ' (-6.8%)');
+  assert.equal(app.run('positionReturn({pnl:1})'), '');
   assert.match(html, /실제 보유 종목/);
   assert.ok(html.indexOf('id="stop-history"') < html.indexOf('실제 보유 종목'));
   assert.ok(html.indexOf('실제 보유 종목') < html.indexOf('월별 실현손익'));
