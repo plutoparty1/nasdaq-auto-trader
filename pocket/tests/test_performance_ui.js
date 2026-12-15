@@ -63,6 +63,7 @@ test('decorative navigation marks are hidden from assistive tech', () => {
   assert.match(pageHtml, /<span aria-hidden="true">◫<\/span> 한눈에 보기/);
   assert.match(pageHtml, /href="#performance-board">손익으로 이동/);
   assert.match(css, /\.skip\+\.skip:focus\{left:148px\}/);
+  assert.match(css, /@media print\{\.sidebar,\.topbar,#toast,\.to-top,\.skip\{display:none!important\}/);
   assert.match(pageHtml, /<span aria-hidden="true">≡<\/span> 비교/);
   assert.match(pageHtml, /class="status-dot" aria-hidden="true"/);
   assert.match(pageHtml, /class="small-icon" aria-hidden="true"/);
@@ -347,7 +348,7 @@ test('insight cards and the comparison view stack on a narrow screen', () => {
   assert.match(css, /@media\(max-width:650px\)\{[\s\S]*\.month-bar\{grid-template-columns:minmax\(88px,max-content\) minmax\(0,1fr\)\}/);
   assert.match(css, /#stop-history tfoot td:empty,#positions tfoot td:empty\{display:none\}/);
   assert.match(css, /@media\(max-width:900px\)\{\.insight-grid\{grid-template-columns:1fr 1fr\}/);
-  assert.match(css, /@media print\{\.sidebar,\.topbar,#toast,\.to-top\{display:none!important\}/);
+  assert.match(css, /@media print\{\.sidebar,\.topbar,#toast,\.to-top,\.skip\{display:none!important\}/);
 });
 
 test('a stop that beat its plan is marked as a loss in the ratio column', async () => {
