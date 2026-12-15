@@ -535,6 +535,8 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   assert.match(app.run('comparisonText(comparisonView)'), /페이퍼 실현손익이 \$261\.53 더 큽니다/);
   assert.match(app.run('comparisonText(comparisonView)'), /더 많이 내려갔습니다/);
   assert.match(app.run('comparisonText(comparisonView)'), /페이퍼 미청산 0/);
+  assert.match(app.run('comparisonText(comparisonView)'), /페이퍼 수수료 비중 0\.4%/);
+  assert.equal(app.run('feeShareSentence({fee_share_of_abs_pnl_pct:null},"백테스트")'), '');
   assert.match(html, /페이퍼 실현손익이 \$261\.53 더 큽니다/);
   assert.match(html, /페이퍼 승률이 25\.0%p 더 높습니다/);
   assert.equal(app.run('winRateSentence({win_rate_pct:-10})'), '백테스트 승률이 10.0%p 더 높습니다.');
