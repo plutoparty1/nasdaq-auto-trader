@@ -1,0 +1,212 @@
+from __future__ import annotations
+
+from datetime import UTC, datetime, timedelta
+
+import pytest
+
+from nasdaq_auto_trader.performance_insights import (
+    SCHEMA,
+    InsightError,
+    classify_exit,
+    pair_fills,
+    parse_ledger,
+    summarize_round_trips,
+)
+
+# Figures copied from the 2026-12-11 diagnosis so the calculator is checked
+# against a real ledger shape. They are fixture input, not dashboard defaults.
+DIAGNOSIS = [
+    ("2026-09-23", "CMCSA", 1, -0.0746, 0.11, -0.1846, -252, [], None, None),
+    ("2026-09-24", "CMCSA", 1, -0.1746, 0.11, -0.2846, -390, [], None, None),
+    ("2026-09-25", "KDP", 1, 0.105, 0.15, -0.045, -61, [], None, None),
+    ("2026-10-12", "CMCSA", 1, 0.0, 0.11, -0.11, -147, [], None, None),
+    ("2026-10-20", "APAC", 1, -0.03, 0.05, -0.08, -106, ["atr_stop_loss"], 0, 0.42),
+    ("2026-10-23", "WHF", 1, 0.41, 0.02, 0.39, 517, ["trailing_profit_protection"], 3, None),
+    ("2026-11-04", "CFFN", 1, 0.32, 0.03, 0.29, 388, ["trailing_profit_protection"], 8, None),
+    ("2026-11-17", "AGNC", 3, -1.515, 0.07, -1.585, -2118, ["fixed_stop_loss"], 6, 0.973),
+    ("2026-11-17", "ANGO", 2, -0.8828, 0.06, -0.9428, -1260, ["fixed_stop_loss"], 6, 0.93),
+    ("2026-11-19", "AOUT", 1, -0.6505, 0.09, -0.7405, -984, ["fixed_stop_loss"], 0, 0.766),
+    ("2026-11-19", "ASLE", 5, -0.75, 0.13, -0.88, -1169, ["fixed_stop_loss"], 0, 1.004),
+    ("2026-11-20", "JVA", 1, -0.1498, 0.03, -0.1798, -241, ["fixed_stop_loss"], 0, 0.261),
+    ("2026-11-25", "AXIN", 1, 0.035, 0.03, 0.005, 7, ["below_long_regime", "sma_downtrend", "macd_negative"], 35, None),
+    ("2026-11-27", "WEN", 3, 0.57, 0.07, 0.5, 667, ["trailing_profit_protection"], 4, None),
+    ("2026-12-02", "WEN", 3, 1.38, 0.08, 1.3, 1726, ["fixed_take_profit"], 1, None),
+    ("2026-12-04", "AACI", 3, 0.0699, 0.08, -0.0101, -13, ["rsi_overbought", "bollinger_overextension"], 29, None),
+    ("2026-12-04", "HLMN", 1, 0.1242, 0.03, 0.0942, 124, ["trailing_profit_protection"], 4, None),
+    ("2026-12-08", "ARCC", 1, -0.425, 0.05, -0.475, -627, ["below_long_regime", "sma_downtrend"], 4, None),
+    ("2026-12-10", "GNTX", 1, 0.22, 0.05, 0.17, 224, ["trailing_profit_protection"], 2, None),
+    ("2026-12-10", "XERS", 1, -0.57, 0.09, -0.66, -871, ["fixed_stop_loss"], 0, 0.746),
+]
+
+
+def trades():
+    rows = []
+    for exit_date, symbol, qty, gross, fee, net, krw, reasons, hold, planned in DIAGNOSIS:
+        rows.append({
+            "symbol": symbol,
+            "exit_date": exit_date,
+            "qty": qty,
+            "gross_pnl_usd": gross,
+            "fee_usd": fee,
+            "net_pnl_usd": net,
+            "net_pnl_krw": krw,
+            "exit_reasons": reasons,
+            "hold_days": hold,
+            "planned_loss_usd": planned,
+        })
+    return rows
+
+
+def board():
+    return summarize_round_trips(
+        trades(),
+        positions=[{"symbol": "SPYM", "pnl": 1.25}, {"symbol": "QQQ", "pnl": -0.4}],
+        positions_known=True,
+        fx_krw=1400,
+        source="ledger",
+        checked_at=datetime(2026, 12, 11, 3, 51, tzinfo=UTC),
+        now=datetime(2026, 12, 11, 4, tzinfo=UTC),
+    )
+
+
+def test_diagnosis_ledger_matches_published_headline():
+    result = board()
+    assert result["status"] == "ok"
+    assert result["count"] == 20
+    assert result["wins"] == 7
+    assert result["losses"] == 13
+    assert result["scratches"] == 0
+    assert result["win_rate_pct"] == 35.0
+    assert result["fees_usd"] == 1.44
+    assert result["realized_usd"] == pytest.approx(-3.4282, abs=0.0001)
+    assert result["gross_usd"] == pytest.approx(-1.9882, abs=0.0001)
+    assert result["fee_share_of_abs_net_pct"] == pytest.approx(42.0, abs=0.05)
+    assert result["fee_share_of_abs_gross_pct"] == pytest.approx(72.4, abs=0.05)
+    assert result["realized_krw"] == -4586
+    assert result["krw_basis"] == "per_trade"
+    assert result["avg_win_usd"] == pytest.approx(0.3927, abs=0.001)
+    assert result["avg_loss_usd"] == pytest.approx(-0.4752, abs=0.001)
+    assert result["expectancy_usd"] == pytest.approx(-0.1714, abs=0.001)
+    assert result["unrealized_usd"] == pytest.approx(0.85, abs=0.0001)
+    assert result["unrealized_krw"] == 1190
+    assert result["unrealized_status"] == "known"
+    assert result["pnl_basis"] == "net"
+    assert {note["code"] for note in result["callouts"]} >= {
+        "fee_share_of_loss", "stops_all_losses", "trailing_all_wins", "same_day_all_losses",
+    }
+
+
+def test_stop_and_trailing_groups_follow_exit_reasons():
+    result = board()
+    assert result["stops"]["count"] == 7
+    assert result["stops"]["all_losses"] is True
+    assert result["stops"]["wins"] == 0
+    assert result["stops"]["net_usd"] == pytest.approx(-5.0681, abs=0.001)
+    assert result["stops"]["sample_limited"] is True
+    assert [row["symbol"] for row in result["stops"]["trades"][:2]] == ["XERS", "JVA"]
+    xers = result["stops"]["trades"][0]
+    assert xers["actual_over_planned"] == pytest.approx(0.66 / 0.746, abs=0.01)
+    assert result["trailing"]["count"] == 5
+    assert result["trailing"]["all_wins"] is True
+    assert result["trailing"]["net_usd"] == pytest.approx(1.4442, abs=0.001)
+    groups = {row["key"]: row for row in result["exit_groups"]}
+    assert groups["take_profit"]["count"] == 1
+    assert groups["unknown"]["count"] == 4
+    assert groups["signal"]["wins"] == 1
+    same_day = next(row for row in result["hold_groups"] if row["key"] == "same_day")
+    assert same_day["count"] == 5
+    assert same_day["losses"] == 5
+
+
+def test_classify_exit_priority():
+    assert classify_exit(["fixed_stop_loss"]) == "stop"
+    assert classify_exit(["atr_stop_loss", "sma_downtrend"]) == "stop"
+    assert classify_exit(["trailing_profit_protection"]) == "trailing"
+    assert classify_exit(["fixed_take_profit"]) == "take_profit"
+    assert classify_exit(["below_long_regime"]) == "signal"
+    assert classify_exit([]) == "unknown"
+
+
+def test_empty_ledger_does_not_invent_zero_pnl():
+    result = summarize_round_trips([], positions_known=False, fx_krw=1400)
+    assert result["status"] == "empty"
+    assert result["realized_usd"] is None
+    assert result["win_rate_pct"] is None
+    assert result["fees_usd"] is None
+    assert result["unrealized_usd"] is None
+    assert result["unrealized_status"] == "unavailable"
+    flat = summarize_round_trips([], positions=[], positions_known=True, fx_krw=1300)
+    assert flat["unrealized_usd"] == 0
+    assert flat["unrealized_status"] == "flat"
+    assert flat["realized_usd"] is None
+
+
+def test_fallback_fx_is_labeled_and_not_used_when_per_trade_krw_exists():
+    rows = [{
+        "symbol": "WEN", "exit_date": "2026-12-02", "qty": 1,
+        "gross_pnl_usd": 1.2, "fee_usd": 0.2, "net_pnl_usd": 1.0,
+    }]
+    result = summarize_round_trips(rows, positions_known=True, positions=[], fx_krw=1400, source="ledger")
+    assert result["realized_krw"] == 1400
+    assert result["krw_basis"] == "fallback_fx"
+    assert result["fees_krw"] == 280
+    assert result["sample_limited"] is True
+    assert result["callouts"][0]["code"] == "small_sample"
+
+
+def test_inconsistent_fee_identity_is_rejected():
+    payload = {"schema": SCHEMA, "checked_at": "2026-12-11T00:00:00+00:00", "trades": [{
+        "symbol": "WEN", "exit_date": "2026-12-02", "gross_pnl_usd": 1, "fee_usd": 0.1, "net_pnl_usd": 0.5,
+    }]}
+    with pytest.raises(InsightError) as caught:
+        parse_ledger(payload)
+    assert caught.value.code == "pnl_identity"
+
+
+@pytest.mark.parametrize("payload", [
+    {"schema": "other", "trades": []},
+    {"schema": SCHEMA, "trades": {}},
+    {"schema": SCHEMA, "checked_at": "2026-12-11", "trades": []},
+    {"schema": SCHEMA, "trades": [{"symbol": "nope space", "gross_pnl_usd": 1, "fee_usd": 0, "net_pnl_usd": 1}]},
+    {"schema": SCHEMA, "trades": [{"symbol": "WEN", "gross_pnl_usd": 1, "fee_usd": -0.1, "net_pnl_usd": 1.1}]},
+])
+def test_ledger_schema_rejects_bad_rows(payload):
+    with pytest.raises(InsightError):
+        parse_ledger(payload)
+
+
+def test_pair_fills_is_fifo_and_does_not_invent_fees_or_reasons():
+    fills = [
+        {"at": "2026-12-01T15:00:00+00:00", "symbol": "wen", "side": "buy", "qty": 2, "price": 10},
+        {"at": "2026-12-01T15:05:00+00:00", "symbol": "WEN", "side": "buy", "qty": 1, "price": 12},
+        {"at": "2026-12-02T15:00:00+00:00", "symbol": "WEN", "side": "sell", "qty": 2, "price": 11},
+        {"at": "2026-12-02T16:00:00+00:00", "symbol": "WEN", "side": "sell", "qty": 5, "price": 11},
+    ]
+    closed = pair_fills(fills)
+    assert len(closed) == 2
+    assert closed[0]["gross_pnl_usd"] == pytest.approx(2.0)
+    assert closed[1]["gross_pnl_usd"] == pytest.approx(-1.0)
+    assert closed[0]["fee_usd"] is None
+    assert closed[0]["exit_reasons"] == []
+    result = summarize_round_trips(closed, source="fills", positions_known=False)
+    assert result["pnl_basis"] == "gross_before_fees"
+    assert result["fees_known"] is False
+    assert result["realized_usd"] is None
+    assert result["gross_usd"] == pytest.approx(1.0)
+    assert result["win_rate_pct"] == 50.0
+    assert result["fee_share_of_abs_net_pct"] is None
+    assert "수수료 전" in result["message"]
+
+
+def test_stale_flag_follows_the_caller_clock_hint():
+    fresh = summarize_round_trips(
+        trades()[:1], source="ledger", positions_known=True, positions=[],
+        checked_at=datetime.now(UTC), realized_stale=False,
+    )
+    assert fresh["stale"] is False
+    old = summarize_round_trips(
+        trades()[:1], source="ledger", positions_known=True, positions=[],
+        checked_at=datetime.now(UTC) - timedelta(days=3), realized_stale=True,
+    )
+    assert old["realized_stale"] is True
+    assert old["stale"] is True

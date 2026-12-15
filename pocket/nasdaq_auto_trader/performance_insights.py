@@ -1,0 +1,577 @@
+"""Read-only realized and unrealized performance math for the pocket dashboard.
+
+Numbers come from a realized-PnL ledger or from fills already on hand.
+This module does not place orders, read broker credentials, or change strategy.
+"""
+from __future__ import annotations
+
+import math
+from collections import defaultdict, deque
+from datetime import datetime
+from decimal import Decimal, ROUND_HALF_UP
+from typing import Any, Mapping, Sequence
+
+SCHEMA = "pocket-realized-pnl/v1"
+STOP_REASONS = frozenset({"fixed_stop_loss", "atr_stop_loss"})
+TRAILING_REASONS = frozenset({"trailing_profit_protection"})
+TAKE_PROFIT_REASONS = frozenset({"fixed_take_profit", "atr_take_profit"})
+EXIT_ORDER = ("stop", "trailing", "take_profit", "signal", "unknown")
+EXIT_LABELS = {
+    "stop": "손절",
+    "trailing": "트레일링 이익보호",
+    "take_profit": "익절",
+    "signal": "일반 매도 신호",
+    "unknown": "기록 없음",
+}
+HOLD_ORDER = ("same_day", "d1_3", "d4_10", "d11_plus", "unknown")
+HOLD_LABELS = {
+    "same_day": "당일 청산",
+    "d1_3": "1~3일",
+    "d4_10": "4~10일",
+    "d11_plus": "11일 이상",
+    "unknown": "보유기간 없음",
+}
+SAMPLE_FLOOR = 10
+USD = Decimal("0.0001")
+KRW = Decimal("1")
+PCT = Decimal("0.1")
+
+
+class InsightError(ValueError):
+    def __init__(self, code: str):
+        super().__init__(code)
+        self.code = code
+
+
+def _decimal(value: Any, code: str) -> Decimal:
+    if isinstance(value, bool) or value is None:
+        raise InsightError(code)
+    if isinstance(value, Decimal):
+        number = value
+    elif isinstance(value, int):
+        number = Decimal(value)
+    elif isinstance(value, float):
+        if not math.isfinite(value):
+            raise InsightError(code)
+        number = Decimal(str(value))
+    elif isinstance(value, str):
+        try:
+            number = Decimal(value)
+        except Exception as exc:
+            raise InsightError(code) from exc
+    else:
+        raise InsightError(code)
+    if not number.is_finite():
+        raise InsightError(code)
+    return number
+
+
+def _money(value: Decimal, quantum: Decimal = USD) -> float:
+    return float(value.quantize(quantum, rounding=ROUND_HALF_UP))
+
+
+def _pct(part: Decimal, whole: Decimal) -> float | None:
+    if whole == 0:
+        return None
+    return float((part / abs(whole) * Decimal(100)).quantize(PCT, rounding=ROUND_HALF_UP))
+
+
+def _text(value: Any, code: str, *, limit: int) -> str:
+    if not isinstance(value, str):
+        raise InsightError(code)
+    text = value.strip()
+    if not text or len(text) > limit:
+        raise InsightError(code)
+    return text
+
+
+def _symbol(value: Any) -> str:
+    text = _text(value, "symbol", limit=12).upper()
+    if any(ch not in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-" for ch in text):
+        raise InsightError("symbol")
+    return text
+
+
+def _reasons(value: Any) -> list[str]:
+    if value is None:
+        return []
+    if not isinstance(value, list) or len(value) > 20:
+        raise InsightError("reasons")
+    cleaned = []
+    for item in value:
+        text = _text(item, "reasons", limit=64)
+        if any(ch not in "abcdefghijklmnopqrstuvwxyz0123456789_" for ch in text):
+            raise InsightError("reasons")
+        cleaned.append(text)
+    return cleaned
+
+
+def _exit_class(reasons: Sequence[str]) -> str:
+    found = set(reasons)
+    if found & STOP_REASONS:
+        return "stop"
+    if found & TRAILING_REASONS:
+        return "trailing"
+    if found & TAKE_PROFIT_REASONS:
+        return "take_profit"
+    if reasons:
+        return "signal"
+    return "unknown"
+
+
+def _hold_bucket(days: int | None) -> str:
+    if days is None:
+        return "unknown"
+    if days <= 0:
+        return "same_day"
+    if days <= 3:
+        return "d1_3"
+    if days <= 10:
+        return "d4_10"
+    return "d11_plus"
+
+
+def _optional_day(value: Any) -> str | None:
+    if value is None or value == "":
+        return None
+    text = _text(value, "exit_date", limit=10)
+    try:
+        datetime.strptime(text, "%Y-%m-%d")
+    except ValueError as exc:
+        raise InsightError("exit_date") from exc
+    return text
+
+
+def _hold_days(value: Any) -> int | None:
+    if value is None or value == "":
+        return None
+    number = _decimal(value, "hold_days")
+    if number < 0 or number != number.to_integral_value():
+        raise InsightError("hold_days")
+    return int(number)
+
+
+def classify_exit(reasons: Sequence[str]) -> str:
+    return _exit_class(_reasons(list(reasons)))
+
+
+def normalize_round_trip(row: Mapping[str, Any], *, require_fees: bool) -> dict[str, Any]:
+    if not isinstance(row, Mapping):
+        raise InsightError("trade")
+    gross = _decimal(row.get("gross_pnl_usd"), "gross_pnl_usd")
+    fee_raw = row.get("fee_usd")
+    net_raw = row.get("net_pnl_usd")
+    fee = None if fee_raw is None else _decimal(fee_raw, "fee_usd")
+    net = None if net_raw is None else _decimal(net_raw, "net_pnl_usd")
+    if fee is not None and fee < 0:
+        raise InsightError("fee_usd")
+    if require_fees and (fee is None or net is None):
+        raise InsightError("net_pnl_usd")
+    if fee is not None and net is not None and abs((gross - fee) - net) > Decimal("0.0001"):
+        raise InsightError("pnl_identity")
+    qty_raw = row.get("qty")
+    qty = None if qty_raw is None else _decimal(qty_raw, "qty")
+    if qty is not None and qty <= 0:
+        raise InsightError("qty")
+    planned_raw = row.get("planned_loss_usd")
+    planned = None if planned_raw is None else _decimal(planned_raw, "planned_loss_usd")
+    if planned is not None and planned < 0:
+        raise InsightError("planned_loss_usd")
+    notional_raw = row.get("notional_usd")
+    notional = None if notional_raw is None else _decimal(notional_raw, "notional_usd")
+    if notional is not None and notional < 0:
+        raise InsightError("notional_usd")
+    krw_raw = row.get("net_pnl_krw")
+    krw = None if krw_raw is None else _decimal(krw_raw, "net_pnl_krw")
+    fx_raw = row.get("fx_krw")
+    fx = None if fx_raw is None else _decimal(fx_raw, "fx_krw")
+    if fx is not None and fx <= 0:
+        raise InsightError("fx_krw")
+    reasons = _reasons(row.get("exit_reasons"))
+    return {
+        "symbol": _symbol(row.get("symbol")),
+        "exit_date": _optional_day(row.get("exit_date")),
+        "qty": qty,
+        "gross": gross,
+        "fee": fee,
+        "net": net,
+        "krw": krw,
+        "fx": fx,
+        "reasons": reasons,
+        "exit_class": _exit_class(reasons),
+        "hold_days": _hold_days(row.get("hold_days")),
+        "planned": planned,
+        "notional": notional,
+        "entry_signals": _reasons(row.get("entry_signals")),
+    }
+
+
+def parse_ledger(payload: Mapping[str, Any]) -> dict[str, Any]:
+    if not isinstance(payload, Mapping):
+        raise InsightError("ledger")
+    if payload.get("schema") != SCHEMA:
+        raise InsightError("schema")
+    rows = payload.get("trades")
+    if not isinstance(rows, list):
+        raise InsightError("trades")
+    if len(rows) > 5000:
+        raise InsightError("trades")
+    checked = payload.get("checked_at")
+    checked_at = None
+    if checked not in (None, ""):
+        if not isinstance(checked, str):
+            raise InsightError("checked_at")
+        try:
+            parsed = datetime.fromisoformat(checked)
+        except ValueError as exc:
+            raise InsightError("checked_at") from exc
+        if parsed.tzinfo is None:
+            raise InsightError("checked_at")
+        checked_at = parsed
+    trades = []
+    for row in rows:
+        if not isinstance(row, Mapping):
+            raise InsightError("trade")
+        normalize_round_trip(row, require_fees=True)
+        trades.append({key: row.get(key) for key in (
+            "symbol", "exit_date", "qty", "gross_pnl_usd", "fee_usd", "net_pnl_usd",
+            "net_pnl_krw", "fx_krw", "exit_reasons", "entry_signals", "hold_days",
+            "planned_loss_usd", "notional_usd")})
+    return {"checked_at": checked_at, "trades": trades}
+
+
+def pair_fills(fills: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """Match buy and sell fills per symbol, first in first out. Fees stay unknown."""
+    lots: dict[str, deque[dict[str, Any]]] = defaultdict(deque)
+    closed: list[dict[str, Any]] = []
+    ordered = sorted(
+        (row for row in fills if isinstance(row, Mapping)),
+        key=lambda row: str(row.get("at") or ""),
+    )
+    for row in ordered:
+        side = row.get("side")
+        if side not in ("buy", "sell"):
+            continue
+        try:
+            symbol = _symbol(row.get("symbol"))
+            qty = _decimal(row.get("qty"), "qty")
+            price = _decimal(row.get("price"), "price")
+        except InsightError:
+            continue
+        if qty <= 0 or price < 0:
+            continue
+        if side == "buy":
+            lots[symbol].append({"qty": qty, "price": price, "at": str(row.get("at") or "")})
+            continue
+        remaining = qty
+        while remaining > 0 and lots[symbol]:
+            lot = lots[symbol][0]
+            take = remaining if remaining < lot["qty"] else lot["qty"]
+            gross = (price - lot["price"]) * take
+            exit_at = str(row.get("at") or "")
+            exit_date = exit_at[:10] if len(exit_at) >= 10 else None
+            try:
+                exit_date = _optional_day(exit_date)
+            except InsightError:
+                exit_date = None
+            closed.append({
+                "symbol": symbol,
+                "exit_date": exit_date,
+                "qty": _money(take),
+                "gross_pnl_usd": _money(gross),
+                "fee_usd": None,
+                "net_pnl_usd": None,
+                "exit_reasons": [],
+                "entry_signals": [],
+                "hold_days": None,
+            })
+            lot["qty"] -= take
+            remaining -= take
+            if lot["qty"] <= 0:
+                lots[symbol].popleft()
+    return closed
+
+
+def _group(trades: Sequence[dict[str, Any]], key: str, order: Sequence[str], labels: Mapping[str, str], value_name: str) -> list[dict[str, Any]]:
+    buckets = {name: [] for name in order}
+    for trade in trades:
+        buckets.setdefault(trade[key], []).append(trade)
+    groups = []
+    for name in order:
+        rows = buckets.get(name) or []
+        net = sum((row[value_name] for row in rows), Decimal(0))
+        wins = sum(1 for row in rows if row[value_name] > 0)
+        losses = sum(1 for row in rows if row[value_name] < 0)
+        groups.append({
+            "key": name,
+            "label": labels[name],
+            "count": len(rows),
+            "wins": wins,
+            "losses": losses,
+            "net_usd": _money(net) if rows else 0.0,
+            "sample_limited": len(rows) < SAMPLE_FLOOR,
+        })
+    return groups
+
+
+def _trade_row(trade: dict[str, Any], basis: Decimal) -> dict[str, Any]:
+    planned = trade["planned"]
+    ratio = None
+    if planned is not None and planned > 0 and basis < 0:
+        ratio = float((abs(basis) / planned).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+    return {
+        "exit_date": trade["exit_date"],
+        "symbol": trade["symbol"],
+        "qty": None if trade["qty"] is None else _money(trade["qty"], Decimal("0.0001")),
+        "gross_usd": _money(trade["gross"]),
+        "fee_usd": None if trade["fee"] is None else _money(trade["fee"]),
+        "net_usd": None if trade["net"] is None else _money(trade["net"]),
+        "basis_usd": _money(basis),
+        "reasons": list(trade["reasons"]),
+        "entry_signals": list(trade["entry_signals"]),
+        "hold_days": trade["hold_days"],
+        "planned_loss_usd": None if planned is None else _money(planned),
+        "actual_over_planned": ratio,
+    }
+
+
+def _krw_for(trade: dict[str, Any], basis: Decimal, fallback_fx: Decimal | None) -> tuple[Decimal | None, str]:
+    if trade["krw"] is not None:
+        return trade["krw"], "per_trade"
+    fx = trade["fx"] or fallback_fx
+    if fx is None:
+        return None, "unavailable"
+    return basis * fx, "fallback_fx" if trade["fx"] is None else "per_trade"
+
+
+def summarize_round_trips(
+    trades: Sequence[dict[str, Any]],
+    *,
+    positions: Sequence[Mapping[str, Any]] | None = None,
+    positions_known: bool = False,
+    fx_krw: float | None = None,
+    source: str = "ledger",
+    checked_at: datetime | None = None,
+    now: datetime | None = None,
+    realized_stale: bool = False,
+) -> dict[str, Any]:
+    """Aggregate completed round trips. Empty input stays empty instead of a fake zero record."""
+    if source not in ("ledger", "fills", "none"):
+        raise InsightError("source")
+    if not trades:
+        return _empty(source, positions, positions_known, fx_krw, checked_at, realized_stale)
+    normalized = [normalize_round_trip(row, require_fees=source == "ledger") for row in trades]
+    fees_known = all(row["fee"] is not None and row["net"] is not None for row in normalized)
+    basis_name = "net" if fees_known else "gross"
+    for row in normalized:
+        row["basis"] = row["net"] if fees_known else row["gross"]
+    fallback = None if fx_krw is None else _decimal(fx_krw, "fx_krw")
+    if fallback is not None and fallback <= 0:
+        raise InsightError("fx_krw")
+    count = len(normalized)
+    wins = [row for row in normalized if row["basis"] > 0]
+    losses = [row for row in normalized if row["basis"] < 0]
+    scratches = count - len(wins) - len(losses)
+    gross = sum((row["gross"] for row in normalized), Decimal(0))
+    fees = sum((row["fee"] or Decimal(0) for row in normalized), Decimal(0)) if fees_known else None
+    net = sum((row["net"] or Decimal(0) for row in normalized), Decimal(0)) if fees_known else None
+    basis_total = net if fees_known else gross
+    krw_parts = []
+    krw_tags = set()
+    for row in normalized:
+        amount, tag = _krw_for(row, row["basis"], fallback)
+        krw_tags.add(tag)
+        if amount is None:
+            krw_parts = None
+            break
+        krw_parts.append(amount)
+    if krw_parts is None:
+        realized_krw = None
+        krw_basis = "unavailable"
+    else:
+        realized_krw = _money(sum(krw_parts, Decimal(0)), KRW)
+        krw_basis = "per_trade" if krw_tags == {"per_trade"} else "fallback_fx"
+    fee_krw = None
+    if fees_known and fallback is not None:
+        fee_krw = _money(fees * fallback, KRW)
+    unrealized, unrealized_status = _unrealized(positions or [], positions_known)
+    unrealized_krw = None
+    if unrealized is not None and fallback is not None:
+        unrealized_krw = _money(_decimal(unrealized, "unrealized") * fallback, KRW)
+    exit_groups = _group(normalized, "exit_class", EXIT_ORDER, EXIT_LABELS, "basis")
+    for row in normalized:
+        row["hold_class"] = _hold_bucket(row["hold_days"])
+    hold_groups = _group(normalized, "hold_class", HOLD_ORDER, HOLD_LABELS, "basis")
+    stops = [row for row in normalized if row["exit_class"] == "stop"]
+    trailing = [row for row in normalized if row["exit_class"] == "trailing"]
+    ordered_stops = sorted(stops, key=lambda row: (row["exit_date"] or "", row["symbol"]), reverse=True)
+    avg_win = sum((row["basis"] for row in wins), Decimal(0)) / len(wins) if wins else None
+    avg_loss = sum((row["basis"] for row in losses), Decimal(0)) / len(losses) if losses else None
+    payoff = None
+    if avg_win is not None and avg_loss is not None and avg_loss != 0:
+        payoff = float((avg_win / abs(avg_loss)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+    checked_text = checked_at.isoformat() if checked_at else None
+    result = {
+        "status": "ok",
+        "source": source,
+        "file": "pnl_ledger.json" if source == "ledger" else None,
+        "stale": bool(realized_stale),
+        "realized_stale": bool(realized_stale),
+        "unrealized_stale": not positions_known,
+        "checked_at": checked_text,
+        "fx_krw": None if fallback is None else _money(fallback, Decimal("0.01")),
+        "krw_basis": krw_basis,
+        "pnl_basis": "net" if fees_known else "gross_before_fees",
+        "fees_known": fees_known,
+        "sample_limited": count < SAMPLE_FLOOR,
+        "count": count,
+        "wins": len(wins),
+        "losses": len(losses),
+        "scratches": scratches,
+        "win_rate_pct": _pct(Decimal(len(wins)), Decimal(count)),
+        "avg_win_usd": None if avg_win is None else _money(avg_win),
+        "avg_loss_usd": None if avg_loss is None else _money(avg_loss),
+        "payoff_ratio": payoff,
+        "expectancy_usd": _money(basis_total / Decimal(count)),
+        "realized_usd": _money(basis_total) if fees_known else None,
+        "gross_usd": _money(gross),
+        "realized_krw": realized_krw if fees_known else None,
+        "fees_usd": None if fees is None else _money(fees),
+        "fees_krw": fee_krw,
+        "fee_share_of_abs_net_pct": None if not fees_known or net == 0 else _pct(fees, net),
+        "fee_share_of_abs_gross_pct": None if not fees_known or gross == 0 else _pct(fees, gross),
+        "unrealized_usd": unrealized,
+        "unrealized_krw": unrealized_krw,
+        "unrealized_status": unrealized_status,
+        "positions_count": 0 if not positions_known else len(list(positions or [])),
+        "exit_groups": exit_groups,
+        "hold_groups": hold_groups,
+        "stops": _side_summary(stops, ordered_stops),
+        "trailing": _side_summary(trailing, trailing),
+        "message": _source_message(source, fees_known),
+    }
+    result["callouts"] = _callouts(result)
+    return result
+
+
+def _side_summary(rows: Sequence[dict[str, Any]], ordered: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    net = sum((row["basis"] for row in rows), Decimal(0))
+    wins = sum(1 for row in rows if row["basis"] > 0)
+    losses = sum(1 for row in rows if row["basis"] < 0)
+    return {
+        "count": len(rows),
+        "wins": wins,
+        "losses": losses,
+        "net_usd": _money(net) if rows else 0.0,
+        "all_losses": bool(rows) and wins == 0 and losses == len(rows),
+        "all_wins": bool(rows) and losses == 0 and wins == len(rows),
+        "sample_limited": len(rows) < SAMPLE_FLOOR,
+        "trades": [_trade_row(row, row["basis"]) for row in ordered],
+    }
+
+
+def _unrealized(positions: Sequence[Mapping[str, Any]], known: bool) -> tuple[float | None, str]:
+    if not known:
+        return None, "unavailable"
+    if not positions:
+        return 0.0, "flat"
+    total = Decimal(0)
+    for position in positions:
+        if not isinstance(position, Mapping):
+            raise InsightError("position")
+        total += _decimal(position.get("pnl"), "position_pnl")
+    return _money(total), "known"
+
+
+def _source_message(source: str, fees_known: bool) -> str:
+    if source == "fills" or not fees_known:
+        return "최근 체결을 선입선출로 맞춘 수수료 전 손익입니다. 순손익과 청산 사유는 실현손익 장부가 있어야 합니다."
+    return "실현손익 장부의 완결 거래입니다. 순손익은 매도금액에서 매수금액과 수수료를 뺀 값입니다."
+
+
+def _callouts(result: dict[str, Any]) -> list[dict[str, str]]:
+    notes = []
+    count = result["count"]
+    if count < SAMPLE_FLOOR:
+        notes.append({
+            "code": "small_sample",
+            "text": f"완결 거래 {count}건으로 10건 미만입니다. 경향만 보고 결론으로 쓰지 마세요.",
+        })
+    else:
+        notes.append({
+            "code": "sample_size",
+            "text": f"완결 거래 {count}건입니다. 10건 미만인 청산 그룹은 표본 부족입니다.",
+        })
+    share = result["fee_share_of_abs_net_pct"]
+    if result["fees_known"] and share is not None and (result["realized_usd"] or 0) < 0:
+        notes.append({
+            "code": "fee_share_of_loss",
+            "text": f"수수료 {result['fees_usd']} USD는 순손실 절대값의 {share}%입니다.",
+        })
+    stops = result["stops"]
+    if stops["count"] and stops["all_losses"]:
+        notes.append({
+            "code": "stops_all_losses",
+            "text": f"손절 청산 {stops['count']}건은 모두 손실이고 합계 {stops['net_usd']} USD입니다.",
+        })
+    trailing = result["trailing"]
+    if trailing["count"] and trailing["all_wins"]:
+        notes.append({
+            "code": "trailing_all_wins",
+            "text": f"트레일링 이익보호 {trailing['count']}건은 모두 이익이고 합계 {trailing['net_usd']} USD입니다.",
+        })
+    same_day = next(group for group in result["hold_groups"] if group["key"] == "same_day")
+    if same_day["count"] and same_day["losses"] == same_day["count"]:
+        notes.append({
+            "code": "same_day_all_losses",
+            "text": f"당일 청산 {same_day['count']}건은 모두 손실입니다.",
+        })
+    return notes
+
+
+def _empty(source, positions, positions_known, fx_krw, checked_at, realized_stale) -> dict[str, Any]:
+    unrealized, unrealized_status = _unrealized(positions or [], positions_known)
+    fallback = None if fx_krw is None else _decimal(fx_krw, "fx_krw")
+    unrealized_krw = None
+    if unrealized is not None and fallback is not None:
+        unrealized_krw = _money(_decimal(unrealized, "unrealized") * fallback, KRW)
+    return {
+        "status": "empty",
+        "source": "none" if source == "none" else source,
+        "file": None,
+        "stale": bool(realized_stale),
+        "realized_stale": bool(realized_stale),
+        "unrealized_stale": not positions_known,
+        "checked_at": checked_at.isoformat() if checked_at else None,
+        "fx_krw": None if fallback is None else _money(fallback, Decimal("0.01")),
+        "krw_basis": "unavailable",
+        "pnl_basis": None,
+        "fees_known": False,
+        "sample_limited": True,
+        "count": 0,
+        "wins": 0,
+        "losses": 0,
+        "scratches": 0,
+        "win_rate_pct": None,
+        "avg_win_usd": None,
+        "avg_loss_usd": None,
+        "payoff_ratio": None,
+        "expectancy_usd": None,
+        "realized_usd": None,
+        "gross_usd": None,
+        "realized_krw": None,
+        "fees_usd": None,
+        "fees_krw": None,
+        "fee_share_of_abs_net_pct": None,
+        "fee_share_of_abs_gross_pct": None,
+        "unrealized_usd": unrealized,
+        "unrealized_krw": unrealized_krw,
+        "unrealized_status": unrealized_status,
+        "positions_count": 0 if not positions_known else len(list(positions or [])),
+        "exit_groups": [],
+        "hold_groups": [],
+        "stops": {"count": 0, "wins": 0, "losses": 0, "net_usd": 0.0, "all_losses": False, "all_wins": False, "sample_limited": True, "trades": []},
+        "trailing": {"count": 0, "wins": 0, "losses": 0, "net_usd": 0.0, "all_losses": False, "all_wins": False, "sample_limited": True, "trades": []},
+        "callouts": [],
+        "message": "실현손익 장부가 없고, 맞출 수 있는 완결 체결도 없습니다. 손익을 0으로 만들지 않습니다.",
+    }
