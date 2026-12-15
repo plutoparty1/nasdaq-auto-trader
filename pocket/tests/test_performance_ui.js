@@ -663,6 +663,7 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   assert.equal(app.run('orderMarkSentence({paper:{submitted_orders:1,live_trading_touched:false},backtest:{submitted_orders:0,live_trading_touched:false}})'), '페이퍼에만 실주문 표시가 있습니다.');
   assert.equal(app.run('orderMarkSentence({paper:{submitted_orders:0,live_trading_touched:false},backtest:{live_trading_touched:true}})'), '백테스트에만 실주문 표시가 있습니다.');
   assert.equal(app.run('orderMarkSentence({paper:{submitted_orders:0,live_trading_touched:false},backtest:{submitted_orders:0,live_trading_touched:false}})'), '');
+  assert.match(source, /orderMarkSentence\(report\)\?'<p class="warning-panel">'/);
   assert.doesNotMatch(html, /종목이 다릅니다/);
   assert.match(html, /같은 종목 QQQ, 같은 봉 60입니다/);
   const mismatch = app.run('compareCaution({paper:{status:"ok",symbol:"QQQ",timeframe:"60"},backtest:{status:"ok",symbol:"SPY",timeframe:"D"}})');
