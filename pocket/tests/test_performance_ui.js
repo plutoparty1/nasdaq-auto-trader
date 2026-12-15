@@ -485,7 +485,9 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   assert.match(html, /\$261\.53/);
   assert.match(html, /data-action="copy-comparison">문장 복사/);
   assert.equal(app.run('page="compare";pageTitle()'), '나스닥 포켓 · 비교 · QQQ');
-  app.run('page="overview"');
+  app.run('const saved=comparisonView;comparisonView={paper:{symbol:"QQQ"},backtest:{symbol:"SPY"}};page="compare"');
+  assert.equal(app.run('pageTitle()'), '나스닥 포켓 · 비교 · QQQ/SPY');
+  app.run('comparisonView=saved;page="overview"');
   assert.match(app.run('comparisonText(comparisonView)'), /페이퍼 실현손익이 \$261\.53 더 큽니다/);
   assert.match(app.run('comparisonText(comparisonView)'), /더 많이 내려갔습니다/);
   assert.match(app.run('comparisonText(comparisonView)'), /페이퍼 미청산 0/);
