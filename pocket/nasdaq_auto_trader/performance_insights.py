@@ -921,13 +921,17 @@ def normalize_run(payload: Mapping[str, Any], label: str) -> dict[str, Any]:
     if closed_only is not None and not isinstance(closed_only, bool):
         raise InsightError("closed_bars_only")
     submitted = _optional_count(payload, "submitted_orders")
-    warning = None
+    stage = _optional_count(payload, "stage")
+    warnings = []
     if touched is True or (submitted or 0) > 0:
-        warning = "이 기록은 실주문 표시가 있습니다. 화면은 읽기만 하고 주문을 만들지 않습니다."
+        warnings.append("이 기록은 실주문 표시가 있습니다. 화면은 읽기만 하고 주문을 만들지 않습니다.")
+    if stage not in (None, 1):
+        warnings.append("이 기록의 단계는 1이 아닙니다. 화면은 저장된 숫자만 보여주고 그 단계를 실행하지 않습니다.")
+    warning = " ".join(warnings) or None
     return {
         "status": "ok",
         "label": label,
-        "stage": _optional_count(payload, "stage"),
+        "stage": stage,
         "symbol": _optional_label(payload, "symbol", 16),
         "timeframe": _optional_label(payload, "timeframe", 16),
         "bars": _optional_count(payload, "bars"),

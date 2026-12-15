@@ -62,6 +62,8 @@ def test_normalize_keeps_paper_report_fields_and_drops_paths():
     assert run["reduce_size_count"] == 2
     assert run["warning"] is None
     assert normalize_run({**PAPER, "stage": 1}, "paper")["stage"] == 1
+    later = normalize_run({**PAPER, "stage": 2}, "paper")
+    assert "실행하지 않습니다" in later["warning"]
     assert "journal_path" not in run
     assert "/tmp" not in json.dumps(run)
 
