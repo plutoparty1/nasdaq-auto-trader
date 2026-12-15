@@ -195,6 +195,13 @@ def normalize_round_trip(row: Mapping[str, Any], *, require_fees: bool) -> dict[
     if fx is not None and fx <= 0:
         raise InsightError("fx_krw")
     reasons = _reasons(row.get("exit_reasons"))
+    score_raw = row.get("entry_score")
+    score = None
+    if score_raw not in (None, ""):
+        score_number = _decimal(score_raw, "entry_score")
+        if score_number < 0 or score_number > 100 or score_number != score_number.to_integral_value():
+            raise InsightError("entry_score")
+        score = int(score_number)
     return {
         "symbol": _symbol(row.get("symbol")),
         "exit_date": _optional_day(row.get("exit_date")),
@@ -205,6 +212,7 @@ def normalize_round_trip(row: Mapping[str, Any], *, require_fees: bool) -> dict[
         "krw": krw,
         "fx": fx,
         "reasons": reasons,
+        "entry_score": score,
         "exit_class": _exit_class(reasons),
         "hold_days": _hold_days(row.get("hold_days")),
         "planned": planned,
@@ -243,7 +251,7 @@ def parse_ledger(payload: Mapping[str, Any]) -> dict[str, Any]:
         trades.append({key: row.get(key) for key in (
             "symbol", "exit_date", "qty", "gross_pnl_usd", "fee_usd", "net_pnl_usd",
             "net_pnl_krw", "fx_krw", "exit_reasons", "entry_signals", "hold_days",
-            "planned_loss_usd", "notional_usd")})
+            "planned_loss_usd", "notional_usd", "entry_score")})
     return {"checked_at": checked_at, "trades": trades}
 
 
@@ -376,6 +384,36 @@ def _named_groups(trades: Sequence[dict[str, Any]], key_fn, label_fn) -> list[di
     return groups
 
 
+SCORE_ORDER = ("s9_plus", "s7_8", "s5_6", "under_5", "unknown")
+SCORE_LABELS = {
+    "s9_plus": "9점 이상",
+    "s7_8": "7~8점",
+    "s5_6": "5~6점",
+    "under_5": "5점 미만",
+    "unknown": "점수 없음",
+}
+
+
+def _score_key(score: int | None) -> str:
+    if score is None:
+        return "unknown"
+    if score >= 9:
+        return "s9_plus"
+    if score >= 7:
+        return "s7_8"
+    if score >= 5:
+        return "s5_6"
+    return "under_5"
+
+
+def _entry_score_groups(trades: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+    if not any(trade["entry_score"] is not None for trade in trades):
+        return []
+    for trade in trades:
+        trade["score_class"] = _score_key(trade["entry_score"])
+    return _group(trades, "score_class", SCORE_ORDER, SCORE_LABELS, "basis")
+
+
 def _entry_signal_groups(trades: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
     tagged = []
     for trade in trades:
@@ -497,6 +535,7 @@ def summarize_round_trips(
             key=lambda row: (row["net_usd"], row["key"]),
         ),
         "entry_signals": _entry_signal_groups(normalized),
+        "entry_scores": _entry_score_groups(normalized),
         "stops": _side_summary(stops, ordered_stops),
         "trailing": _side_summary(trailing, trailing),
         "message": _source_message(source, fees_known),

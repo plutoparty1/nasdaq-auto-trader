@@ -174,6 +174,24 @@ def test_entry_signal_rows_overlap_and_match_the_diagnosis():
     assert sum(row["count"] for row in result["entry_signals"]) > result["count"]
 
 
+def test_entry_scores_are_bucketed_only_when_the_ledger_has_them():
+    assert board()["entry_scores"] == []
+    rows = [
+        {"symbol": "AAA", "gross_pnl_usd": 1, "fee_usd": 0, "net_pnl_usd": 1, "entry_score": 9},
+        {"symbol": "BBB", "gross_pnl_usd": -1, "fee_usd": 0, "net_pnl_usd": -1, "entry_score": 6},
+        {"symbol": "CCC", "gross_pnl_usd": 2, "fee_usd": 0, "net_pnl_usd": 2, "entry_score": 7},
+    ]
+    result = summarize_round_trips(rows, source="ledger", positions_known=True, positions=[])
+    groups = {row["key"]: row for row in result["entry_scores"]}
+    assert groups["s9_plus"]["count"] == 1 and groups["s9_plus"]["wins"] == 1
+    assert groups["s5_6"]["losses"] == 1
+    assert groups["s7_8"]["count"] == 1
+    assert groups["unknown"]["count"] == 0
+    with pytest.raises(InsightError) as caught:
+        summarize_round_trips([{**rows[0], "entry_score": 101}], source="ledger", positions_known=False)
+    assert caught.value.code == "entry_score"
+
+
 def test_classify_exit_priority():
     assert classify_exit(["fixed_stop_loss"]) == "stop"
     assert classify_exit(["atr_stop_loss", "sma_downtrend"]) == "stop"
