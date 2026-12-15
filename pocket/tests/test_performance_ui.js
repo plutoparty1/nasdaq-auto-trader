@@ -420,6 +420,10 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   assert.equal((html.match(/저장된 결과에 수수료가 없어 0으로 두지 않습니다/g) || []).length, 1);
   const bare = app.run('runColumn({status:"ok",label:"backtest",trades:1,wins:0,losses:1,submitted_orders:0},"백테스트")');
   assert.doesNotMatch(bare, /실주문 없음/);
+  const flagged = app.run('runColumn({status:"ok",label:"paper",submitted_orders:2,live_trading_touched:true,trades:1,wins:0,losses:1},"페이퍼")');
+  assert.match(flagged, /실주문 표시 2/);
+  assert.match(flagged, /실거래 표시/);
+  assert.doesNotMatch(flagged, /실주문 없음/);
   assert.match(html, /종가 봉만 사용/);
   assert.match(html, /\$261\.53/);
   assert.match(html, /페이퍼 실현손익이 \$261\.53 더 큽니다/);
