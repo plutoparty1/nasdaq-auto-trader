@@ -104,6 +104,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.doesNotMatch(html, /href="#stop-history"/);
   assert.match(html, /data-label="종목"/);
   assert.match(html, /data-label="평가손익"/);
+  assert.match(html, /\+\$1\.00 · \+1,400원/);
   assert.match(css, /#stop-history td::before,#positions td::before\{content:attr\(data-label\)/);
   assert.match(html, /XERS/);
   assert.match(html, /fixed_stop_loss/);
