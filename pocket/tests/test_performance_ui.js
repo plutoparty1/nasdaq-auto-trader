@@ -312,6 +312,8 @@ test('loading, empty, error, and stale states stay explicit', async () => {
   assert.match(app.run('performanceBoard()'), /30시간 전 · 장부 기준/);
   assert.match(app.run('performanceBoard()'), /확인 .+ · 30시간 전/);
   assert.match(app.run('headlineText(performanceView)'), /손절 7건 \(35%\)\. \(30시간 전\)$/);
+  app.run('page="overview"');
+  assert.equal(app.run('pageTitle()'), '나스닥 포켓 · 2026-09-23~2026-12-10 · 이전 기록');
   app.run('Date.now=realNow');
   app.populate({connected: true, stale: true, decisions: [], positions: []});
   assert.match(app.run('signalStatus()'), /data-stale="true"/);
