@@ -436,6 +436,19 @@ test('a known exit observation is shown with the signal', async () => {
   assert.match(app.run('evidenceNote({exit_evidence:{observation:{classification:"emergency"}}})'), /비상 손절은 관찰을 건너뜁니다/);
 });
 
+test('long decision lists keep eight rows and fold the rest', async () => {
+  const app = await browser();
+  const decisions = Array.from({length: 10}, (_, index) => ({symbol: 'T' + index, status: 'blocked', explanation: '이유' + index}));
+  app.populate({connected: true, decisions, blockers: []});
+  const html = app.run('operatingDecisions()');
+  const head = html.split('<details class="more-rows">')[0];
+  assert.match(head, />T0</);
+  assert.match(head, />T7</);
+  assert.doesNotMatch(head, />T8</);
+  assert.match(html, /나머지 판단 2건/);
+  assert.match(html, />T9</);
+});
+
 test('open orders are mentioned on the overview without placing any', async () => {
   const app = await browser();
   app.populate({connected: true, positions: [], open_orders: [{symbol: 'QQQ', side: 'buy', qty: 1, price: 10}]});
