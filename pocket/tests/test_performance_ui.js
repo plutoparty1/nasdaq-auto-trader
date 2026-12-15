@@ -410,6 +410,7 @@ test('long symbol lists keep the worst and best rows visible', async () => {
   assert.match(html, /S0/);
   assert.match(html, /S3/);
   assert.match(html, /S9/);
+  assert.match(html, /S9<\/button><\/b> <span class="tiny">표본 부족<\/span> <span class="tiny">최저<\/span>/);
   assert.doesNotMatch(html.split('<details')[0], /S4/);
   assert.match(html, /나머지 2개/);
   assert.match(html, /<details class="more-rows">/);
