@@ -255,10 +255,15 @@ def parse_ledger(payload: Mapping[str, Any]) -> dict[str, Any]:
     return {"checked_at": checked_at, "trades": trades}
 
 
-def pair_fills(fills: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
-    """Match buy and sell fills per symbol, first in first out. Fees stay unknown."""
+def pair_fills(fills: Sequence[Mapping[str, Any]]) -> tuple[list[dict[str, Any]], dict[str, float]]:
+    """Match buy and sell fills per symbol, first in first out. Fees stay unknown.
+
+    The second value is quantity that did not become a closed trade: buys still open
+    and sells with no earlier buy.
+    """
     lots: dict[str, deque[dict[str, Any]]] = defaultdict(deque)
     closed: list[dict[str, Any]] = []
+    unmatched_sell = Decimal(0)
     ordered = sorted(
         (row for row in fills if isinstance(row, Mapping)),
         key=lambda row: str(row.get("at") or ""),
@@ -304,7 +309,13 @@ def pair_fills(fills: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
             remaining -= take
             if lot["qty"] <= 0:
                 lots[symbol].popleft()
-    return closed
+        if remaining > 0:
+            unmatched_sell += remaining
+    open_buy = sum((lot["qty"] for queue in lots.values() for lot in queue), Decimal(0))
+    return closed, {
+        "open_buy_qty": _money(open_buy),
+        "unmatched_sell_qty": _money(unmatched_sell),
+    }
 
 
 def _group(trades: Sequence[dict[str, Any]], key: str, order: Sequence[str], labels: Mapping[str, str], value_name: str) -> list[dict[str, Any]]:
@@ -942,9 +953,9 @@ def performance_document(
         )
         result["file"] = path.name
         return result
-    closed = pair_fills(fills or [])
+    closed, remainder = pair_fills(fills or [])
     if closed:
-        return summarize_round_trips(
+        result = summarize_round_trips(
             closed,
             positions=positions,
             positions_known=positions_known,
@@ -954,6 +965,16 @@ def performance_document(
             now=now,
             realized_stale=fills_stale,
         )
+        notes = []
+        if remainder["open_buy_qty"]:
+            notes.append(f"남은 매수 {remainder['open_buy_qty']}")
+        if remainder["unmatched_sell_qty"]:
+            notes.append(f"맞추지 못한 매도 {remainder['unmatched_sell_qty']}")
+        if notes:
+            result["open_buy_qty"] = remainder["open_buy_qty"]
+            result["unmatched_sell_qty"] = remainder["unmatched_sell_qty"]
+            result["message"] += " 완결로 세지 않은 수량: " + ", ".join(notes) + "."
+        return result
     return summarize_round_trips(
         [],
         positions=positions,

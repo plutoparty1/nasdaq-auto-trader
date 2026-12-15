@@ -395,15 +395,23 @@ def test_ledger_schema_rejects_bad_rows(payload):
         parse_ledger(payload)
 
 
-def test_pair_fills_is_fifo_and_does_not_invent_fees_or_reasons():
+def test_pair_fills_is_fifo_and_does_not_invent_fees_or_reasons(tmp_path):
     fills = [
         {"at": "2026-12-01T15:00:00+00:00", "symbol": "wen", "side": "buy", "qty": 2, "price": 10},
         {"at": "2026-12-01T15:05:00+00:00", "symbol": "WEN", "side": "buy", "qty": 1, "price": 12},
         {"at": "2026-12-02T15:00:00+00:00", "symbol": "WEN", "side": "sell", "qty": 2, "price": 11},
         {"at": "2026-12-02T16:00:00+00:00", "symbol": "WEN", "side": "sell", "qty": 5, "price": 11},
     ]
-    closed = pair_fills(fills)
+    closed, remainder = pair_fills(fills)
     assert len(closed) == 2
+    assert remainder["open_buy_qty"] == 0
+    assert remainder["unmatched_sell_qty"] == 4
+    held = pair_fills([
+        {"at": "2026-12-01T15:00:00+00:00", "symbol": "WEN", "side": "buy", "qty": 3, "price": 10},
+        {"at": "2026-12-02T15:00:00+00:00", "symbol": "WEN", "side": "sell", "qty": 1, "price": 11},
+    ])
+    assert held[1]["open_buy_qty"] == 2
+    assert held[1]["unmatched_sell_qty"] == 0
     assert closed[0]["gross_pnl_usd"] == pytest.approx(2.0)
     assert closed[1]["gross_pnl_usd"] == pytest.approx(-1.0)
     assert closed[0]["fee_usd"] is None
@@ -417,6 +425,10 @@ def test_pair_fills_is_fifo_and_does_not_invent_fees_or_reasons():
     assert result["win_rate_pct"] == 50.0
     assert result["fee_share_of_abs_net_pct"] is None
     assert "수수료 전" in result["message"]
+    named = performance_document([tmp_path], fills=fills, positions_known=False)
+    assert named["unmatched_sell_qty"] == 4
+    assert "맞추지 못한 매도 4" in named["message"]
+    assert "완결로 세지 않은 수량" in named["message"]
 
 
 def test_a_future_or_missing_check_time_is_stale():
