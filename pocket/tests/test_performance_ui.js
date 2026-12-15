@@ -503,7 +503,7 @@ test('candidate reasons keep twelve symbols and fold the rest', async () => {
   assert.match(head, />W0</);
   assert.match(head, />W11</);
   assert.doesNotMatch(head, />W12</);
-  assert.match(html, /나머지 종목 2개/);
+  assert.match(html, /title="앞 12개 다음에 있습니다\.">나머지 종목 2개/);
   assert.match(html, /data-label="이유"/);
   const warnings = Array.from({length: 130}, (_, index) => 'entry_technical_hold:S' + index + ':no_signal');
   app.populate({connected: true, selection: {inspected: 130, selected: [], status: 'no_trade', warnings}, blockers: [], decisions: []});
@@ -521,7 +521,7 @@ test('long decision lists keep eight rows and fold the rest', async () => {
   assert.match(head, />T0</);
   assert.match(head, />T7</);
   assert.doesNotMatch(head, />T8</);
-  assert.match(html, /나머지 판단 2건/);
+  assert.match(html, /title="앞 8건 다음에 있습니다\.">나머지 판단 2건/);
   assert.match(html, />T9</);
 });
 
@@ -547,7 +547,7 @@ test('long fill lists keep fifteen rows and name each cell', async () => {
   assert.match(head, />F0</);
   assert.match(head, />F14</);
   assert.doesNotMatch(head, />F15</);
-  assert.match(html, /나머지 체결 1건/);
+  assert.match(html, /title="앞 15건 다음에 있습니다\.">나머지 체결 1건/);
   assert.match(html, /data-label="체결 수량"/);
   assert.match(css, /#recent-fills td::before,#open-orders td::before\{content:attr\(data-label\)/);
 });
