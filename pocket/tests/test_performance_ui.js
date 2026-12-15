@@ -153,6 +153,16 @@ test('a stop that beat its plan is marked as a loss in the ratio column', async 
   assert.doesNotMatch(calm, /data-label="실제\/계획" class="negative"/);
 });
 
+test('open orders are mentioned on the overview without placing any', async () => {
+  const app = await browser();
+  app.populate({connected: true, positions: [], open_orders: [{symbol: 'QQQ', side: 'buy', qty: 1, price: 10}]});
+  app.run('performanceLoaded=true;performanceView={status:"empty",message:"없음",unrealized_status:"flat",unrealized_usd:0,unrealized_krw:0}');
+  const html = app.run('overview()');
+  assert.match(html, /미체결 주문 1건/);
+  assert.match(html, /href="#activity"/);
+  assert.match(html, /주문을 내지 않습니다/);
+});
+
 test('activity links to the overview summary instead of repeating it', async () => {
   const app = await browser();
   app.populate({connected: false, positions: [], open_orders: [], trades: []});
