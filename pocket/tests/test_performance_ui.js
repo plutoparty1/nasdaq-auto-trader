@@ -347,6 +347,12 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   assert.match(html, /\$261\.53/);
   assert.match(html, /페이퍼 실현손익이 \$261\.53 더 큽니다/);
   assert.match(html, /페이퍼가 \$183\.27 더 많이 내려갔습니다/);
+  const sized = app.run('runColumn({status:"ok",label:"paper",realized_pnl_usd:10,total_pnl_usd:10,ending_equity_usd:100010},"페이퍼")');
+  assert.match(sized, /종료 평가액/);
+  assert.match(sized, /\$100,010\.00/);
+  assert.doesNotMatch(sized, /총손익/);
+  const drifted = app.run('runColumn({status:"ok",label:"paper",realized_pnl_usd:10,total_pnl_usd:12},"페이퍼")');
+  assert.match(drifted, /총손익/);
   assert.equal(app.run('drawdownSentence({max_drawdown_usd:-40})'), '백테스트가 $40.00 더 많이 내려갔습니다.');
   assert.equal(app.run('drawdownSentence({max_drawdown_usd:0})'), '최대 낙폭은 같습니다.');
   assert.equal(app.run('deltaSentence({realized_pnl_usd:-10})'), '백테스트 실현손익이 $10.00 더 큽니다.');
