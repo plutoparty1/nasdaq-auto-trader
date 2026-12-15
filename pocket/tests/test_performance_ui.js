@@ -293,6 +293,17 @@ test('a position total that disagrees with the card is called out', async () => 
   assert.equal(app.run('bookGap(performanceView)'), '');
 });
 
+test('a known exit observation is shown with the signal', async () => {
+  const app = await browser();
+  app.populate({connected: true, decisions: [{symbol: 'SPYM', action: 'sell', status: 'signal', explanation: '매도 조건입니다.', exit_evidence: {observation: {classification: 'normal', confirmations: 1, required_confirmations: 2}, quote: {bid: 10.27}}}]});
+  const html = app.run('signalStatus()');
+  assert.match(html, /일반 청산 관찰/);
+  assert.match(html, /확인 1\/2/);
+  assert.match(html, /매수호가 \$10\.27/);
+  assert.equal(app.run('evidenceNote({exit_evidence:{observation:{classification:"secret_path"}}})'), '');
+  assert.match(app.run('evidenceNote({exit_evidence:{observation:{classification:"emergency"}}})'), /비상 손절은 관찰을 건너뜁니다/);
+});
+
 test('open orders are mentioned on the overview without placing any', async () => {
   const app = await browser();
   app.populate({connected: true, positions: [], open_orders: [{symbol: 'QQQ', side: 'buy', qty: 1, price: 10}]});
