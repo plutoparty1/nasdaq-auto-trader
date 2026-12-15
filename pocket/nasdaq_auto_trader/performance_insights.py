@@ -354,6 +354,16 @@ def _extreme_row(trade: dict[str, Any], fallback: Decimal | None) -> dict[str, A
     }
 
 
+def _median(values: Sequence[Decimal]) -> Decimal | None:
+    if not values:
+        return None
+    ordered = sorted(values)
+    middle = len(ordered) // 2
+    if len(ordered) % 2:
+        return ordered[middle]
+    return (ordered[middle - 1] + ordered[middle]) / 2
+
+
 def _mean_hold(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
     known = [row["hold_days"] for row in rows if row["hold_days"] is not None]
     if not known:
@@ -608,6 +618,7 @@ def summarize_round_trips(
         "payoff_ratio": payoff,
         "profit_factor": profit_factor,
         "expectancy_usd": _money(basis_total / Decimal(count)),
+        "median_usd": _money(_median([row["basis"] for row in normalized])),
         "realized_usd": _money(basis_total) if fees_known else None,
         "gross_usd": _money(gross),
         "realized_krw": realized_krw if fees_known else None,
@@ -838,6 +849,7 @@ def _empty(source, positions, positions_known, fx_krw, checked_at, realized_stal
         "payoff_ratio": None,
         "profit_factor": None,
         "expectancy_usd": None,
+        "median_usd": None,
         "realized_usd": None,
         "gross_usd": None,
         "realized_krw": None,

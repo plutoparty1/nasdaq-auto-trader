@@ -40,7 +40,7 @@ const ready = {
   status: 'ok', source: 'ledger', stale: false, pnl_basis: 'net', fees_known: true,
   period_from: '2026-09-23', period_to: '2026-12-10',
   count: 20, wins: 7, losses: 13, win_rate_pct: 35, avg_win_usd: 0.39, avg_loss_usd: -0.48,
-  expectancy_usd: -0.17, payoff_ratio: 0.83, profit_factor: 0.45, realized_usd: -3.43, realized_krw: -4586, gross_usd: -1.99,
+  expectancy_usd: -0.17, payoff_ratio: 0.83, profit_factor: 0.45, median_usd: -0.095, realized_usd: -3.43, realized_krw: -4586, gross_usd: -1.99,
   fees_usd: 1.44, fees_krw: 1926, fee_share_of_abs_net_pct: 42, fee_share_of_abs_gross_pct: 72.4, loss_fees_usd: 1.13, loss_fee_share_pct: 78.5,
   unrealized_usd: 0.85, unrealized_krw: 1190, unrealized_status: 'known', unrealized_stale: false,
   positions_count: 2, file: 'pnl_ledger.json', krw_basis: 'per_trade', message: '실현손익 장부의 완결 거래입니다.',
@@ -89,6 +89,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.equal(app.run('navigator.clipboard.text'), '2026-09-23~2026-12-10 실현 -$3.43, 평가 +$0.85, 승률 35.0%, 수수료 비중 42.0%, 이익합/손실합 0.45, 손절 7건.');
   assert.match(source, /나스닥포켓-실현손익\.json/);
   assert.match(html, /실현 손익/);
+  assert.match(html, /중앙값 \$-0\.10/);
   assert.match(html, /평가 손익/);
   assert.match(html, /42\.0<span class="unit">%/);
   assert.match(html, /손실 거래 \$1\.13 · 78\.5%/);
