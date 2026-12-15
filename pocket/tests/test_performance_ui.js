@@ -118,6 +118,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /종목 수는 완결 거래가 있는 종목 수입니다/);
   assert.match(html, /7일 미만이면 적지 않습니다/);
   assert.match(html, /이익은 초록과 \+이고, 손실은 붉은색과 −입니다/);
+  assert.match(html, /청산 유형의 비율은 완결 거래 수 기준입니다/);
   assert.match(html, /20건 기준 · 승 7 · 패 13 · 평균 이익/);
   assert.doesNotMatch(html, /본전 0/);
   app.run('performanceView={...performanceView,scratches:2}');
