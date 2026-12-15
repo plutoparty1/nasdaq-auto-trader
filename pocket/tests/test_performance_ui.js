@@ -285,6 +285,7 @@ test('loading, empty, error, and stale states stay explicit', async () => {
   assert.match(css, /prefers-reduced-motion:no-preference/);
   app.run('performanceLoaded=true;performanceView={status:"empty",message:"장부가 없습니다.",unrealized_status:"unavailable",unrealized_usd:null,unrealized_krw:null}');
   assert.match(app.run('performanceBoard()'), /data-state="empty" role="status"/);
+  assert.match(app.run('performanceBoard()'), /손절 이력을 이 칸에 계산합니다/);
   app.run('comparisonLoaded=true;comparisonView={status:"empty"}');
   assert.match(app.run('performanceBoard()'), /저장된 비교 결과도 없습니다/);
   assert.match(app.run('performanceBoard()'), /href="#compare"/);
