@@ -705,6 +705,10 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   assert.match(app.run('compare()'), /data-state="empty" role="status"/);
   assert.match(app.run('compare()'), /수수료를 나란히 보여 줍니다/);
   assert.match(app.run('compare()'), /저장된 결과가 없습니다/);
+  app.run('comparisonView={status:"ok",paper:{status:"ok",bars:10,setups:2,trades:1},backtest:{status:"ok",bars:4,setups:8,trades:1},delta:null}');
+  const gap = app.run('compare()');
+  assert.match(gap, /warning-panel">봉 수가 다릅니다 \(10과 4\)/);
+  assert.match(gap, /warning-panel">평가 셋업 수가 다릅니다 \(2과 8\)/);
   app.run('comparisonError="읽기 실패";comparisonView=null');
   assert.match(app.run('compare()'), /이 오류에서는 비교 숫자를 만들지 않습니다/);
   assert.match(app.run('compare()'), /읽기 실패/);
