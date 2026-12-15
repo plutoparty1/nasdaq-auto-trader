@@ -986,6 +986,8 @@ def _delta(paper: Mapping[str, Any] | None, backtest: Mapping[str, Any] | None) 
         delta["win_rate_pct"] = float(
             (_decimal(paper["win_rate_pct"], "win_rate") - _decimal(backtest["win_rate_pct"], "win_rate")).quantize(PCT, rounding=ROUND_HALF_UP)
         )
+    if paper.get("max_drawdown_usd") is not None and backtest.get("max_drawdown_usd") is not None:
+        delta["max_drawdown_usd"] = _money(_decimal(paper["max_drawdown_usd"], "max_drawdown") - _decimal(backtest["max_drawdown_usd"], "max_drawdown"))
     if paper.get("fees_usd") is not None and backtest.get("fees_usd") is not None:
         delta["fees_usd"] = _money(_decimal(paper["fees_usd"], "fees_usd") - _decimal(backtest["fees_usd"], "fees_usd"))
     return delta or None

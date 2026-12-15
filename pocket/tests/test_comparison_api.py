@@ -96,6 +96,7 @@ def test_both_reports_show_a_delta_without_running_a_simulation(tmp_path):
     body = web.comparison()
     assert body["status"] == "ok"
     assert body["delta"]["realized_pnl_usd"] == 261.53
+    assert body["delta"]["max_drawdown_usd"] == 183.27
     assert body["delta"]["win_rate_pct"] == 25.0
     assert body["paper"]["approve_count"] == 0
     assert "journal" not in json.dumps(body)

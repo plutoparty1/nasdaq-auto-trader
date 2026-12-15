@@ -221,7 +221,7 @@ test('comparison page shows paper, backtest, and the delta', async () => {
     message: '저장된 결과입니다.',
     paper: {status: 'ok', label: 'paper', file: 'ai_agent_lens_paper_report.json', symbol: 'QQQ', timeframe: '60', stage: 1, trades: 2, wins: 1, losses: 1, win_rate_pct: 50, realized_pnl_usd: 361.53, fees_usd: 1.44, max_drawdown_usd: 223.27, max_drawdown_pct: 0.222, approve_count: 0, veto_count: 26, reduce_size_count: 2, submitted_orders: 0, live_trading_touched: false, halt_rejections: 0, closed_bars_only: true, warning: null},
     backtest: {status: 'ok', label: 'backtest', file: 'backtest_report.json', symbol: 'QQQ', timeframe: '60', trades: 4, wins: 1, losses: 3, win_rate_pct: 25, realized_pnl_usd: 100, max_drawdown_usd: 40, max_drawdown_pct: 1.5, approve_count: 1, veto_count: 3, reduce_size_count: 0, submitted_orders: 0, warning: null},
-    delta: {realized_pnl_usd: 261.53, win_rate_pct: 25, fees_usd: 0.5},
+    delta: {realized_pnl_usd: 261.53, win_rate_pct: 25, fees_usd: 0.5, max_drawdown_usd: 183.27},
   }));
   const html = app.run('compare()');
   assert.match(html, /data-testid="comparison-view"/);
@@ -240,6 +240,7 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   assert.match(html, /종가 봉만 사용/);
   assert.match(html, /\$261\.53/);
   assert.match(html, /\+\$0\.50/);
+  assert.match(html, /\$183\.27/);
   assert.match(html, /거래 수가 다릅니다/);
   app.run('comparisonLoaded=true;comparisonView={status:"partial",message:"한쪽 결과만 있습니다.",paper:{status:"ok",label:"paper",trades:2,wins:1,losses:1,win_rate_pct:50,realized_pnl_usd:1,submitted_orders:0,approve_count:0,veto_count:1,reduce_size_count:0},backtest:null,delta:null}');
   const partial = app.run('compare()');
