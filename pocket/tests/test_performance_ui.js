@@ -548,6 +548,10 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   assert.match(app.run('comparisonText(comparisonView)'), /10건 미만: 페이퍼 2건, 백테스트 4건\./);
   assert.match(html, /10건 미만: 페이퍼 2건, 백테스트 4건\./);
   assert.equal(app.run('sampleSentence({paper:{trades:20},backtest:{trades:12}})'), '');
+  assert.equal(app.run('feeShareDeltaSentence({paper:{fee_share_of_abs_pnl_pct:42},backtest:{fee_share_of_abs_pnl_pct:10}})'), '페이퍼 수수료 비중이 32.0%p 더 큽니다.');
+  assert.equal(app.run('feeShareDeltaSentence({paper:{fee_share_of_abs_pnl_pct:10},backtest:{fee_share_of_abs_pnl_pct:42}})'), '백테스트 수수료 비중이 32.0%p 더 큽니다.');
+  assert.equal(app.run('feeShareDeltaSentence({paper:{fee_share_of_abs_pnl_pct:10},backtest:{fee_share_of_abs_pnl_pct:10}})'), '수수료 비중은 같습니다.');
+  assert.equal(app.run('feeShareDeltaSentence({paper:{fee_share_of_abs_pnl_pct:0.4},backtest:{}})'), '');
   assert.equal(app.run('feeShareSentence({fee_share_of_abs_pnl_pct:null},"백테스트")'), '');
   assert.match(html, /페이퍼 실현손익이 \$261\.53 더 큽니다/);
   assert.match(html, /페이퍼 승률이 25\.0%p 더 높습니다/);
