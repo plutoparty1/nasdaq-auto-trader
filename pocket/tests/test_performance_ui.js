@@ -701,6 +701,7 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   assert.match(source, /orderMarkSentence\(report\)\?'<p class="warning-panel">'/);
   assert.doesNotMatch(html, /종목이 다릅니다/);
   assert.match(html, /confirm-line"><span class="pill green">같은 종목 QQQ, 같은 봉 60입니다/);
+  assert.match(html, /class="sr-only">같은 종목 QQQ, 같은 봉 60입니다/);
   assert.match(css, /\.confirm-line\{margin:8px 0\}/);
   const mismatch = app.run('compareCaution({paper:{status:"ok",symbol:"QQQ",timeframe:"60"},backtest:{status:"ok",symbol:"SPY",timeframe:"D"}})');
   assert.match(mismatch, /warning-panel">같은 조건의 성적표가 아닙니다\. 종목이 다릅니다 \(QQQ \/ SPY\)/);
