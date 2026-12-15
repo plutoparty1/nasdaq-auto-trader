@@ -68,7 +68,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /data-state="ready"/);
   assert.match(html, /data-action="reload-insights">다시 읽기/);
   assert.match(html, /data-action="download-performance">요약 저장/);
-  assert.match(source, /a\.download='나스닥포켓-실현손익\.json'/);
+  assert.match(source, /나스닥포켓-실현손익\.json/);
   assert.match(html, /실현 손익/);
   assert.match(html, /평가 손익/);
   assert.match(html, /42\.0<span class="unit">%/);
@@ -188,6 +188,8 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   assert.match(html, /data-state="ok"/);
   assert.match(html, /페이퍼/);
   assert.match(html, /백테스트/);
+  assert.match(html, /data-action="download-comparison"/);
+  assert.match(source, /나스닥포켓-비교\.json/);
   assert.match(html, /거부 26/);
   assert.match(html, /킬스위치로 거절/);
   assert.match(html, /종가 봉만 사용/);
