@@ -62,6 +62,7 @@ const ready = {
 test('decorative navigation marks are hidden from assistive tech', () => {
   assert.match(pageHtml, /<span aria-hidden="true">◫<\/span> 한눈에 보기/);
   assert.match(pageHtml, /href="#performance-board">손익으로 이동/);
+  assert.match(css, /\.skip\+\.skip:focus\{left:148px\}/);
   assert.match(pageHtml, /<span aria-hidden="true">≡<\/span> 비교/);
   assert.match(pageHtml, /class="status-dot" aria-hidden="true"/);
   assert.match(pageHtml, /class="small-icon" aria-hidden="true"/);
