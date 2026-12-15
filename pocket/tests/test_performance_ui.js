@@ -690,7 +690,7 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   assert.doesNotMatch(html, /종목이 다릅니다/);
   assert.match(html, /pill green">같은 종목 QQQ, 같은 봉 60입니다/);
   const mismatch = app.run('compareCaution({paper:{status:"ok",symbol:"QQQ",timeframe:"60"},backtest:{status:"ok",symbol:"SPY",timeframe:"D"}})');
-  assert.match(mismatch, /종목이 다릅니다 \(QQQ \/ SPY\)/);
+  assert.match(mismatch, /warning-panel">같은 조건의 성적표가 아닙니다\. 종목이 다릅니다 \(QQQ \/ SPY\)/);
   assert.match(mismatch, /봉 간격이 다릅니다 \(60 \/ D\)/);
   assert.equal(app.run('compareCaution({paper:{status:"ok",symbol:"QQQ"},backtest:null})'), '');
   assert.match(app.run('mtimeGap({paper:{file_mtime:"2026-12-01T00:00:00Z"},backtest:{file_mtime:"2026-12-11T00:00:00Z"}})'), /warning-panel">두 파일의 수정 시각이 10일 벌어져 있습니다/);
