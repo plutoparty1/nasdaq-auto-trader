@@ -644,7 +644,7 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   assert.match(app.run('comparisonText(comparisonView)'), /페이퍼 미청산 0/);
   assert.match(app.run('comparisonText(comparisonView)'), /페이퍼 수수료 비중 0\.4%/);
   assert.match(app.run('comparisonText(comparisonView)'), /10건 미만: 페이퍼 2건, 백테스트 4건\./);
-  assert.match(html, /10건 미만: 페이퍼 2건, 백테스트 4건\./);
+  assert.match(html, /warning-panel">10건 미만: 페이퍼 2건, 백테스트 4건\./);
   assert.equal(app.run('sampleSentence({paper:{trades:20},backtest:{trades:12}})'), '');
   assert.equal(app.run('feeShareDeltaSentence({paper:{fee_share_of_abs_pnl_pct:42},backtest:{fee_share_of_abs_pnl_pct:10}})'), '페이퍼 수수료 비중이 32.0%p 더 큽니다.');
   assert.equal(app.run('feeShareDeltaSentence({paper:{fee_share_of_abs_pnl_pct:10},backtest:{fee_share_of_abs_pnl_pct:42}})'), '백테스트 수수료 비중이 32.0%p 더 큽니다.');
