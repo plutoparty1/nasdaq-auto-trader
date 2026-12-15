@@ -128,15 +128,17 @@ test('activity links to the overview summary instead of repeating it', async () 
   assert.match(html, /다시 집계하지 않습니다/);
 });
 
-test('long symbol lists keep the worst rows visible and tuck the rest away', async () => {
+test('long symbol lists keep the worst and best rows visible', async () => {
   const app = await browser();
   app.populate({connected: true});
   const rows = Array.from({length: 10}, (_, index) => ({
     key: 'S' + index, label: 'S' + index, count: 1, win_rate_pct: 0, net_usd: -index, fees_usd: 0.01, sample_limited: true,
   }));
-  const html = app.run('breakdownTable("종목", ' + JSON.stringify(rows) + ', "종목", "", 8)');
+  const html = app.run('breakdownTable("종목", ' + JSON.stringify(rows) + ', "종목", "", 4)');
   assert.match(html, /S0/);
-  assert.match(html, /S7/);
+  assert.match(html, /S3/);
+  assert.match(html, /S9/);
+  assert.doesNotMatch(html.split('<details')[0], /S4/);
   assert.match(html, /나머지 2개/);
   assert.match(html, /<details class="more-rows">/);
 });
