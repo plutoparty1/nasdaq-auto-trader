@@ -468,7 +468,7 @@ test('a position total that disagrees with the card is called out', async () => 
   const app = await browser();
   app.populate({connected: true, positions: [{symbol: 'SPYM', qty: 1, entry: 80, value: 81, pnl: 1}]});
   app.run('performanceLoaded=true;performanceView={status:"ok",unrealized_usd:0.2,pnl_basis:"net",fees_known:false,count:1,stops:{count:0,trades:[]}}');
-  assert.match(app.run('bookGap(performanceView)'), /보유 평가손익 합 \+\$1\.00와 카드의 \+\$0\.20가 다릅니다/);
+  assert.match(app.run('bookGap(performanceView)'), /warning-panel">보유 평가손익 합 \+\$1\.00와 카드의 \+\$0\.20가 다릅니다/);
   app.populate({connected: true, positions: [{symbol: 'SPYM', qty: 1, entry: 80, value: 81, pnl: 0.2}]});
   assert.equal(app.run('bookGap(performanceView)'), '');
 });
