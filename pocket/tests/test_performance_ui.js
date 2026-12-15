@@ -448,21 +448,24 @@ test('activity links to the overview summary instead of repeating it', async () 
   assert.match(html, /다시 집계하지 않습니다/);
 });
 
-test('long symbol lists keep the worst and best rows visible', async () => {
+test('symbol table leads with the biggest losers and folds the middle', async () => {
   const app = await browser();
   app.populate({connected: true});
   const rows = Array.from({length: 10}, (_, index) => ({
-    key: 'S' + index, label: 'S' + index, count: 1, win_rate_pct: 0, net_usd: -index, fees_usd: 0.01, sample_limited: true,
+    key: 'S' + index, label: 'S' + index, count: 1, win_rate_pct: 0, net_usd: 5 - index, fees_usd: 0.01, sample_limited: true,
   }));
-  const html = app.run('breakdownTable("종목", ' + JSON.stringify(rows) + ', "종목", "", 4)');
-  assert.match(html, /S0/);
-  assert.match(html, /S3/);
-  assert.match(html, /S9/);
+  const html = app.run('breakdownTable("종목", ' + JSON.stringify(rows.slice().reverse()) + ', "종목", "", 3)');
+  const head = html.split('<details')[0];
+  assert.match(head, /S9/);
+  assert.match(head, /S8/);
+  assert.match(head, /S7/);
+  assert.match(head, /S0/);
+  assert.doesNotMatch(head, /S6/);
+  assert.match(html, /나머지 6개/);
   assert.match(html, /S9<\/button><\/b> <span class="tiny">표본 부족<\/span> <span class="tiny">최저<\/span>/);
-  assert.doesNotMatch(html.split('<details')[0], /S4/);
-  assert.match(html, /나머지 2개/);
-  assert.match(html, /<details class="more-rows">/);
-  assert.doesNotMatch(html.split('<details')[1] || '', /최저/);
+  assert.match(head, /S0<\/button><\/b> <span class="tiny">표본 부족<\/span> <span class="tiny">최고<\/span>/);
+  assert.doesNotMatch(html.split('<details')[1] || '', /최저|최고/);
+  assert.match(source, /손실이 큰 3개와, 따로 있으면 이익이 가장 큰 종목/);
 });
 
 test('comparison page shows paper, backtest, and the delta', async () => {
