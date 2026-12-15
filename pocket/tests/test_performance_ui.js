@@ -72,6 +72,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /평균 이익/);
   assert.match(html, /평균 손실/);
   assert.match(html, /손익비 0\.83/);
+  assert.match(html, /확인 시각이 없습니다/);
   assert.match(html, /월별 실현손익/);
   assert.match(html, /2026-11/);
   assert.match(html, /당일 청산/);
