@@ -414,6 +414,7 @@ test('long symbol lists keep the worst and best rows visible', async () => {
   assert.doesNotMatch(html.split('<details')[0], /S4/);
   assert.match(html, /나머지 2개/);
   assert.match(html, /<details class="more-rows">/);
+  assert.doesNotMatch(html.split('<details')[1] || '', /최저/);
 });
 
 test('comparison page shows paper, backtest, and the delta', async () => {
