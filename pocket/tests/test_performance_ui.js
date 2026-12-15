@@ -53,7 +53,7 @@ const ready = {
   entry_scores: [{key: 's7_8', label: '7~8점', count: 7, win_rate_pct: 28.6, net_usd: -2.95, fees_usd: 0.2, sample_limited: true}],
   entry_combinations: [{key: 'ema_trend,long_regime_up', label: 'ema_trend, long_regime_up', count: 3, win_rate_pct: 0, net_usd: -2.94, fees_usd: 0.25, sample_limited: true}],
   stops: {count: 7, all_losses: true, trades: [{exit_date: '2026-12-10', symbol: 'XERS', basis_usd: -0.66, fee_usd: 0.09, actual_over_planned: 0.89, reasons: ['fixed_stop_loss']}]},
-  extremes: {best: {symbol: 'WEN', exit_date: '2026-12-02', exit_label: '익절', net_usd: 1.3, net_krw: 1726}, worst: {symbol: 'AGNC', exit_date: '2026-11-17', exit_label: '손절', net_usd: -1.585, net_krw: -2118, share_of_abs_net_pct: 46.2}},
+  extremes: {best: {symbol: 'WEN', exit_date: '2026-12-02', exit_label: '익절', exit_class: 'take_profit', net_usd: 1.3, net_krw: 1726}, worst: {symbol: 'AGNC', exit_date: '2026-11-17', exit_label: '손절', exit_class: 'stop', net_usd: -1.585, net_krw: -2118, share_of_abs_net_pct: 46.2}},
   losing_streak: {count: 5, from: '2026-11-17', to: '2026-11-20'},
   win_hold: {count: 7, days: 8.1}, loss_hold: {count: 9, days: 5},
 };
@@ -91,6 +91,8 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /WEN · 2026-12-02 · 익절/);
   assert.match(html, /가장 큰 손실/);
   assert.match(html, /AGNC · 2026-11-17 · 손절 · 순손실의 46\.2%/);
+  assert.match(html, /data-symbol-focus="AGNC">이 종목 손절/);
+  assert.doesNotMatch(html, /data-symbol-focus="WEN">이 종목 손절/);
   assert.match(html, /가장 긴 연속 손실 5건 · 2026-11-17 ~ 2026-11-20/);
   assert.match(html, /기록된 보유일 평균 이익 8\.1일 \(7건\) · 손실 5\.0일 \(9건\)/);
   const only = app.run('extremeCards({extremes:{best:{symbol:"WEN",exit_date:"2026-12-02",exit_label:"익절",net_usd:1.3,net_krw:1726},worst:{symbol:"WEN",exit_date:"2026-12-02",exit_label:"익절",net_usd:1.3,net_krw:1726}}})');
