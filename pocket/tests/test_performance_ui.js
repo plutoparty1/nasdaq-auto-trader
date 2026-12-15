@@ -524,6 +524,7 @@ test('open orders are mentioned on the overview without placing any', async () =
   app.run('performanceLoaded=true;performanceView={status:"empty",message:"없음",unrealized_status:"flat",unrealized_usd:0,unrealized_krw:0}');
   const html = app.run('overview()');
   assert.match(html, /미체결 주문 1건/);
+  assert.match(html, /role="status">미체결 주문 1건/);
   assert.match(app.run('activity()'), /data-label="지정가"/);
   assert.match(css, /#open-orders td::before\{content:attr\(data-label\)/);
   assert.match(html, /href="#activity"/);
