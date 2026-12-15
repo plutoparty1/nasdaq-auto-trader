@@ -156,7 +156,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(css, /#stop-history td::before,#positions td::before\{content:attr\(data-label\)/);
   assert.match(html, /XERS/);
   assert.match(html, /title="fixed_stop_loss">고정 손절/);
-  assert.match(html, /손절 합계 -\$5\.07는 순손실 -\$3\.43보다 큽니다/);
+  assert.match(html, /손절 합계 -\$5\.07는 순손실 -\$3\.43보다 큽니다\. 다른 청산이 손절 합계의 32\.3%를 메웠습니다/);
   assert.match(html, /\$-0\.66 · -871원/);
   assert.match(app.run('stopCsv(performanceView)'), /손익KRW/);
   assert.match(app.run('stopCsv(performanceView)'), /"-0\.66","-871"/);

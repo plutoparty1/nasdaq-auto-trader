@@ -812,11 +812,12 @@ def _callouts(result: dict[str, Any]) -> list[dict[str, str]]:
     realized = result.get("realized_usd")
     stop_net = result["stops"].get("net_usd")
     if realized is not None and realized < 0 and result["stops"]["count"] and stop_net is not None and stop_net < 0 and abs(stop_net) > abs(realized):
+        covered = _pct(abs(Decimal(str(stop_net))) - abs(Decimal(str(realized))), Decimal(str(stop_net)))
         notes.append({
             "code": "stops_exceed_net_loss",
             "text": (
                 f"손절 합계 {stop_net} USD는 순손실 {realized} USD보다 큽니다. "
-                "다른 청산이 일부를 메웠습니다."
+                f"다른 청산이 손절 합계의 {covered}%를 메웠습니다."
             ),
         })
     order = (
