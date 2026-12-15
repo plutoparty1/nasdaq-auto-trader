@@ -139,7 +139,11 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /평가 조회/);
   assert.match(css, /#stop-history td::before,#positions td::before\{content:attr\(data-label\)/);
   assert.match(html, /XERS/);
-  assert.match(html, /fixed_stop_loss/);
+  assert.match(html, /title="fixed_stop_loss">고정 손절/);
+  const named = app.run('reasonText(["atr_stop_loss","custom_exit"])');
+  assert.match(named, /title="atr_stop_loss">ATR 손절/);
+  assert.match(named, /title="custom_exit">custom_exit/);
+  assert.match(app.run('stopCsv(performanceView)'), /fixed_stop_loss/);
   assert.match(html, /data-code="stops_all_losses"/);
   assert.match(html, /다른 관찰 1/);
   assert.match(html, /data-code="worst_month"/);
