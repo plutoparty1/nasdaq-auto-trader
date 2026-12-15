@@ -104,6 +104,8 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   await app.run('act("copy-headline")');
   assert.equal(app.run('navigator.clipboard.text'), '2026-09-23~2026-12-10 78일 주당 1.8건 종목 1개 실현 -$3.43 (-4,586원), 평가 +$0.85 (+1,190원), 승률 35.0%, 기대값 -$0.17 (-229원), 수수료 비중 42.0% (건당 $0.07), 손익비 0.83, 이익합/손실합 0.45 (이익합 +$2.75, 손실합 -$6.18), 중앙값 -$0.10 (-127원), 최대 이익 WEN, 최대 손실 AGNC, 최장 연속 손실 5건, 손절 7건 (35%).');
   assert.match(source, /나스닥포켓-실현손익\.json/);
+  assert.match(app.run('prettyJson(JSON.stringify({a:1}))'), /\n  "a": 1\n/);
+  assert.equal(app.run('prettyJson("not-json")'), 'not-json');
   assert.match(html, /실현 손익/);
   assert.match(html, /title="매도금액에서 매수금액과 수수료를 뺀 값"/);
   assert.match(html, /<summary>이 숫자의 뜻<\/summary>/);
