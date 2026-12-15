@@ -239,6 +239,16 @@ def test_ledger_file_round_trip_keeps_signals_scores_and_notional(tmp_path):
     assert one["fee_rate_of_notional_pct"] == 0.1
 
 
+def test_zero_net_has_no_fee_share_percent():
+    result = summarize_round_trips([{
+        "symbol": "WEN", "gross_pnl_usd": 0.2, "fee_usd": 0.2, "net_pnl_usd": 0,
+    }], source="ledger", positions_known=True, positions=[])
+    assert result["scratches"] == 1
+    assert result["wins"] == 0
+    assert result["win_rate_pct"] == 0
+    assert result["fee_share_of_abs_net_pct"] is None
+
+
 def test_fee_share_of_a_gain_is_not_described_as_a_share_of_a_loss():
     result = summarize_round_trips([{
         "symbol": "WEN", "gross_pnl_usd": 2, "fee_usd": 0.5, "net_pnl_usd": 1.5,
