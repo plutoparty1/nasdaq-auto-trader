@@ -368,6 +368,11 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   assert.match(html, /\$261\.53/);
   assert.match(html, /페이퍼 실현손익이 \$261\.53 더 큽니다/);
   assert.match(html, /페이퍼가 \$183\.27 더 많이 내려갔습니다/);
+  assert.match(html, /최대 낙폭<\/span><b class="negative">\+\$183\.27/);
+  assert.match(html, /페이퍼 수수료가 \$0\.50 더 많습니다/);
+  assert.match(html, /수수료<\/span><b class="negative">\+\$0\.50/);
+  assert.equal(app.run('feeSentence({fees_usd:-0.25})'), '백테스트 수수료가 $0.25 더 많습니다.');
+  assert.equal(app.run('costColor(-1)'), 'positive');
   const sized = app.run('runColumn({status:"ok",label:"paper",realized_pnl_usd:10,total_pnl_usd:10,ending_equity_usd:100010},"페이퍼")');
   assert.match(sized, /종료 평가액/);
   assert.match(sized, /\$100,010\.00/);
