@@ -81,6 +81,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   app.run('performanceLoaded=true;performanceError="";performanceView=' + JSON.stringify(ready));
   const html = app.run('overview()');
   assert.match(html, /data-testid="performance-board"/);
+  assert.match(html, /class="sr-only">2026-09-23~2026-12-10 78일/);
   assert.equal(app.run('pageTitle()'), '나스닥 포켓 · 2026-09-23~2026-12-10');
   app.run('page="compare"');
   assert.equal(app.run('pageTitle()'), '나스닥 포켓 · 비교');
