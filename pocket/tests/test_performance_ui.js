@@ -91,7 +91,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /data-action="reload-insights" title="장부와 비교 파일을 다시 읽습니다\. 주문하지 않습니다\.">다시 읽기/);
   assert.match(html, /data-action="copy-headline" title="지금 장부의 손익 문장을 복사합니다\.">문장 복사/);
   assert.match(html, /data-action="download-performance" title="계산된 손익 요약을 JSON으로 저장합니다\. 주문하지 않습니다\.">요약 저장/);
-  assert.match(html, /data-action="print-page">인쇄/);
+  assert.match(html, /data-action="print-page" title="이 화면을 인쇄합니다\. 접힌 목록을 엽니다\.">인쇄/);
   assert.match(source, /window\.print\(\)/);
   assert.match(source, /beforeprint/);
   assert.match(source, /afterprint/);
@@ -605,7 +605,7 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   assert.match(html, /페이퍼/);
   assert.match(html, /백테스트/);
   assert.match(html, /data-action="download-comparison" title="저장된 비교를 JSON으로 저장합니다\. 다시 계산하지 않습니다\."/);
-  assert.match(html, /data-action="print-page">인쇄/);
+  assert.match(html, /data-action="print-page" title="이 화면을 인쇄합니다\. 접힌 목록을 엽니다\.">인쇄/);
   assert.match(source, /나스닥포켓-비교\.json/);
   assert.match(html, /거부 26/);
   assert.match(html, /완결 거래<\/span><b>2 \(승 1 \/ 패 1\)<\/b> <span class="pill amber" title="완결 거래가 10건 미만입니다\.">표본 부족<\/span>/);
