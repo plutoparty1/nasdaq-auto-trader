@@ -319,6 +319,10 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   assert.doesNotMatch(bare, /실주문 없음/);
   assert.match(html, /종가 봉만 사용/);
   assert.match(html, /\$261\.53/);
+  assert.match(html, /페이퍼 실현손익이 \$261\.53 더 큽니다/);
+  assert.equal(app.run('deltaSentence({realized_pnl_usd:-10})'), '백테스트 실현손익이 $10.00 더 큽니다.');
+  assert.equal(app.run('deltaSentence({realized_pnl_usd:0})'), '실현손익은 같습니다.');
+  assert.equal(app.run('deltaSentence(null)'), '');
   assert.match(html, /\+\$0\.50/);
   assert.match(html, /\$183\.27/);
   assert.match(html, /거래 수가 다릅니다/);
