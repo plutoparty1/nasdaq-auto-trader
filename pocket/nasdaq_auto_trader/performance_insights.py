@@ -508,6 +508,7 @@ def summarize_round_trips(
     checked_text = checked_at.isoformat() if checked_at else None
     result = {
         "status": "ok",
+        "schema": SCHEMA if source == "ledger" else None,
         "source": source,
         "file": "pnl_ledger.json" if source == "ledger" else None,
         "stale": bool(realized_stale),

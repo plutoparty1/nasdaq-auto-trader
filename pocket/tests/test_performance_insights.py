@@ -210,6 +210,7 @@ def test_ledger_file_round_trip_keeps_signals_scores_and_notional(tmp_path):
     }), encoding="utf-8")
     body = performance_document([tmp_path], positions_known=False, now=datetime.now(UTC))
     assert body["status"] == "ok"
+    assert body["schema"] == SCHEMA
     assert body["count"] == 20
     assert body["fee_rate_of_notional_pct"] is None
     assert any(row["count"] for row in body["entry_scores"])
