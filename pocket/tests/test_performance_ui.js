@@ -503,6 +503,8 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   assert.match(html, /data-action="print-page">인쇄/);
   assert.match(source, /나스닥포켓-비교\.json/);
   assert.match(html, /거부 26/);
+  assert.match(html, /완결 거래<\/span><b>2 \(승 1 \/ 패 1\)<\/b> <span class="pill amber">표본 부족<\/span>/);
+  assert.doesNotMatch(app.run('runColumn({status:"ok",label:"paper",trades:20,wins:10,losses:10},"페이퍼")'), /표본 부족/);
   assert.match(html, /거부 비율/);
   assert.match(html, /92\.9%/);
   assert.match(html, /미청산/);
