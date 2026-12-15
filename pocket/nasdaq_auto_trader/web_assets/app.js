@@ -289,8 +289,8 @@ function selectionDiagnostics(){
  const captured=latestSelection();
  if(!captured)return `<div class="empty"><strong>${historySessions().length?'누적 평가 기록은 아래에 보존되어 있습니다.':'아직 후보 평가 기록이 없습니다.'}</strong>최근 종목별 판단은 다음 평가 또는 기록 집계 후 표시합니다.</div>`;
  const selection=captured.selection,warnings=Array.isArray(selection.warnings)?selection.warnings:[];
- const rows=warnings.slice(0,120).map(explainSelectionWarning);
- return `<section class="card breakdown" style="margin-top:20px"><h2>최근 후보 평가 · ${time(captured.cycle_at)}</h2><p>검토 ${num(selection.inspected)}종목 · 진입 후보 ${(selection.selected||[]).length}종목 · ${selection.status==='no_trade'?'후보 평가 완료, 진입 조건 미충족':selection.status==='blocked'?'자료 또는 운영 조건으로 평가 중단':'평가 결과 저장'}</p>${rows.length?warningTable(rows):'<p class="caption">종목별 상세 사유가 이 평가에 기록되지 않았습니다.</p>'}<p class="inline-note">위 사유는 최근 포착한 1회 평가 기준입니다. 과거 모든 주기의 종목별 사유로 해석하지 않습니다.</p></section>`;
+ const rows=warnings.slice(0,120).map(explainSelectionWarning);const hidden=warnings.length-rows.length;
+ return `<section class="card breakdown" style="margin-top:20px"><h2>최근 후보 평가 · ${time(captured.cycle_at)} <span class="count">${num(rows.length)}</span></h2>${hidden?`<p class="caption">사유 ${num(warnings.length)}건 중 120건만 보여 줍니다.</p>`:''}<p>검토 ${num(selection.inspected)}종목 · 진입 후보 ${(selection.selected||[]).length}종목 · ${selection.status==='no_trade'?'후보 평가 완료, 진입 조건 미충족':selection.status==='blocked'?'자료 또는 운영 조건으로 평가 중단':'평가 결과 저장'}</p>${rows.length?warningTable(rows):'<p class="caption">종목별 상세 사유가 이 평가에 기록되지 않았습니다.</p>'}<p class="inline-note">위 사유는 최근 포착한 1회 평가 기준입니다. 과거 모든 주기의 종목별 사유로 해석하지 않습니다.</p></section>`;
 }
 function sessionHistoryPanel(){
  if(!state.connected)return '';

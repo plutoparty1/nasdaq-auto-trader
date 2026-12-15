@@ -446,6 +446,11 @@ test('candidate reasons keep twelve symbols and fold the rest', async () => {
   assert.doesNotMatch(head, />W12</);
   assert.match(html, /나머지 종목 2개/);
   assert.match(html, /data-label="이유"/);
+  const warnings = Array.from({length: 130}, (_, index) => 'entry_technical_hold:S' + index + ':no_signal');
+  app.populate({connected: true, selection: {inspected: 130, selected: [], status: 'no_trade', warnings}, blockers: [], decisions: []});
+  const capped = app.run('selectionDiagnostics()');
+  assert.match(capped, /<span class="count">120<\/span>/);
+  assert.match(capped, /사유 130건 중 120건만 보여 줍니다/);
 });
 
 test('long decision lists keep eight rows and fold the rest', async () => {
