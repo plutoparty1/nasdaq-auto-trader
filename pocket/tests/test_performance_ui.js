@@ -243,6 +243,8 @@ test('a stop that beat its plan is marked as a loss in the ratio column', async 
   assert.match(foot, /<tfoot>/);
   assert.match(foot, /합계 2건/);
   assert.match(foot, /\$-2\.25 · -2,989원/);
+  const official = app.run('stopHistory({stops:{count:2,all_losses:true,net_usd:-2.2,trades:[{symbol:"AGNC",exit_date:"2026-11-17",basis_usd:-1.59,fee_usd:0.07,reasons:["fixed_stop_loss"]},{symbol:"XERS",exit_date:"2026-12-10",basis_usd:-0.66,fee_usd:0.09,reasons:["fixed_stop_loss"]}]}})');
+  assert.match(official, /\$-2\.20/);
   assert.match(foot, /\$0\.16/);
   assert.match(css, /#stop-history tfoot td\{font-weight:700/);
   app.run('stopFilter="all"');
