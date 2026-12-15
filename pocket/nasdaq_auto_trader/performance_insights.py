@@ -943,6 +943,7 @@ def normalize_run(payload: Mapping[str, Any], label: str) -> dict[str, Any]:
         "open_positions": _optional_count(payload, "open_positions"),
         "win_rate_pct": win_rate_pct,
         "realized_pnl_usd": _optional_money(payload, "realized_pnl", "realized_pnl_usd"),
+        "fees_usd": _optional_money(payload, "fees_usd"),
         "total_pnl_usd": _optional_money(payload, "total_pnl", "total_pnl_usd"),
         "ending_equity_usd": _optional_money(payload, "ending_equity", "ending_equity_usd"),
         "max_drawdown_usd": _optional_money(payload, "max_drawdown", "max_drawdown_usd"),
