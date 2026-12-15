@@ -155,6 +155,7 @@ def test_month_and_symbol_breakdowns_follow_the_ledger():
     assert months["2026-11"]["count"] == 8
     assert months["2026-11"]["net_usd"] == pytest.approx(-3.5331, abs=0.001)
     assert months["2026-11"]["fees_usd"] == pytest.approx(0.51, abs=0.001)
+    assert months["2026-09"]["net_krw"] == -703
     assert months["2026-09"]["win_rate_pct"] == 0.0
     symbols = {row["key"]: row for row in result["symbols"]}
     assert symbols["WEN"]["net_usd"] == pytest.approx(1.8, abs=0.001)

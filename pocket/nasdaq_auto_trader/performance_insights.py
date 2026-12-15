@@ -370,6 +370,7 @@ def _named_groups(trades: Sequence[dict[str, Any]], key_fn, label_fn) -> list[di
         wins = sum(1 for row in rows if row["basis"] > 0)
         losses = sum(1 for row in rows if row["basis"] < 0)
         fees = sum((row["fee"] for row in rows), Decimal(0)) if all(row["fee"] is not None for row in rows) else None
+        krw_values = [row["krw"] for row in rows]
         groups.append({
             "key": key,
             "label": label_fn(key),
@@ -377,6 +378,7 @@ def _named_groups(trades: Sequence[dict[str, Any]], key_fn, label_fn) -> list[di
             "wins": wins,
             "losses": losses,
             "net_usd": _money(net),
+            "net_krw": None if any(value is None for value in krw_values) else _money(sum(krw_values, Decimal(0)), KRW),
             "fees_usd": None if fees is None else _money(fees),
             "win_rate_pct": _pct(Decimal(wins), Decimal(len(rows))),
             "sample_limited": len(rows) < SAMPLE_FLOOR,
