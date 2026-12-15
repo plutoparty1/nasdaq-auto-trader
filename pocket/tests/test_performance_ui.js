@@ -136,6 +136,15 @@ test('insight cards and the comparison view stack on a narrow screen', () => {
   assert.match(css, /@media\(max-width:900px\)\{\.insight-grid\{grid-template-columns:1fr 1fr\}/);
 });
 
+test('a stop that beat its plan is marked as a loss in the ratio column', async () => {
+  const app = await browser();
+  app.populate({connected: true});
+  const html = app.run('stopHistory({stops:{count:1,all_losses:true,trades:[{symbol:"AGNC",exit_date:"2026-11-17",basis_usd:-1.59,fee_usd:0.07,actual_over_planned:1.63,reasons:["fixed_stop_loss"]}]}})');
+  assert.match(html, /data-label="실제\/계획" class="negative"/);
+  const calm = app.run('stopHistory({stops:{count:1,all_losses:true,trades:[{symbol:"XERS",exit_date:"2026-12-10",basis_usd:-0.66,fee_usd:0.09,actual_over_planned:0.89,reasons:["fixed_stop_loss"]}]}})');
+  assert.doesNotMatch(calm, /data-label="실제\/계획" class="negative"/);
+});
+
 test('activity links to the overview summary instead of repeating it', async () => {
   const app = await browser();
   app.populate({connected: false, positions: [], open_orders: [], trades: []});
