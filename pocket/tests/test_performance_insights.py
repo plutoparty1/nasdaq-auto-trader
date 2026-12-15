@@ -249,6 +249,17 @@ def test_ledger_file_round_trip_keeps_signals_scores_and_notional(tmp_path):
     assert one["fee_rate_of_notional_pct"] == 0.1
 
 
+def test_fees_larger_than_the_loss_are_called_out():
+    result = summarize_round_trips([{
+        "symbol": "WEN", "gross_pnl_usd": 1, "fee_usd": 2, "net_pnl_usd": -1,
+    }], source="ledger", positions_known=True, positions=[])
+    note = next(item for item in result["callouts"] if item["code"] == "fees_exceed_loss")
+    assert "순손실 절대값보다 큽니다" in note["text"]
+    assert [item["code"] for item in board()["callouts"][:4]] == [
+        "fee_share_of_loss", "stops_all_losses", "trailing_all_wins", "same_day_all_losses",
+    ]
+
+
 def test_zero_net_has_no_fee_share_percent():
     result = summarize_round_trips([{
         "symbol": "WEN", "gross_pnl_usd": 0.2, "fee_usd": 0.2, "net_pnl_usd": 0,

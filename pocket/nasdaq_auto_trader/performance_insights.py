@@ -735,6 +735,11 @@ def _callouts(result: dict[str, Any]) -> list[dict[str, str]]:
             "code": "fee_share_of_loss",
             "text": f"수수료 {result['fees_usd']} USD는 순손실 절대값의 {share}%입니다.",
         })
+        if share > 100:
+            notes.append({
+                "code": "fees_exceed_loss",
+                "text": f"수수료 {result['fees_usd']} USD가 순손실 절대값보다 큽니다.",
+            })
     stops = result["stops"]
     if stops.get("compared_with_plan"):
         notes.append({
@@ -821,7 +826,7 @@ def _callouts(result: dict[str, Any]) -> list[dict[str, str]]:
             ),
         })
     order = (
-        "fee_share_of_loss", "stops_all_losses", "trailing_all_wins", "same_day_all_losses",
+        "fee_share_of_loss", "fees_exceed_loss", "stops_all_losses", "trailing_all_wins", "same_day_all_losses",
         "stops_exceed_net_loss", "longest_losing_streak", "loss_fee_share",
         "stop_versus_plan", "sample_size", "small_sample", "best_signal", "best_symbol",
         "worst_symbol", "worst_trade", "worst_month",

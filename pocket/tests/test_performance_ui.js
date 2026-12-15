@@ -105,6 +105,10 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(css, /#performance-board>\.card-top\{align-items:flex-start\}/);
   assert.match(css, /\.compare-grid \.card-top h2\{white-space:nowrap\}/);
   assert.match(html, /class="share-bar"/);
+  assert.doesNotMatch(html, /수수료가 순손익의 절대값보다 큽니다/);
+  app.run('performanceView={...performanceView,fee_share_of_abs_net_pct:150,fees_known:true}');
+  assert.match(app.run('performanceBoard()'), /수수료가 순손익의 절대값보다 큽니다/);
+  app.run('performanceView=' + JSON.stringify(ready));
   assert.match(html, /가장 큰 이익/);
   assert.match(html, /WEN · 2026-12-02 · 익절/);
   assert.match(html, /가장 큰 손실/);
