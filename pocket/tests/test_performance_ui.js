@@ -64,6 +64,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   const html = app.run('overview()');
   assert.match(html, /data-testid="performance-board"/);
   assert.match(html, /data-state="ready"/);
+  assert.match(html, /data-action="reload-insights">다시 읽기/);
   assert.match(html, /실현 손익/);
   assert.match(html, /평가 손익/);
   assert.match(html, /42\.0<small>%/);
@@ -96,6 +97,7 @@ test('loading, empty, error, and stale states stay explicit', async () => {
   assert.match(app.run('performanceBoard()'), /data-state="loading"/);
   app.run('performanceLoaded=true;performanceView={status:"empty",message:"장부가 없습니다.",unrealized_status:"unavailable",unrealized_usd:null,unrealized_krw:null}');
   assert.match(app.run('performanceBoard()'), /data-state="empty"/);
+  assert.match(app.run('performanceBoard()'), /다시 읽기/);
   assert.match(app.run('performanceBoard()'), /계좌 보유를 조회하지 않았습니다/);
   app.run('performanceView={status:"error",message:"형식 오류"};performanceError=""');
   assert.match(app.run('performanceBoard()'), /data-state="error"/);
