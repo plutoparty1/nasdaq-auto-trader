@@ -74,6 +74,12 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /data-action="reload-insights">다시 읽기/);
   assert.match(html, /data-action="copy-headline">문장 복사/);
   assert.match(html, /data-action="download-performance">요약 저장/);
+  assert.match(html, /data-action="download-stops">손절 저장/);
+  assert.match(source, /나스닥포켓-손절\.csv/);
+  assert.match(app.run('stopCsv(performanceView)'), /^\uFEFF청산일,종목,보유일/);
+  assert.match(app.run('stopCsv(performanceView)'), /2026-12-10,XERS/);
+  assert.equal(app.run('stopCsv({stops:{trades:[]}})'), '');
+  assert.equal(app.run('csvCell("=cmd")'), '"=cmd"');
   assert.equal(app.run('headlineText(performanceView)'), '실현 -$3.43, 승률 35.0%, 수수료 비중 42.0%, 손절 7건.');
   assert.equal(app.run('headlineText({status:"empty"})'), '');
   app.run('navigator={clipboard:{text:"",async writeText(value){this.text=value}}}');
