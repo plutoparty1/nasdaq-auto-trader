@@ -98,6 +98,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.equal(app.run('navigator.clipboard.text'), '2026-09-23~2026-12-10 실현 -$3.43 (-4,586원), 평가 +$0.85 (+1,190원), 승률 35.0%, 수수료 비중 42.0%, 이익합/손실합 0.45 (이익합 +$2.75, 손실합 -$6.18), 중앙값 -$0.10 (-127원), 손절 7건.');
   assert.match(source, /나스닥포켓-실현손익\.json/);
   assert.match(html, /실현 손익/);
+  assert.match(html, /title="매도금액에서 매수금액과 수수료를 뺀 값"/);
   assert.match(html, /data-jump="performance-board">실현손익 요약/);
   assert.match(html, /중앙값 \$-0\.10 \(-127원\)/);
   assert.match(html, /기대값 \$-0\.17 \(-229원\)/);
