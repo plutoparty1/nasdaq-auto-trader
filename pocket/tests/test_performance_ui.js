@@ -675,7 +675,7 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   assert.equal(app.run('deltaSentence(null)'), '');
   assert.match(html, /\+\$0\.50/);
   assert.match(html, /\$183\.27/);
-  assert.match(html, /거래 수가 다릅니다 \(2과 4\)/);
+  assert.match(html, /warning-panel">거래 수가 다릅니다 \(2과 4\)/);
   assert.match(app.run('comparisonText(comparisonView)'), /거래 수가 다릅니다 \(2과 4\)/);
   assert.equal(app.run('barGapText({paper:{bars:640},backtest:{bars:100}})'), '봉 수가 다릅니다 (640과 100).');
   assert.equal(app.run('barGapText({paper:{bars:640},backtest:{bars:640}})'), '');
