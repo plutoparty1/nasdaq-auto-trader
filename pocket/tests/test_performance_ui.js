@@ -420,6 +420,7 @@ test('choosing a symbol hides the other stop rows', async () => {
   assert.match(bars, /data-month-focus="2026-11"/);
   assert.match(bars, /막대 길이는 순손익의 절대값입니다/);
   assert.match(bars, /2026-11 · 1건 <em class="tag">최근<\/em>/);
+  assert.match(bars, /aria-label="2026-11 1건 \$-1\.00"/);
   assert.match(bars, /<em class="tag">최저<\/em>/);
   assert.match(bars, /2026-10 · 1건 <em class="tag">최고<\/em>/);
   assert.match(app.run('holdBars([{label:"당일",count:5,net_usd:-2},{label:"4~10일",count:3,net_usd:1}])'), /당일 · 5건/);
