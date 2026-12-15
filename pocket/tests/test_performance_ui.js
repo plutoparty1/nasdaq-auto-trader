@@ -654,6 +654,9 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   assert.equal(app.run('feeShareDeltaSentence({paper:{fee_share_of_abs_pnl_pct:42},backtest:{fee_share_of_abs_pnl_pct:10}})'), '페이퍼 수수료 비중이 32.0%p 더 큽니다.');
   assert.equal(app.run('feeShareDeltaSentence({paper:{fee_share_of_abs_pnl_pct:10},backtest:{fee_share_of_abs_pnl_pct:42}})'), '백테스트 수수료 비중이 32.0%p 더 큽니다.');
   assert.equal(app.run('feeShareDeltaSentence({paper:{fee_share_of_abs_pnl_pct:10},backtest:{fee_share_of_abs_pnl_pct:10}})'), '수수료 비중은 같습니다.');
+  assert.match(app.run('feeShareGap({paper:{fee_share_of_abs_pnl_pct:50},backtest:{fee_share_of_abs_pnl_pct:10}})'), /class="warning-panel"/);
+  assert.match(app.run('feeShareGap({paper:{fee_share_of_abs_pnl_pct:12},backtest:{fee_share_of_abs_pnl_pct:10}})'), /class="caption"/);
+  assert.match(app.run('feeShareGap({paper:{fee_share_of_abs_pnl_pct:10},backtest:{fee_share_of_abs_pnl_pct:10}})'), /class="caption"/);
   assert.equal(app.run('feeShareDeltaSentence({paper:{fee_share_of_abs_pnl_pct:0.4},backtest:{}})'), '');
   assert.equal(app.run('feeShareSentence({fee_share_of_abs_pnl_pct:null},"백테스트")'), '');
   assert.match(html, /페이퍼 실현손익이 \$261\.53 더 큽니다/);
