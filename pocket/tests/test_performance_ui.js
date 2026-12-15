@@ -246,6 +246,8 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /손절 7 · 35% · \$-5\.07 · -6,800원/);
   assert.doesNotMatch(html, /반을 넘습니다/);
   assert.match(app.run('exitMajority({count:10,exit_groups:[{key:"stop",label:"손절",count:6,net_usd:-1}]})'), /손절 60%로 완결 거래의 반을 넘습니다/);
+  const chips = app.run('exitChips({count:10,exit_groups:[{key:"trailing",label:"트레일링",count:2,net_usd:1},{key:"stop",label:"손절",count:6,net_usd:-1}]})');
+  assert.ok(chips.indexOf('손절') < chips.indexOf('트레일링'));
   assert.match(html, /다른 관찰 1/);
   assert.match(html, /data-code="worst_month"/);
   assert.match(html, /id="signal-status"/);
