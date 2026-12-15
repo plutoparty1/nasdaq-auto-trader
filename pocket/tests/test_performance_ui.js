@@ -162,6 +162,11 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /다른 관찰 1/);
   assert.match(html, /data-code="worst_month"/);
   assert.match(html, /id="signal-status"/);
+  assert.match(app.run('signalStatus()'), /조회 12\. 15\./);
+  app.run('state.decisions=' + JSON.stringify(Array.from({length: 6}, (_, index) => ({symbol: 'S' + index, action: 'hold', status: 'watching', explanation: '대기'}))));
+  assert.match(app.run('signalStatus()'), /최근 5건만 보여 줍니다\. 전체 6건입니다/);
+  assert.doesNotMatch(app.run('signalStatus()'), />S0</);
+  app.run('state.decisions=' + JSON.stringify([{symbol: 'SPYM', action: 'hold', status: 'watching', explanation: '매수 조건을 기다립니다.'}]));
   assert.match(html, /Phase 1 켜짐/);
   assert.match(html, /SPYM/);
   assert.match(html, /\(\+1\.1%\)/);
