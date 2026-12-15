@@ -118,8 +118,10 @@ def test_diagnosis_ledger_matches_published_headline():
     assert result["unrealized_status"] == "known"
     assert result["pnl_basis"] == "net"
     assert {note["code"] for note in result["callouts"]} >= {
-        "fee_share_of_loss", "stops_all_losses", "trailing_all_wins", "same_day_all_losses", "worst_month",
+        "fee_share_of_loss", "stops_all_losses", "trailing_all_wins", "same_day_all_losses",         "worst_month", "best_symbol",
     }
+    best = next(note for note in result["callouts"] if note["code"] == "best_symbol")
+    assert best["text"].startswith("WEN")
     worst = next(note for note in result["callouts"] if note["code"] == "worst_month")
     assert "2026-11" in worst["text"]
 

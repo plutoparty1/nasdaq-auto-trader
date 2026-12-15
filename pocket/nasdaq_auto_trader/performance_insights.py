@@ -660,6 +660,14 @@ def _callouts(result: dict[str, Any]) -> list[dict[str, str]]:
             "code": "trailing_all_wins",
             "text": f"트레일링 이익보호 {trailing['count']}건은 모두 이익이고 합계 {trailing['net_usd']} USD입니다.",
         })
+    symbols = [group for group in result.get("symbols") or [] if group["count"]]
+    if len(symbols) > 1:
+        best = max(symbols, key=lambda group: group["net_usd"])
+        if best["net_usd"] > 0:
+            notes.append({
+                "code": "best_symbol",
+                "text": f"{best['label']} 순손익이 {best['net_usd']} USD로 가장 높습니다.",
+            })
     months = [group for group in result.get("months") or [] if group["count"]]
     if len(months) > 1:
         worst = min(months, key=lambda group: group["net_usd"])
