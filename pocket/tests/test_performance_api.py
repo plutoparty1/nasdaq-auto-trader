@@ -4,6 +4,7 @@ import http.client
 import json
 import threading
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 from nasdaq_auto_trader.performance_insights import SCHEMA, InsightError, resolve_under
 from nasdaq_auto_trader.pocket_live import LiveWebService
@@ -29,6 +30,19 @@ def one_trade():
         "exit_reasons": ["trailing_profit_protection"],
         "hold_days": 2,
     }
+
+
+def test_insight_code_does_not_reference_order_paths():
+    root = Path(__file__).resolve().parents[1] / "nasdaq_auto_trader"
+    text = (root / "performance_insights.py").read_text(encoding="utf-8")
+    live = (root / "pocket_live.py").read_text(encoding="utf-8")
+    web = (root / "web.py").read_text(encoding="utf-8")
+    for banned in ("make_client", "live_canary", "submit_order", "place_order"):
+        assert banned not in text
+    assert "def performance(" in live
+    assert "refresh()" not in live.split("def performance(", 1)[1].split("def _comparison_roots", 1)[0]
+    assert 'path == "/api/performance"' in web
+    assert "POST" not in web.split('path == "/api/performance"', 1)[1].split("def do_POST", 1)[0]
 
 
 def test_missing_ledger_is_empty_and_does_not_refresh(tmp_path):
