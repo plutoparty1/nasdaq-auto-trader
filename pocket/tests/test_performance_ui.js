@@ -59,6 +59,13 @@ const ready = {
   win_hold: {count: 7, days: 8.1}, loss_hold: {count: 9, days: 5},
 };
 
+test('decorative navigation marks are hidden from assistive tech', () => {
+  assert.match(pageHtml, /<span aria-hidden="true">◫<\/span> 한눈에 보기/);
+  assert.match(pageHtml, /<span aria-hidden="true">≡<\/span> 비교/);
+  assert.match(pageHtml, /class="status-dot" aria-hidden="true"/);
+  assert.match(pageHtml, /class="small-icon" aria-hidden="true"/);
+});
+
 test('overview shows ledger figures, stops, positions, and signals', async () => {
   const app = await browser();
   app.populate({
