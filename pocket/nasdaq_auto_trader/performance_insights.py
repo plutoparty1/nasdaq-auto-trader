@@ -343,6 +343,14 @@ def _extreme_row(trade: dict[str, Any], fallback: Decimal | None) -> dict[str, A
     }
 
 
+def _mean_hold(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    known = [row["hold_days"] for row in rows if row["hold_days"] is not None]
+    if not known:
+        return {"count": 0, "days": None}
+    mean = sum((Decimal(value) for value in known), Decimal(0)) / Decimal(len(known))
+    return {"count": len(known), "days": float(mean.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))}
+
+
 def _losing_streak(rows: Sequence[dict[str, Any]]) -> dict[str, Any] | None:
     """Longest run of losing closes. A win or a scratch resets the run. Equal lengths keep the later run."""
     ordered = sorted(rows, key=lambda row: (row["exit_date"] or "", row["symbol"]))
@@ -610,6 +618,8 @@ def summarize_round_trips(
         "trailing": _side_summary(trailing, trailing),
         "extremes": _extremes(normalized, fallback, net if fees_known else None),
         "losing_streak": _losing_streak(normalized),
+        "win_hold": _mean_hold(wins),
+        "loss_hold": _mean_hold(losses),
         "message": _source_message(source, fees_known),
     }
     result["callouts"] = _callouts(result)
@@ -818,6 +828,8 @@ def _empty(source, positions, positions_known, fx_krw, checked_at, realized_stal
         "trailing": {"count": 0, "wins": 0, "losses": 0, "net_usd": 0.0, "all_losses": False, "all_wins": False, "sample_limited": True, "trades": []},
         "extremes": {"best": None, "worst": None},
         "losing_streak": None,
+        "win_hold": {"count": 0, "days": None},
+        "loss_hold": {"count": 0, "days": None},
         "callouts": [],
         "message": "상태 폴더의 pnl_ledger.json이 없고, 맞출 수 있는 완결 체결도 없습니다. 손익을 0으로 만들지 않습니다.",
     }

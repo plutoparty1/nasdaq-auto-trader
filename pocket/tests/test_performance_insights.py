@@ -329,6 +329,13 @@ def test_longest_losing_streak_keeps_the_later_run_and_a_scratch_breaks_it():
     assert scratched["losing_streak"] == {"count": 2, "from": "2026-02-01", "to": "2026-02-02"}
 
 
+def test_average_hold_skips_trades_without_a_hold_day():
+    result = board()
+    assert result["win_hold"] == {"count": 7, "days": 8.1}
+    assert result["loss_hold"]["count"] == 9
+    assert result["loss_hold"]["days"] == pytest.approx(5.0)
+
+
 def test_empty_ledger_does_not_invent_zero_pnl():
     result = summarize_round_trips([], positions_known=False, fx_krw=1400)
     assert result["status"] == "empty"
