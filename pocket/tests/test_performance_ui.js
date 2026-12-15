@@ -103,6 +103,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /기대값 \$-0\.17 \(-229원\)/);
   assert.match(html, /평가 손익/);
   assert.match(html, /42\.0<span class="unit">%/);
+  assert.match(html, /title="수수료를 순손익의 절대값으로 나눈 값"/);
   assert.match(html, /손실 거래 \$1\.13 · 78\.5%/);
   assert.match(html, /건당 \$0\.07/);
   assert.match(html, /35\.0<span class="unit">%/);
