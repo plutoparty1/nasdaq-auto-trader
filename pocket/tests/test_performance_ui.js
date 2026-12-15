@@ -92,6 +92,8 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /손실 거래 78\.5%/);
   assert.match(html, /35\.0<span class="unit">%/);
   assert.match(html, /이익합\/손실합 0\.45/);
+  assert.match(html, /class="card-actions"/);
+  assert.match(css, /#performance-board>\.card-top\{align-items:flex-start\}/);
   assert.match(html, /class="share-bar"/);
   assert.match(html, /가장 큰 이익/);
   assert.match(html, /WEN · 2026-12-02 · 익절/);
