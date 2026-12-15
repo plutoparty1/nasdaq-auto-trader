@@ -165,6 +165,7 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   assert.match(html, /백테스트/);
   assert.match(html, /거부 26/);
   assert.match(html, /\$261\.53/);
+  assert.match(html, /거래 수가 다릅니다/);
   app.run('comparisonView={status:"empty",message:"저장된 페이퍼·백테스트 결과가 없습니다.",paper:null,backtest:null,delta:null}');
   assert.match(app.run('compare()'), /data-state="empty"/);
   assert.match(app.run('compare()'), /저장된 결과가 없습니다/);
