@@ -111,7 +111,9 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   app.run('performanceView={...performanceView,sample_limited:true,count:3,wins:1,losses:2}');
   assert.match(app.run('performanceBoard()'), /card-label">승률 <span class="pill amber">표본 부족/);
   app.run('performanceView=' + JSON.stringify(ready));
-  assert.match(html, /이익합\/손실합 0\.45 · 이익합 \+\$2\.75 · 손실합 \$-6\.18/);
+  assert.match(html, /이익합\/손실합<\/span> 0\.45 · 이익합 \+\$2\.75 · 손실합 \$-6\.18/);
+  assert.match(html, /title="평균 이익을 평균 손실의 절대값으로 나눈 값"/);
+  assert.match(html, /title="이익 합을 손실 합의 절대값으로 나눈 값"/);
   assert.match(html, /class="card-actions"/);
   assert.match(css, /#performance-board>\.card-top\{align-items:flex-start\}/);
   assert.match(css, /\.compare-grid \.card-top h2\{white-space:nowrap\}/);
@@ -134,7 +136,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /width:42%/);
   assert.match(html, /평균 이익/);
   assert.match(html, /평균 손실/);
-  assert.match(html, /손익비 0\.83/);
+  assert.match(html, /손익비<\/span> 0\.83/);
   assert.match(html, /수수료 전 \$-1\.99/);
   assert.match(html, /2026-09-23 ~ 2026-12-10/);
   assert.match(html, /장부 기준/);
