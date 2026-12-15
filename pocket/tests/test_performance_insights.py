@@ -122,6 +122,8 @@ def test_diagnosis_ledger_matches_published_headline():
     }
     best = next(note for note in result["callouts"] if note["code"] == "best_symbol")
     assert best["text"].startswith("WEN")
+    worst_symbol = next(note for note in result["callouts"] if note["code"] == "worst_symbol")
+    assert worst_symbol["text"].startswith("AGNC")
     worst = next(note for note in result["callouts"] if note["code"] == "worst_month")
     assert "2026-11" in worst["text"]
 

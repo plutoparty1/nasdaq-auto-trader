@@ -668,6 +668,12 @@ def _callouts(result: dict[str, Any]) -> list[dict[str, str]]:
                 "code": "best_symbol",
                 "text": f"{best['label']} 순손익이 {best['net_usd']} USD로 가장 높습니다.",
             })
+        worst_symbol = min(symbols, key=lambda group: group["net_usd"])
+        if worst_symbol["net_usd"] < 0:
+            notes.append({
+                "code": "worst_symbol",
+                "text": f"{worst_symbol['label']} 순손익이 {worst_symbol['net_usd']} USD로 가장 낮습니다.",
+            })
     months = [group for group in result.get("months") or [] if group["count"]]
     if len(months) > 1:
         worst = min(months, key=lambda group: group["net_usd"])
