@@ -462,6 +462,9 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   assert.match(html, /1 · 페이퍼\/백테스트/);
   assert.match(html, /실주문 없음/);
   assert.match(app.run('runColumn({status:"ok",label:"paper",file_mtime:"2026-12-15T01:00:00Z",trades:1,wins:1,losses:0},"페이퍼")'), /파일 수정/);
+  app.run('const realNow=Date.now;Date.now=()=>Date.parse("2026-12-15T06:00:00Z")');
+  assert.match(app.run('runColumn({status:"ok",label:"paper",file_mtime:"2026-12-14T00:00:00Z",trades:1,wins:1,losses:0},"페이퍼")'), /파일 수정 .+ · 30시간 전/);
+  app.run('Date.now=realNow');
   assert.doesNotMatch(html, /파일 수정/);
   assert.match(html, />수수료<\/span><b>\$1\.44/);
   assert.equal((html.match(/저장된 결과에 수수료가 없어 0으로 두지 않습니다/g) || []).length, 1);
