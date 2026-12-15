@@ -59,6 +59,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   const app = await browser();
   app.populate({
     connected: true, stale: false,
+    last_scan: '2026-12-15T00:30:00Z',
     positions: [{symbol: 'SPYM', qty: 1, entry: 80, value: 81, pnl: 1}],
     decisions: [{symbol: 'SPYM', action: 'hold', status: 'watching', explanation: '매수 조건을 기다립니다.'}],
     strategy_modes: {active_etf_core_mode: false, active_phase1_guard: true},
@@ -105,6 +106,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /data-label="종목"/);
   assert.match(html, /data-label="평가손익"/);
   assert.match(html, /\+\$1\.00 · \+1,400원/);
+  assert.match(html, /평가 조회/);
   assert.match(css, /#stop-history td::before,#positions td::before\{content:attr\(data-label\)/);
   assert.match(html, /XERS/);
   assert.match(html, /fixed_stop_loss/);
