@@ -484,6 +484,8 @@ test('open orders are mentioned on the overview without placing any', async () =
   app.run('performanceLoaded=true;performanceView={status:"empty",message:"없음",unrealized_status:"flat",unrealized_usd:0,unrealized_krw:0}');
   const html = app.run('overview()');
   assert.match(html, /미체결 주문 1건/);
+  assert.match(app.run('activity()'), /data-label="지정가"/);
+  assert.match(css, /#open-orders td::before\{content:attr\(data-label\)/);
   assert.match(html, /href="#activity"/);
   assert.match(html, /주문을 내지 않습니다/);
 });
@@ -499,7 +501,7 @@ test('long fill lists keep fifteen rows and name each cell', async () => {
   assert.doesNotMatch(head, />F15</);
   assert.match(html, /나머지 체결 1건/);
   assert.match(html, /data-label="체결 수량"/);
-  assert.match(css, /#recent-fills td::before\{content:attr\(data-label\)/);
+  assert.match(css, /#recent-fills td::before,#open-orders td::before\{content:attr\(data-label\)/);
 });
 
 test('activity links to the overview summary instead of repeating it', async () => {
