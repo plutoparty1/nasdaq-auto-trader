@@ -150,7 +150,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /20건 기준 · 승 7 · 패 13 · 평균 이익 \$0\.39 \(\+522원\) · 평균 손실 \$-0\.48 \(-634원\)/);
   assert.doesNotMatch(html, /승률<\/span> <span class="pill amber">/);
   app.run('performanceView={...performanceView,sample_limited:true,count:3,wins:1,losses:2}');
-  assert.match(app.run('performanceBoard()'), /승률<\/span> <span class="pill amber">표본 부족/);
+  assert.match(app.run('performanceBoard()'), /승률<\/span> <span class="pill amber" title="완결 거래가 10건 미만입니다\.">표본 부족/);
   app.run('performanceView=' + JSON.stringify(ready));
   assert.match(html, /이익합\/손실합<\/span> 0\.45 · 이익합 \+\$2\.75 · 손실합 \$-6\.18/);
   assert.match(html, /title="평균 이익을 평균 손실의 절대값으로 나눈 값"/);
