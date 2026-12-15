@@ -323,6 +323,7 @@ test('choosing a symbol hides the other stop rows', async () => {
   const bars = app.run('monthBars([{key:"2026-10",label:"2026-10",count:1,net_usd:1},{key:"2026-11",label:"2026-11",count:1,net_usd:-1}])');
   assert.match(bars, /data-month-focus="2026-11"/);
   assert.match(bars, /2026-11 <em class="tag">최근<\/em>/);
+  assert.match(bars, /<em class="tag">최저<\/em>/);
   assert.doesNotMatch(bars, /2026-10 <em/);
   app.run('monthFocus="2026-11"');
   assert.match(app.run('breakdownRows([{key:"2026-11",label:"2026-11",count:1,net_usd:-1}],"월")'), /class="picked"/);
