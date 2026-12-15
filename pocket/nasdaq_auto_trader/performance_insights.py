@@ -927,6 +927,7 @@ def normalize_run(payload: Mapping[str, Any], label: str) -> dict[str, Any]:
     return {
         "status": "ok",
         "label": label,
+        "stage": _optional_count(payload, "stage"),
         "symbol": _optional_label(payload, "symbol", 16),
         "timeframe": _optional_label(payload, "timeframe", 16),
         "bars": _optional_count(payload, "bars"),
