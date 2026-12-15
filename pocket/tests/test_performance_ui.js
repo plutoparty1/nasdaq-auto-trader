@@ -277,6 +277,7 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   assert.match(html, /1 · 페이퍼\/백테스트/);
   assert.match(html, /실주문 없음/);
   assert.match(html, />수수료<\/span><b>\$1\.44/);
+  assert.equal((html.match(/저장된 결과에 수수료가 없어 0으로 두지 않습니다/g) || []).length, 1);
   const bare = app.run('runColumn({status:"ok",label:"backtest",trades:1,wins:0,losses:1,submitted_orders:0},"백테스트")');
   assert.doesNotMatch(bare, /실주문 없음/);
   assert.match(html, /종가 봉만 사용/);
