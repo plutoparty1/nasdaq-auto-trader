@@ -43,7 +43,7 @@ const ready = {
   expectancy_usd: -0.17, payoff_ratio: 0.83, realized_usd: -3.43, realized_krw: -4586, gross_usd: -1.99,
   fees_usd: 1.44, fees_krw: 1926, fee_share_of_abs_net_pct: 42, fee_share_of_abs_gross_pct: 72.4,
   unrealized_usd: 0.85, unrealized_krw: 1190, unrealized_status: 'known', unrealized_stale: false,
-  positions_count: 2, krw_basis: 'per_trade', message: '실현손익 장부의 완결 거래입니다.',
+  positions_count: 2, file: 'pnl_ledger.json', krw_basis: 'per_trade', message: '실현손익 장부의 완결 거래입니다.',
   callouts: [{code: 'fee_share_of_loss', text: '수수료가 순손실의 42%입니다.'}, {code: 'stops_all_losses', text: '손절 7건은 모두 손실입니다.'}, {code: 'trailing_all_wins', text: '트레일링은 이익입니다.'}, {code: 'same_day_all_losses', text: '당일 청산은 손실입니다.'}, {code: 'worst_month', text: '2026-11이 가장 낮습니다.'}],
   exit_groups: [{key: 'stop', label: '손절', count: 7, net_usd: -5.07, sample_limited: true}],
   hold_groups: [{key: 'same_day', label: '당일 청산', count: 5, win_rate_pct: 0, net_usd: -2.54, fees_usd: 0.39, sample_limited: true}],
@@ -81,6 +81,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /손익비 0\.83/);
   assert.match(html, /수수료 전 \$-1\.99/);
   assert.match(html, /2026-09-23 ~ 2026-12-10/);
+  assert.match(html, /pnl_ledger\.json/);
   assert.match(html, /확인 시각이 없습니다/);
   assert.match(html, /원화는 장부에 적힌 값입니다/);
   assert.match(html, /월별 실현손익/);
