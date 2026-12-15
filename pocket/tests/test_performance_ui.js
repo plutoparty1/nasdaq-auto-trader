@@ -574,6 +574,7 @@ test('symbol table leads with the biggest losers and folds the middle', async ()
   assert.match(head, /S0<\/button><\/b> <span class="tiny">표본 부족<\/span> <span class="tiny">최고<\/span>/);
   assert.doesNotMatch(html.split('<details')[1] || '', /최저|최고/);
   assert.match(source, /손실이 큰 3개와, 따로 있으면 이익이 가장 큰 종목/);
+  assert.match(app.run('breakdownTable("종목", [{key:"A",label:"A",count:1,net_usd:-1}], "종목", "손실이 큰 종목부터 보여 줍니다.")'), /role="status">손실이 큰 종목부터 보여 줍니다/);
   assert.equal(app.run('symbolNote([{count:1}])'), '손실이 큰 종목부터 보여 줍니다.');
   assert.match(app.run('symbolNote([1,2,3,4,5].map(key=>({count:1,key,net_usd:-key})))'), /손실이 큰 3개와 손실이 가장 작은/);
   assert.match(app.run('symbolNote([{count:1,net_usd:-1},{count:1,net_usd:-2},{count:1,net_usd:-3},{count:1,net_usd:-4},{count:1,net_usd:2}])'), /이익이 가장 큰/);
