@@ -660,6 +660,13 @@ def _callouts(result: dict[str, Any]) -> list[dict[str, str]]:
             "code": "trailing_all_wins",
             "text": f"트레일링 이익보호 {trailing['count']}건은 모두 이익이고 합계 {trailing['net_usd']} USD입니다.",
         })
+    months = [group for group in result.get("months") or [] if group["count"]]
+    if len(months) > 1:
+        worst = min(months, key=lambda group: group["net_usd"])
+        notes.append({
+            "code": "worst_month",
+            "text": f"{worst['label']} 순손익이 {worst['net_usd']} USD로 가장 낮습니다.",
+        })
     same_day = next(group for group in result["hold_groups"] if group["key"] == "same_day")
     if same_day["count"] and same_day["losses"] == same_day["count"]:
         notes.append({

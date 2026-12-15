@@ -118,8 +118,10 @@ def test_diagnosis_ledger_matches_published_headline():
     assert result["unrealized_status"] == "known"
     assert result["pnl_basis"] == "net"
     assert {note["code"] for note in result["callouts"]} >= {
-        "fee_share_of_loss", "stops_all_losses", "trailing_all_wins", "same_day_all_losses",
+        "fee_share_of_loss", "stops_all_losses", "trailing_all_wins", "same_day_all_losses", "worst_month",
     }
+    worst = next(note for note in result["callouts"] if note["code"] == "worst_month")
+    assert "2026-11" in worst["text"]
 
 
 def test_stop_and_trailing_groups_follow_exit_reasons():
