@@ -169,6 +169,8 @@ def test_stop_and_trailing_groups_follow_exit_reasons():
     assert result["trailing"]["count"] == 5
     assert result["trailing"]["all_wins"] is True
     assert result["trailing"]["net_usd"] == pytest.approx(1.4442, abs=0.001)
+    assert result["trailing"]["fee_usd"] == 0.2
+    assert result["trailing"]["fee_share_of_abs_net_pct"] == 13.8
     groups = {row["key"]: row for row in result["exit_groups"]}
     assert groups["take_profit"]["count"] == 1
     assert groups["unknown"]["count"] == 4
