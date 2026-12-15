@@ -63,7 +63,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   app.populate({
     connected: true, stale: false,
     last_scan: '2026-12-15T00:30:00Z',
-    positions: [{symbol: 'SPYM', qty: 1, entry: 80, value: 81, pnl: 1}],
+    positions: [{symbol: 'SPYM', qty: 1, entry: 80, value: 80.85, pnl: 0.85}],
     decisions: [{symbol: 'SPYM', action: 'hold', status: 'watching', explanation: '매수 조건을 기다립니다.'}],
     strategy_modes: {active_etf_core_mode: false, active_phase1_guard: true},
   });
@@ -139,7 +139,8 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.doesNotMatch(html, /href="#stop-history"/);
   assert.match(html, /data-label="종목"/);
   assert.match(html, /data-label="평가손익"/);
-  assert.match(html, /\+\$1\.00 \(\+1\.3%\) · \+1,400원/);
+  assert.match(html, /\+\$0\.85 \(\+1\.1%\) · \+1,190원/);
+  assert.doesNotMatch(html, /조회 시점이 다를 수 있습니다/);
   assert.match(html, /원가 대비입니다/);
   assert.match(html, /평가 조회/);
   assert.match(css, /#stop-history td::before,#positions td::before\{content:attr\(data-label\)/);
@@ -162,7 +163,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /id="signal-status"/);
   assert.match(html, /Phase 1 켜짐/);
   assert.match(html, /SPYM/);
-  assert.match(html, /\(\+1\.3%\)/);
+  assert.match(html, /\(\+1\.1%\)/);
   assert.equal(app.run('positionReturn({pnl:1,value:81})'), ' (+1.3%)');
   assert.equal(app.run('positionReturn({pnl:-0.5,value:6.9})'), ' (-6.8%)');
   assert.equal(app.run('positionReturn({pnl:1})'), '');
@@ -257,6 +258,15 @@ test('choosing a symbol hides the other stop rows', async () => {
   assert.doesNotMatch(month, /XERS/);
   assert.match(month, /data-month-focus=""/);
   app.run('monthFocus=""');
+});
+
+test('a position total that disagrees with the card is called out', async () => {
+  const app = await browser();
+  app.populate({connected: true, positions: [{symbol: 'SPYM', qty: 1, entry: 80, value: 81, pnl: 1}]});
+  app.run('performanceLoaded=true;performanceView={status:"ok",unrealized_usd:0.2,pnl_basis:"net",fees_known:false,count:1,stops:{count:0,trades:[]}}');
+  assert.match(app.run('bookGap(performanceView)'), /보유 평가손익 합 \+\$1\.00와 카드의 \+\$0\.20가 다릅니다/);
+  app.populate({connected: true, positions: [{symbol: 'SPYM', qty: 1, entry: 80, value: 81, pnl: 0.2}]});
+  assert.equal(app.run('bookGap(performanceView)'), '');
 });
 
 test('open orders are mentioned on the overview without placing any', async () => {
