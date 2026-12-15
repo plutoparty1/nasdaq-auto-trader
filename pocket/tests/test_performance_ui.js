@@ -100,7 +100,8 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /실현 손익/);
   assert.match(html, /title="매도금액에서 매수금액과 수수료를 뺀 값"/);
   assert.match(html, /data-jump="performance-board">실현손익 요약/);
-  assert.match(html, /중앙값 \$-0\.10 \(-127원\)/);
+  assert.match(html, /중앙값<\/span> \$-0\.10 \(-127원\)/);
+  assert.match(html, /title="완결 거래를 손익 순으로 놓았을 때 가운데 값입니다\."/);
   assert.match(html, /기대값 \$-0\.17 \(-229원\)/);
   assert.match(html, /평가 손익/);
   assert.match(html, /title="증권사 조회 평가손익입니다\. 실현손익 장부와 다른 시점일 수 있습니다\."/);
