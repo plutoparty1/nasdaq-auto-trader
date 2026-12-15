@@ -698,6 +698,13 @@ def _callouts(result: dict[str, Any]) -> list[dict[str, str]]:
             "code": "same_day_all_losses",
             "text": f"당일 청산 {same_day['count']}건은 모두 손실입니다.",
         })
+    order = (
+        "fee_share_of_loss", "stops_all_losses", "trailing_all_wins", "same_day_all_losses",
+        "stop_versus_plan", "sample_size", "small_sample", "best_signal", "best_symbol",
+        "worst_symbol", "worst_month",
+    )
+    rank = {code: index for index, code in enumerate(order)}
+    notes.sort(key=lambda note: rank.get(note["code"], len(order)))
     return notes
 
 

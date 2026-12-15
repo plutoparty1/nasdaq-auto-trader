@@ -126,6 +126,9 @@ def test_diagnosis_ledger_matches_published_headline():
     assert worst_symbol["text"].startswith("AGNC")
     best_signal = next(note for note in result["callouts"] if note["code"] == "best_signal")
     assert "volume_confirmation" in best_signal["text"]
+    assert [note["code"] for note in result["callouts"][:4]] == [
+        "fee_share_of_loss", "stops_all_losses", "trailing_all_wins", "same_day_all_losses",
+    ]
     worst = next(note for note in result["callouts"] if note["code"] == "worst_month")
     assert "2026-11" in worst["text"]
 
