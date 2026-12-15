@@ -317,6 +317,7 @@ def _group(trades: Sequence[dict[str, Any]], key: str, order: Sequence[str], lab
         net = sum((row[value_name] for row in rows), Decimal(0))
         wins = sum(1 for row in rows if row[value_name] > 0)
         losses = sum(1 for row in rows if row[value_name] < 0)
+        krw_values = [row["krw"] for row in rows]
         groups.append({
             "key": name,
             "label": labels[name],
@@ -324,6 +325,7 @@ def _group(trades: Sequence[dict[str, Any]], key: str, order: Sequence[str], lab
             "wins": wins,
             "losses": losses,
             "net_usd": _money(net) if rows else 0.0,
+            "net_krw": None if not rows or any(value is None for value in krw_values) else _money(sum(krw_values, Decimal(0)), KRW),
             "sample_limited": len(rows) < SAMPLE_FLOOR,
         })
     return groups

@@ -164,6 +164,7 @@ def test_month_and_symbol_breakdowns_follow_the_ledger():
     assert nets == sorted(nets)
     holds = {row["key"]: row for row in result["hold_groups"]}
     assert holds["same_day"]["count"] == 5
+    assert holds["same_day"]["net_krw"] == -3371
     assert holds["d1_3"]["wins"] == 3
 
 
