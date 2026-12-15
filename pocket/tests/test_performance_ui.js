@@ -251,6 +251,10 @@ test('loading, empty, error, and stale states stay explicit', async () => {
   app.populate({connected: false, positions: [], decisions: []});
   app.run('performanceLoaded=false');
   assert.match(app.run('performanceBoard()'), /data-state="loading"/);
+  assert.match(app.run('performanceBoard()'), /aria-busy="true"/);
+  assert.equal((app.run('performanceBoard()').match(/insight-card skeleton/g) || []).length, 4);
+  assert.match(css, /@keyframes skeleton-pulse/);
+  assert.match(css, /prefers-reduced-motion:no-preference/);
   app.run('performanceLoaded=true;performanceView={status:"empty",message:"장부가 없습니다.",unrealized_status:"unavailable",unrealized_usd:null,unrealized_krw:null}');
   assert.match(app.run('performanceBoard()'), /data-state="empty"/);
   app.run('comparisonLoaded=true;comparisonView={status:"empty"}');
@@ -473,6 +477,8 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   app.populate({connected: true});
   app.run('comparisonLoaded=false');
   assert.match(app.run('compare()'), /data-state="loading"/);
+  assert.match(app.run('compare()'), /aria-busy="true"/);
+  assert.equal((app.run('compare()').match(/insight-card skeleton/g) || []).length, 2);
   assert.match(app.run('compare()'), /href="#overview">실현손익 요약/);
   app.run('comparisonLoaded=true;comparisonError="";comparisonView=' + JSON.stringify({
     status: 'ok',
