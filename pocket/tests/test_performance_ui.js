@@ -93,7 +93,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /42\.0<span class="unit">%/);
   assert.match(html, /손실 거래 \$1\.13 · 78\.5%/);
   assert.match(html, /35\.0<span class="unit">%/);
-  assert.match(html, /20건 기준 · 평균 이익/);
+  assert.match(html, /20건 기준 · 승 7 · 패 13 · 평균 이익/);
   assert.match(html, /이익합\/손실합 0\.45/);
   assert.match(html, /class="card-actions"/);
   assert.match(css, /#performance-board>\.card-top\{align-items:flex-start\}/);
