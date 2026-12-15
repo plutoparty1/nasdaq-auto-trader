@@ -125,7 +125,9 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /-4,700원/);
   assert.match(html, /당일 청산/);
   assert.match(html, /AGNC/);
-  assert.match(html, /long_regime_up/);
+  assert.match(html, /title="long_regime_up">장기 이평 위/);
+  assert.equal(app.run('gloss("volume_confirmation 4건")'), '거래량 확인(volume_confirmation) 4건');
+  assert.equal(app.run('gloss("custom_signal")'), 'custom_signal');
   assert.match(html, /7~8점/);
   assert.match(html, /신호 조합/);
   assert.match(html, /한 행에만/);
