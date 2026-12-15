@@ -122,7 +122,7 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /42\.0<span class="unit">%/);
   assert.match(html, /title="수수료를 순손익의 절대값으로 나눈 값"/);
   assert.match(html, /손실 거래 \$1\.13 · 78\.5%/);
-  assert.match(html, /건당 \$0\.07/);
+  assert.match(html, /건당 \$0\.07 \(96원\)/);
   assert.match(html, /35\.0<span class="unit">%/);
   assert.match(html, /title="이익 건수를 완결 거래 수로 나눈 값입니다\. 본전도 분모에 들어갑니다\."/);
   assert.match(html, /20건 기준 · 승 7 · 패 13 · 평균 이익 \$0\.39 \(\+522원\) · 평균 손실 \$-0\.48 \(-634원\)/);
