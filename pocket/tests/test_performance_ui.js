@@ -8,6 +8,7 @@ const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '../nasdaq_auto_trader/web_assets/app.js'), 'utf8');
 const css = fs.readFileSync(path.join(__dirname, '../nasdaq_auto_trader/web_assets/styles.css'), 'utf8');
+const pageHtml = fs.readFileSync(path.join(__dirname, '../nasdaq_auto_trader/web_assets/index.html'), 'utf8');
 
 async function browser() {
   const elements = new Map();
@@ -167,6 +168,9 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /<caption class="sr-only">손절 이력<\/caption>/);
   assert.match(html, /<caption class="sr-only">실제 보유 종목<\/caption>/);
   assert.match(css, /\.sr-only\{position:absolute/);
+  assert.match(pageHtml, /data-action="to-top">맨 위/);
+  assert.match(source, /action==='to-top'/);
+  assert.match(css, /@media\(max-width:650px\)\{\.to-top\{bottom:84px\}/);
   assert.match(html, /data-jump="stop-history"/);
   assert.match(html, /data-jump="positions"/);
   assert.match(html, /data-jump="performance-board"/);
