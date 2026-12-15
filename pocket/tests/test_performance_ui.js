@@ -646,6 +646,9 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   assert.match(app.run('comparisonText(comparisonView)'), /거래 수가 다릅니다 \(2과 4\)/);
   assert.equal(app.run('barGapText({paper:{bars:640},backtest:{bars:100}})'), '봉 수가 다릅니다 (640과 100).');
   assert.equal(app.run('barGapText({paper:{bars:640},backtest:{bars:640}})'), '');
+  assert.equal(app.run('setupGapText({paper:{setups:28},backtest:{setups:10}})'), '평가 셋업 수가 다릅니다 (28과 10).');
+  assert.equal(app.run('setupGapText({paper:{setups:28},backtest:{setups:28}})'), '');
+  assert.equal(app.run('setupGapText({paper:{setups:28},backtest:{}})'), '');
   assert.equal(app.run('barGapText({paper:{bars:640},backtest:{}})'), '');
   assert.equal(app.run('orderMarkSentence({paper:{submitted_orders:1,live_trading_touched:false},backtest:{submitted_orders:0,live_trading_touched:false}})'), '페이퍼에만 실주문 표시가 있습니다.');
   assert.equal(app.run('orderMarkSentence({paper:{submitted_orders:0,live_trading_touched:false},backtest:{live_trading_touched:true}})'), '백테스트에만 실주문 표시가 있습니다.');
