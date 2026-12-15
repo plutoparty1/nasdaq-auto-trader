@@ -682,5 +682,6 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   assert.doesNotMatch(partial, /\$0\.00<\/b><\/div><div><span>승률/);
   app.run('comparisonView={status:"empty",message:"저장된 페이퍼·백테스트 결과가 없습니다.",paper:null,backtest:null,delta:null}');
   assert.match(app.run('compare()'), /data-state="empty" role="status"/);
+  assert.match(app.run('compare()'), /수수료를 나란히 보여 줍니다/);
   assert.match(app.run('compare()'), /저장된 결과가 없습니다/);
 });
