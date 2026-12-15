@@ -118,6 +118,15 @@ test('insight cards and the comparison view stack on a narrow screen', () => {
   assert.match(css, /@media\(max-width:900px\)\{\.insight-grid\{grid-template-columns:1fr 1fr\}/);
 });
 
+test('activity links to the overview summary instead of repeating it', async () => {
+  const app = await browser();
+  app.populate({connected: false, positions: [], open_orders: [], trades: []});
+  const html = app.run('activity()');
+  assert.match(html, /href="#overview"/);
+  assert.match(html, /한눈에 보기/);
+  assert.match(html, /다시 집계하지 않습니다/);
+});
+
 test('long symbol lists keep the worst rows visible and tuck the rest away', async () => {
   const app = await browser();
   app.populate({connected: true});
