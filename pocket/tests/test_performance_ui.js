@@ -74,6 +74,8 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /data-action="reload-insights">다시 읽기/);
   assert.match(html, /data-action="copy-headline">문장 복사/);
   assert.match(html, /data-action="download-performance">요약 저장/);
+  assert.match(html, /data-action="print-page">인쇄/);
+  assert.match(source, /window\.print\(\)/);
   assert.match(html, /data-action="download-stops">손절 저장/);
   assert.match(source, /나스닥포켓-손절\.csv/);
   assert.match(app.run('stopCsv(performanceView)'), /^\uFEFF청산일,종목,보유일/);
@@ -366,6 +368,7 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   assert.match(html, /페이퍼/);
   assert.match(html, /백테스트/);
   assert.match(html, /data-action="download-comparison"/);
+  assert.match(html, /data-action="print-page">인쇄/);
   assert.match(source, /나스닥포켓-비교\.json/);
   assert.match(html, /거부 26/);
   assert.match(html, /거부 비율/);
