@@ -182,6 +182,8 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(app.run('stopCsv(performanceView)'), /사유표시/);
   assert.match(html, /data-code="stops_all_losses"/);
   assert.match(html, /손절 7 · 35% ·/);
+  assert.doesNotMatch(html, /반을 넘습니다/);
+  assert.match(app.run('exitMajority({count:10,exit_groups:[{key:"stop",label:"손절",count:6,net_usd:-1}]})'), /손절 60%로 완결 거래의 반을 넘습니다/);
   assert.match(html, /다른 관찰 1/);
   assert.match(html, /data-code="worst_month"/);
   assert.match(html, /id="signal-status"/);
