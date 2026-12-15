@@ -478,6 +478,8 @@ test('comparison page shows paper, backtest, and the delta', async () => {
   assert.match(mismatch, /종목이 다릅니다 \(QQQ \/ SPY\)/);
   assert.match(mismatch, /봉 간격이 다릅니다 \(60 \/ D\)/);
   assert.equal(app.run('compareCaution({paper:{status:"ok",symbol:"QQQ"},backtest:null})'), '');
+  assert.match(app.run('mtimeGap({paper:{file_mtime:"2026-12-01T00:00:00Z"},backtest:{file_mtime:"2026-12-11T00:00:00Z"}})'), /10일 벌어져 있습니다/);
+  assert.equal(app.run('mtimeGap({paper:{file_mtime:"2026-12-11T00:00:00Z"},backtest:{file_mtime:"2026-12-11T06:00:00Z"}})'), '');
   app.run('comparisonLoaded=true;comparisonView={status:"partial",message:"한쪽 결과만 있습니다.",paper:{status:"ok",label:"paper",trades:2,wins:1,losses:1,win_rate_pct:50,realized_pnl_usd:1,submitted_orders:0,approve_count:0,veto_count:1,reduce_size_count:0},backtest:null,delta:null}');
   const partial = app.run('compare()');
   assert.match(partial, /data-state="partial"/);
