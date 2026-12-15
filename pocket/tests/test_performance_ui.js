@@ -107,6 +107,8 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /실현 손익/);
   assert.match(html, /title="매도금액에서 매수금액과 수수료를 뺀 값"/);
   assert.match(html, /<summary>이 숫자의 뜻<\/summary>/);
+  assert.match(html, /종목 수는 완결 거래가 있는 종목 수입니다/);
+  assert.match(html, /7일 미만이면 적지 않습니다/);
   assert.match(html, /20건 기준 · 승 7 · 패 13 · 평균 이익/);
   assert.doesNotMatch(html, /본전 0/);
   app.run('performanceView={...performanceView,scratches:2}');
