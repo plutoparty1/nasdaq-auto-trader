@@ -82,6 +82,8 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /data-action="download-performance">요약 저장/);
   assert.match(html, /data-action="print-page">인쇄/);
   assert.match(source, /window\.print\(\)/);
+  assert.match(source, /beforeprint/);
+  assert.match(source, /afterprint/);
   assert.match(html, /data-action="download-stops">손절 저장/);
   assert.match(source, /나스닥포켓-손절\.csv/);
   assert.match(app.run('stopCsv(performanceView)'), /^\uFEFF청산일,종목,보유일/);
