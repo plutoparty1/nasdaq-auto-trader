@@ -399,7 +399,7 @@ test('a stop that beat its plan is marked as a loss in the ratio column', async 
   assert.match(byLoss, /<span class="count">2<\/span>/);
   assert.doesNotMatch(byLoss, /<span class="count">2\/2<\/span>/);
   app.run('stopSort="date";symbolFocus="AGNC";monthFocus="2026-11";stopFilter="over"');
-  assert.match(app.run('stopHistory({stops:{count:1,trades:[{symbol:"AGNC",exit_date:"2026-11-17",basis_usd:-1,reasons:["fixed_stop_loss"]}]}})'), /보는 중: AGNC · 2026-11 · 계획 초과\./);
+  assert.match(app.run('stopHistory({stops:{count:1,trades:[{symbol:"AGNC",exit_date:"2026-11-17",basis_usd:-1,reasons:["fixed_stop_loss"]}]}})'), /role="status">보는 중: AGNC · 2026-11 · 계획 초과\./);
   app.run('symbolFocus="";monthFocus="";stopFilter="all";stopSort="date"');
   const calm = app.run('stopHistory({stops:{count:1,all_losses:true,trades:[{symbol:"XERS",exit_date:"2026-12-10",basis_usd:-0.66,fee_usd:0.09,actual_over_planned:0.89,reasons:["fixed_stop_loss"]}]}})');
   assert.doesNotMatch(calm, /data-label="실제\/계획" class="negative"/);
