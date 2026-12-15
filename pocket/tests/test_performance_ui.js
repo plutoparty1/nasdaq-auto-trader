@@ -177,10 +177,13 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, />5 · 25%</);
   assert.match(html, />8 · 40%</);
   assert.match(html, />1 · 5%</);
-  assert.match(html, /장기 이평 위\(long_regime_up\)<\/b> <span class="tiny">표본 부족<\/span><\/td><td>3 · 15%/);
+  assert.match(html, /장기 이평 위\(long_regime_up\)<\/b> <span class="tiny">표본 부족<\/span><\/td><td data-label="거래">3 · 15%/);
   assert.match(html, />7 · 35%</);
-  assert.match(html, /장기 이평 위<\/span><\/b><\/td><td>16<\/td>/);
+  assert.match(html, /장기 이평 위<\/span><\/b><\/td><td data-label="거래">16<\/td>/);
   assert.match(html, /AGNC/);
+  assert.match(html, /data-label="종목"/);
+  assert.match(html, /data-label="순손익"/);
+  assert.match(css, /\.breakdown td::before\{content:attr\(data-label\)/);
   assert.match(html, /title="long_regime_up">장기 이평 위/);
   assert.equal(app.run('gloss("volume_confirmation 4건")'), '거래량 확인(volume_confirmation) 4건');
   assert.equal(app.run('gloss("custom_signal")'), 'custom_signal');
