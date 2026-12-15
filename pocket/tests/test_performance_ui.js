@@ -182,6 +182,8 @@ test('overview shows ledger figures, stops, positions, and signals', async () =>
   assert.match(html, /장기 이평 위<\/span><\/b><\/td><td data-label="거래">16<\/td>/);
   assert.match(html, /AGNC/);
   assert.match(html, /data-label="종목"/);
+  assert.match(html, /종목별 실현손익 <span class="count">1<\/span>/);
+  assert.match(html, /<caption class="sr-only">종목별 실현손익<\/caption>/);
   assert.match(html, /data-label="순손익"/);
   assert.match(css, /\.breakdown td::before\{content:attr\(data-label\)/);
   assert.match(html, /title="long_regime_up">장기 이평 위/);
