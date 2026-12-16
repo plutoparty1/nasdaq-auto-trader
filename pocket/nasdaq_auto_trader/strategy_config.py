@@ -63,3 +63,11 @@ class StrategyConfig:
     etf_core_catastrophe_stop_pct: float = 0.25
     etf_core_reentry_cooldown_days: int = 30
     etf_core_cash_buffer_pct: float = 0.02
+    # Profit-side floor. Off keeps the stored take-profit and trailing rates.
+    # On, a winner must clear at least min_reward_r stops, the trail arms at
+    # trail_arm_r stops (and only once a full trail give-back still leaves the
+    # minimum), and the hard target is at least take_profit_r stops.
+    winners_run_enabled: bool = False
+    min_reward_r: float = 1.0
+    trail_arm_r: float = 2.0
+    take_profit_r: float = 3.0

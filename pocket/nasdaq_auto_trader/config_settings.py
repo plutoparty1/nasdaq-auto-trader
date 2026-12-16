@@ -110,6 +110,12 @@ class TradingSettings:
     ai_decision_interval_minutes: int = 5
     ai_retry_count: int = 1
     ai_fail_action: str = "skip_trade"
+    # Default on for the pocket account. Missing keys in an older
+    # trading_config.json pick this up. The stop-loss rate is not changed.
+    winners_run_enabled: bool = True
+    min_reward_r: float = 1.0
+    trail_arm_r: float = 2.0
+    take_profit_r: float = 3.0
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

@@ -19,6 +19,7 @@ from .indicators import (
 from .etf_core_mode import core_decision, core_protective_exit, holds_without_tight_stops
 from .models import Bar, Position, TradeDecision
 from .phase1_guard import RegimeProvider, entry_block_reason, exit_reason
+from .profit_exit import profit_exit_levels
 from .strategy_config import StrategyConfig
 from .strategy_stop_risk import planned_stop_distance
 
@@ -139,22 +140,23 @@ class TechnicalStrategy:
             return TradeDecision(symbol, "hold", 0, latest_price, ["invalid_entry_price"])
         if holds_without_tight_stops(self.config, symbol):
             return core_protective_exit(self.config, symbol, position, latest_price)
+        levels = profit_exit_levels(self.config)
         if latest_price <= entry * (1 - self.config.stop_loss_pct):
             return TradeDecision(symbol, "sell", 99, latest_price, ["fixed_stop_loss"])
-        if latest_price >= entry * (1 + self.config.take_profit_pct):
+        if latest_price >= entry * (1 + levels.take_profit_pct):
             return TradeDecision(symbol, "sell", 90, latest_price, ["fixed_take_profit"])
 
         high_water = position.high_water_price
         if (
             self.config.trailing_stop_enabled
-            and self.config.trailing_stop_activation_pct > 0
-            and self.config.trailing_stop_pct > 0
+            and levels.trailing_activation_pct > 0
+            and levels.trailing_pct > 0
             and high_water is not None
             and high_water
-            >= entry * (1 + self.config.trailing_stop_activation_pct)
+            >= entry * (1 + levels.trailing_activation_pct)
             and isfinite(high_water)
             and (self.config.corrected_exits or entry < latest_price)
-            and latest_price <= high_water * (1 - self.config.trailing_stop_pct)
+            and latest_price <= high_water * (1 - levels.trailing_pct)
         ):
             return TradeDecision(
                 symbol,
@@ -176,9 +178,12 @@ class TechnicalStrategy:
                     and latest_price <= entry - max(atr_value * self.config.atr_stop_multiplier,
                                                    entry * self.config.atr_stop_floor_pct)):
                 return TradeDecision(symbol, "sell", 98, latest_price, ["atr_stop_loss"])
+            atr_take_distance = max(atr_value * self.config.atr_take_profit_multiplier,
+                                    entry * self.config.atr_take_profit_floor_pct)
+            if levels.winners_run_applied:
+                atr_take_distance = max(atr_take_distance, entry * levels.take_profit_pct)
             if (self._atr_threshold_enabled(self.config.atr_take_profit_multiplier)
-                    and latest_price >= entry + max(atr_value * self.config.atr_take_profit_multiplier,
-                                                   entry * self.config.atr_take_profit_floor_pct)):
+                    and latest_price >= entry + atr_take_distance):
                 return TradeDecision(symbol, "sell", 89, latest_price, ["atr_take_profit"])
         return None
 
