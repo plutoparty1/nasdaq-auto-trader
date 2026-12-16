@@ -43,6 +43,9 @@ def validate_settings(settings: TradingSettings) -> ValidationResult:
         0,
     )
     _require_float_at_least(errors, "trailing_stop_rate", settings.trailing_stop_rate, 0)
+    _require_float_at_least(errors, "min_reward_r", settings.min_reward_r, 0)
+    _require_float_at_least(errors, "trail_arm_r", settings.trail_arm_r, 0)
+    _require_float_at_least(errors, "take_profit_r", settings.take_profit_r, 0)
     _require_rsi(errors, "sell_rsi_threshold", settings.sell_rsi_threshold)
     _require_int_at_least(errors, "max_holding_minutes", settings.max_holding_minutes, 1)
 

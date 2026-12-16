@@ -7,6 +7,7 @@ from math import isfinite
 
 from .indicators import IndicatorInputError, atr
 from .models import Bar, Position
+from .profit_exit import profit_exit_levels
 from .strategy import TechnicalStrategy
 
 
@@ -79,11 +80,12 @@ def exit_diagnostics(
         if entry is not None and guard_atr is not None
         and strategy._atr_threshold_enabled(config.atr_stop_multiplier) else None
     )
+    levels = profit_exit_levels(config)
     high = _finite(position.high_water_price) if position else None
     activated = bool(
         config.trailing_stop_enabled and high is not None and entry is not None
-        and config.trailing_stop_activation_pct > 0 and config.trailing_stop_pct > 0
-        and high >= entry * (1 + config.trailing_stop_activation_pct)
+        and levels.trailing_activation_pct > 0 and levels.trailing_pct > 0
+        and high >= entry * (1 + levels.trailing_activation_pct)
     )
     buy_score = sell_score = None
     indicator_status = "insufficient_history"
@@ -103,17 +105,21 @@ def exit_diagnostics(
         bar_timestamp=bars[-1].timestamp if bars else None, decision_price=price,
         average_entry=entry, quantity=_finite(position.qty) if position else None,
         fixed_stop_price=fixed_stop,
-        fixed_take_profit_price=entry * (1 + config.take_profit_pct) if entry is not None else None,
+        fixed_take_profit_price=entry * (1 + levels.take_profit_pct) if entry is not None else None,
         atr_value=atr_value, raw_atr_value=raw_atr, atr_status=atr_status,
         atr_period=config.atr_period, atr_stop_price=atr_stop,
         atr_take_profit_price=(
-            entry + max(guard_atr * config.atr_take_profit_multiplier, entry * config.atr_take_profit_floor_pct)
+            entry + max(
+                guard_atr * config.atr_take_profit_multiplier,
+                entry * config.atr_take_profit_floor_pct,
+                entry * levels.take_profit_pct if levels.winners_run_applied else 0,
+            )
             if entry is not None and guard_atr is not None
             and strategy._atr_threshold_enabled(config.atr_take_profit_multiplier) else None
         ),
         effective_stop_price=max(fixed_stop, atr_stop) if fixed_stop is not None and atr_stop is not None else fixed_stop,
         high_water=high,
-        trailing_price=high * (1 - config.trailing_stop_pct) if activated and high is not None else None,
+        trailing_price=high * (1 - levels.trailing_pct) if activated and high is not None else None,
         trailing_activated=activated, buy_score=buy_score, sell_score=sell_score,
         indicator_status=indicator_status, corrected_exits=config.corrected_exits,
         atr_stop_floor_pct=config.atr_stop_floor_pct,

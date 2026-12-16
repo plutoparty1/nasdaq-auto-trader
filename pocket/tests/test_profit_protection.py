@@ -251,7 +251,10 @@ def test_given_default_automatic_settings_when_applied_then_protection_is_on() -
     # When those settings are mapped to the strategy used by the engine.
     strategy = apply_settings_to_app_config(AppConfig(), settings).strategy
 
-    # Then a 2% peak activates a 1% trailing profit guard by default.
+    # Stored rates stay at the operator's 2% / 1% trailing values.
+    # winners_run lifts the exit the strategy actually uses; see test_winners_run_exit.
     assert strategy.trailing_stop_enabled is True
     assert strategy.trailing_stop_activation_pct == 0.02
     assert strategy.trailing_stop_pct == 0.01
+    assert strategy.winners_run_enabled is True
+    assert strategy.stop_loss_pct == 0.03

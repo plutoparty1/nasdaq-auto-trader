@@ -155,7 +155,9 @@ class AutomaticCoreEndToEndTests(unittest.TestCase):
         self.assertEqual([(s, o.side, o.qty) for s, o in orders], [("SPYM", "buy", 1.0)])
 
     def test_held_small_cap_keeps_legacy_protective_exit(self):
-        results, _ = self._run(True, {"AAPL": Position("AAPL", 1, 239.0, 230.0)})
+        # 252 is through the winners-run target (3x the 3% stop). ETF core mode
+        # must still let that profit exit sell a non-core holding.
+        results, _ = self._run(True, {"AAPL": Position("AAPL", 1, 252.0, 230.0)})
         aapl = [r for r in results if r["symbol"] == "AAPL"][0]
         self.assertEqual(aapl["decision"].action, "sell")
         self.assertIn("fixed_take_profit", aapl["decision"].reasons)
