@@ -48,7 +48,7 @@ class FeeSchedule:
 
 
 def parse_fee_schedule(payload: str, account_digest: str, *, evidence: dict | None = None,
-                       now: datetime | None = None) -> FeeSchedule | None:
+                       now: datetime | None = None, allow_expired: bool = False) -> FeeSchedule | None:
     try:
         value: JsonValue = json.loads(payload)
         if not isinstance(value, dict):
@@ -57,7 +57,7 @@ def parse_fee_schedule(payload: str, account_digest: str, *, evidence: dict | No
         if value.get("source_kind") == BROKER_ESTIMATE_KIND:
             if not isinstance(evidence, dict):
                 return None
-            terms = validated_broker_fee_estimate(value, evidence, account_digest, now)
+            terms = validated_broker_fee_estimate(value, evidence, account_digest, now, allow_expired=allow_expired)
             return FeeSchedule(
                 terms["commission_rate"], terms["minimum_fee_usd"], terms["tax_rate"],
                 terms["source"], "", account_digest, BROKER_ESTIMATE_KIND,
@@ -97,7 +97,7 @@ def parse_fee_schedule(payload: str, account_digest: str, *, evidence: dict | No
         today = now.astimezone(ZoneInfo("America/New_York")).date()
         effective_from = date.fromisoformat(value["effective_from"])
         effective_to = date.fromisoformat(value["effective_to"])
-        if not effective_from <= today <= effective_to or reviewed > now:
+        if today < effective_from or (not allow_expired and today > effective_to) or reviewed > now:
             return None
         if estimated and (effective_to - effective_from).days > 30:
             return None
@@ -108,7 +108,8 @@ def parse_fee_schedule(payload: str, account_digest: str, *, evidence: dict | No
         return None
 
 
-def load_fee_schedule(runtime: ProductionRuntime, *, now: datetime | None = None) -> FeeSchedule | None:
+def load_fee_schedule(runtime: ProductionRuntime, *, now: datetime | None = None,
+                      allow_expired: bool = True) -> FeeSchedule | None:
     try:
         payload = (runtime.app_dir / "fee-review.json").read_text(encoding="utf-8-sig")
         value = json.loads(payload)
@@ -122,4 +123,5 @@ def load_fee_schedule(runtime: ProductionRuntime, *, now: datetime | None = None
             evidence = json.loads(raw.decode("utf-8-sig"))
     except (OSError, ValueError, RecursionError):
         return None
-    return parse_fee_schedule(payload, broker_authorization_digest(runtime.config), evidence=evidence, now=now)
+    return parse_fee_schedule(payload, broker_authorization_digest(runtime.config), evidence=evidence, now=now,
+                              allow_expired=allow_expired)
