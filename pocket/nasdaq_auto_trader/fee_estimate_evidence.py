@@ -67,7 +67,8 @@ def build_broker_fee_estimate(payload: dict, account_digest: str, now: datetime)
 
 
 def validated_broker_fee_estimate(value: dict, evidence: dict,
-                                  account_digest: str, now: datetime) -> dict:
+                                  account_digest: str, now: datetime, *,
+                                  allow_expired: bool = False) -> dict:
     """Rebuild and validate terms at their dated preparation time.
 
     This file is the signed-review input, not the rolling actual-fee cache.
@@ -81,6 +82,7 @@ def validated_broker_fee_estimate(value: dict, evidence: dict,
     # Canonical JSON rejects flag/type substitutions (False == 0 in Python).
     if json.dumps(value, sort_keys=True, allow_nan=False) != json.dumps(expected, sort_keys=True, allow_nan=False):
         raise FeeObservationError("fee_estimate_terms_mismatch")
-    if not expected["effective_from"] <= now.astimezone(EASTERN).date().isoformat() <= expected["effective_to"]:
+    today = now.astimezone(EASTERN).date().isoformat()
+    if today < expected["effective_from"] or (not allow_expired and today > expected["effective_to"]):
         raise FeeObservationError("fee_estimate_period_invalid")
     return expected
