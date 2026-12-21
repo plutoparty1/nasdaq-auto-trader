@@ -60,8 +60,22 @@ class CoreSizingTests(unittest.TestCase):
     def test_cash_buffer_and_fee_are_enforced(self):
         # 2% buffer of 135 = 2.70; 132.30 / (66 * 1.0045) = 1.995 -> 1 share, not 2.
         self.assertEqual(core_buy_order(CORE, _buy(price=66.0), SMALL, None).qty, 1.0)
-        self.assertIsNone(core_buy_order(CORE, _buy(price=133.0), SMALL, None))
+        # Single whole share is allowed whenever spendable cash covers price * (1 + fee).
+        self.assertEqual(core_buy_order(CORE, _buy(price=133.0), SMALL, None).qty, 1.0)
+        self.assertIsNone(core_buy_order(CORE, _buy(price=134.5), SMALL, None))
         self.assertIsNone(core_buy_order(CORE, _buy(price=140.0), SMALL, None))
+
+    def test_small_account_single_share_spym_unblocked_after_settlement(self):
+        # Real account replay: equity=133.70, settled cash 69.43 -> 89.18 after SLN settles.
+        before_settle = AccountSnapshot(69.43, 133.70, 69.43)
+        after_settle = AccountSnapshot(89.18, 133.70, 89.18)
+        self.assertIsNone(core_buy_order(CORE, _buy(price=86.06), before_settle, None))
+        for price in (86.06, 87.50, 88.70):
+            order = core_buy_order(CORE, _buy(price=price), after_settle, None)
+            self.assertIsNotNone(order, f"Expected 1 share of SPYM at USD {price}")
+            self.assertEqual(order.qty, 1.0)
+        # Above cash / (1 + fee) is still strictly rejected.
+        self.assertIsNone(core_buy_order(CORE, _buy(price=88.90), after_settle, None))
 
     def test_non_core_held_or_disabled_returns_none(self):
         self.assertIsNone(core_buy_order(CORE, _buy("AAPL"), SMALL, None))

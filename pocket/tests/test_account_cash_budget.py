@@ -155,3 +155,31 @@ def test_loss_limits_use_frozen_baselines_and_preserve_halts(tmp_path):
     assert store.loss_block('a',200,None,NOW+timedelta(minutes=3))=='pocket_loss_or_period_limit'
     with store.db() as db:
         assert db.execute('SELECT allowed_loss FROM loss_evidence WHERE account=?',('a',)).fetchone()[0]==2
+
+def test_etf_core_single_share_preorder_and_budget_view(tmp_path, monkeypatch):
+    from nasdaq_auto_trader.strategy_config import StrategyConfig
+    web, _ = gate(tmp_path, monkeypatch, cash=89.18, equity=133.70, power=89.18, capacity_qty=1)
+    web.service.runtime.config = SimpleNamespace(risk=RISK, strategy=StrategyConfig(etf_core_mode_enabled=True))
+    # 1 share at 87.50 + 0.3% fee (0.27) = 87.77 <= 89.18 (passes even though 2% buffer would leave 86.51)
+    assert web._order_check(OrderRequest('SPYM', 'buy', type='limit', qty=1, limit_price=87.50)) == ''
+    # Exceeding spendable cash + fee is still blocked
+    assert web._order_check(OrderRequest('SPYM', 'buy', type='limit', qty=1, limit_price=89.10)) == 'pocket_budget_exceeded'
+    # Small-cap non-core symbol still obeys small-cap caps when ETF core is off
+    web.service.runtime.config = SimpleNamespace(risk=RISK, strategy=StrategyConfig(etf_core_mode_enabled=False))
+    assert web._order_check(OrderRequest('TEST', 'buy', type='limit', qty=1, limit_price=36.0)) == 'pocket_price_or_quantity'
+    # Budget view reflects ETF core spendable cash when enabled, and small-cap 35 cap when disabled
+    web.account = AccountSnapshot(89.18, 133.70, 89.18)
+    web.positions = []
+    web.open_orders = []
+    web.error = ''
+    web.last_scan = '2026-12-22T00:00:00+00:00'
+    manager = BudgetRiskManager(RISK, PocketSettings())
+    off_view = web._budget_view(manager)
+    assert off_view['max_entry_including_fee_usd'] == 35
+    assert off_view.get('etf_core_mode') is not True
+    web.service.runtime.config = SimpleNamespace(risk=RISK, strategy=StrategyConfig(etf_core_mode_enabled=True))
+    on_view = web._budget_view(manager)
+    assert on_view['etf_core_mode'] is True
+    assert on_view['max_entry_including_fee_usd'] == 89.18
+    assert on_view['purchase_cash_usd'] == 89.18
+    assert on_view['cash_buffer_usd'] == 0.0
