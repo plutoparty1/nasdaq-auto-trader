@@ -304,10 +304,12 @@ class LiveWebService:
             exposure = sum(p.market_value for p in positions.values())
             from .pocket_policy import POCKET_MAX_OPEN_POSITIONS
             if core:
-                # ETF core: whole shares within cash minus a buffer, never adding to a held ETF.
+                # ETF core: keep the cash buffer for multi-share orders, allow 1 whole share
+                # whenever spendable cash covers amount + entry_fee, and never add to a held ETF.
                 spendable = min(cash_budget.cash_usd, cash_budget.spendable_usd)
                 buffer = cash_budget.capital_usd * strategy.etf_core_cash_buffer_pct
-                if order.symbol in positions or amount + entry_fee > spendable - buffer:
+                limit = spendable if qty == 1 else spendable - buffer
+                if order.symbol in positions or amount + entry_fee > limit:
                     return "pocket_budget_exceeded"
             else:
                 maximum = cash_budget.view(risk, exposure_usd=exposure)["max_entry_including_fee_usd"]
@@ -470,12 +472,25 @@ class LiveWebService:
 
     def _budget_view(self, manager):
         from .account_budget import AccountBudget
+        from .etf_core_mode import etf_core_enabled
         from .pocket_policy import POCKET_MAX_OPEN_POSITIONS
+        from .strategy_config import StrategyConfig
         if not self.account or not manager or self.error:
             return {'mode': 'account_cash', 'status': 'account_unavailable', 'purchase_cash_usd': None}
         try:
-            view=AccountBudget.from_account(self.account).view(manager.config, pending=bool(self.open_orders),
+            cash_budget = AccountBudget.from_account(self.account)
+            view=cash_budget.view(manager.config, pending=bool(self.open_orders),
                     exposure_usd=sum(p['value'] for p in self.positions))
+            strategy = getattr(getattr(getattr(self.service, "runtime", None), "config", None), "strategy", None)
+            if isinstance(strategy, StrategyConfig) and etf_core_enabled(strategy):
+                spendable = 0.0 if self.open_orders else max(0.0, min(cash_budget.cash_usd, cash_budget.spendable_usd))
+                view = {
+                    **view,
+                    'etf_core_mode': True,
+                    'cash_buffer_usd': 0.0,
+                    'purchase_cash_usd': spendable,
+                    'max_entry_including_fee_usd': spendable,
+                }
             minimum=max(self.settings().min_price_usd, manager.config.min_order_notional)
             return {**view,
                     'minimum_entry_price_usd': minimum,

@@ -144,9 +144,12 @@ def core_buy_order(config: StrategyConfig, decision: TradeDecision, account: Acc
     buffer = config.etf_core_cash_buffer_pct
     if not isfinite(buffer) or not 0 <= buffer < 1:
         return None
-    available = min(account.cash, account.buying_power) - account.equity * buffer
+    spendable = min(account.cash, account.buying_power)
+    available = spendable - account.equity * buffer
     qty = affordable_whole_shares(config, price, available)
-    if qty < 1 or qty * price * (1 + config.etf_core_fee_rate) > min(account.cash, account.buying_power):
+    if qty < 1 and affordable_whole_shares(config, price, spendable) >= 1:
+        qty = 1
+    if qty < 1 or qty * price * (1 + config.etf_core_fee_rate) > spendable:
         return None
     return OrderRequest(symbol=decision.symbol, side="buy", type="limit",
                         qty=float(qty), limit_price=price)
