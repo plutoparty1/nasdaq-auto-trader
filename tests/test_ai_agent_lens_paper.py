@@ -7,14 +7,14 @@ import random
 import sys
 import tempfile
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from nasdaq_auto_trader.ai_agent_lens.clock import parse_bar_time
+from nasdaq_auto_trader.ai_agent_lens.clock import eastern_session_date, parse_bar_time
 from nasdaq_auto_trader.ai_agent_lens.debate import ReviewerOpinion, verify_setup
 from nasdaq_auto_trader.ai_agent_lens.guards import (
     HARD_CONSECUTIVE_LOSSES,
@@ -54,6 +54,7 @@ from nasdaq_auto_trader.ai_agent_lens.ta import (
     rsi,
 )
 from nasdaq_auto_trader.indicators import ema as seeded_ema
+from nasdaq_auto_trader.market_hours import EASTERN, NASDAQ
 from nasdaq_auto_trader.models import Bar
 
 
@@ -71,6 +72,61 @@ def _hourly(closes: list[float], *, volume: float = 1_000.0, symbol: str = "QQQ"
 
 def _bar(stamp: str, open_: float, high: float, low: float, close: float) -> Bar:
     return Bar("QQQ", stamp, open_, high, low, close, 1_000.0)
+
+
+def _et(
+    year: int,
+    month: int,
+    day: int,
+    hour: int,
+    minute: int = 0,
+    second: int = 0,
+) -> datetime:
+    return datetime(year, month, day, hour, minute, second, tzinfo=EASTERN)
+
+
+def _stamp(moment: datetime) -> str:
+    return moment.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _flat_bar(moment: datetime) -> Bar:
+    return _bar(_stamp(moment), 99.9, 100.4, 99.5, 100.0)
+
+
+def _hourly_session_bars(
+    start: str,
+    end: str,
+    *,
+    price: float = 100.0,
+) -> tuple[list[Bar], list[tuple[date, int, int]]]:
+    """Hourly 09:30–16:00 ET closes, including the session close print."""
+
+    schedule = NASDAQ.schedule(start_date=start, end_date=end)
+    bars: list[Bar] = []
+    sessions: list[tuple[date, int, int]] = []
+    for ts, row in schedule.iterrows():
+        opens_at = row["market_open"].to_pydatetime().astimezone(EASTERN)
+        closes_at = row["market_close"].to_pydatetime().astimezone(EASTERN)
+        cursor = opens_at + timedelta(hours=1)
+        moments: list[datetime] = []
+        while cursor < closes_at:
+            moments.append(cursor)
+            cursor += timedelta(hours=1)
+        if not moments or moments[-1] != closes_at:
+            moments.append(closes_at)
+        start_index = len(bars)
+        for moment in moments:
+            bars.append(
+                _bar(
+                    _stamp(moment),
+                    price - 0.1,
+                    price + 0.4,
+                    price - 0.5,
+                    price,
+                )
+            )
+        sessions.append((ts.date(), start_index, len(bars)))
+    return bars, sessions
 
 
 def _approved_packet(event: str = "LONG_SETUP", **overrides: object) -> dict:
@@ -439,6 +495,55 @@ class KillSwitchTests(unittest.TestCase):
         )
         self.assertEqual(event.code, "stale_market_data")
 
+    def test_session_breaks_are_not_stale_and_intrasession_holes_are(self):
+        passes = (
+            ("friday close to monday open", _et(2024, 1, 5, 16, 0), _et(2024, 1, 8, 9, 30)),
+            ("friday close to monday first hour", _et(2024, 1, 5, 16, 0), _et(2024, 1, 8, 10, 30)),
+            ("mlk holiday friday to tuesday", _et(2024, 1, 12, 16, 0), _et(2024, 1, 16, 10, 30)),
+            ("july 4 early close to next open", _et(2024, 7, 3, 13, 0), _et(2024, 7, 5, 10, 30)),
+            ("dst spring weekend", _et(2024, 3, 8, 16, 0), _et(2024, 3, 11, 10, 30)),
+            ("dst fall weekend", _et(2024, 11, 1, 16, 0), _et(2024, 11, 4, 10, 30)),
+            ("exact 1.5h inside the session", _et(2024, 1, 2, 10, 30), _et(2024, 1, 2, 12, 0)),
+        )
+        monitor = KillSwitchMonitor()
+        for label, previous, current in passes:
+            with self.subTest(label=label):
+                self.assertIsNone(monitor.observe_bar_gap(previous, current, "60", label))
+        self.assertFalse(monitor.halted)
+
+        halts = (
+            ("two missing hourly bars", _et(2024, 1, 2, 10, 30), _et(2024, 1, 2, 13, 30)),
+            ("one second over the in-session limit", _et(2024, 1, 2, 10, 30), _et(2024, 1, 2, 12, 0, 1)),
+            ("missing wednesday", _et(2024, 1, 2, 16, 0), _et(2024, 1, 4, 10, 30)),
+            ("missing monday", _et(2024, 1, 5, 16, 0), _et(2024, 1, 9, 10, 30)),
+            ("hole before an early close", _et(2024, 7, 3, 10, 30), _et(2024, 7, 3, 13, 0)),
+        )
+        for label, previous, current in halts:
+            with self.subTest(label=label):
+                fresh = KillSwitchMonitor()
+                event = fresh.observe_bar_gap(previous, current, "60", label)
+                self.assertIsNotNone(event)
+                self.assertEqual(event.code, "stale_market_data")
+                self.assertTrue(fresh.halted)
+
+        weekend = KillSwitchMonitor()
+        self.assertIsNone(
+            weekend.observe_as_of(
+                _et(2024, 1, 5, 16, 0),
+                _et(2024, 1, 8, 10, 30),
+                "60",
+                "monday-open",
+            )
+        )
+        same_session = KillSwitchMonitor()
+        stale_clock = same_session.observe_as_of(
+            _et(2024, 1, 8, 10, 30),
+            _et(2024, 1, 8, 13, 30),
+            "60",
+            "same-session",
+        )
+        self.assertEqual(stale_clock.code, "stale_market_data")
+
     def test_slippage_above_half_percent_halts_and_exact_cap_does_not(self):
         monitor = KillSwitchMonitor()
         self.assertIsNone(monitor.observe_slippage(0.5, "t"))
@@ -558,6 +663,150 @@ class PaperRunnerGuardTests(unittest.TestCase):
         self.assertTrue(any(record["type"] == "simulated_trade" for record in records))
         self.assertTrue(all(record["submitted_order"] is False for record in records))
         self.assertTrue(all(record["stage"] == 1 for record in records))
+
+    def test_twenty_sessions_keep_entries_after_weekends(self):
+        bars, sessions = _hourly_session_bars("2024-01-02", "2024-01-30")
+        self.assertEqual(len(sessions), 20)
+        breaks = [
+            (sessions[index + 1][0] - sessions[index][0]).days
+            for index in range(len(sessions) - 1)
+        ]
+        self.assertGreaterEqual(sum(gap >= 3 for gap in breaks), 2)
+        session_days = [day for day, _, _ in sessions]
+        self.assertTrue(any(day < date(2024, 1, 15) for day in session_days))
+        self.assertTrue(any(day > date(2024, 1, 15) for day in session_days))
+        self.assertNotIn(date(2024, 1, 15), session_days)
+        post_weekend = next(
+            sessions[index + 1]
+            for index, gap in enumerate(breaks)
+            if gap >= 3
+        )
+        entry_indexes = {sessions[2][1], post_weekend[1]}
+        packets = [
+            _approved_packet(event="LONG_SETUP" if index in entry_indexes else "BAR_CLOSE")
+            for index in range(len(bars))
+        ]
+        report = PaperRunner(
+            PaperConfig(timeframe="60", journal_path=self.journal)
+        ).run(bars, packets=packets)
+        self.assertFalse(
+            any(event["code"] == "stale_market_data" for event in report.kill_switch_events)
+        )
+        self.assertEqual(report.halt_rejections, 0)
+        records = TradeJournal(self.journal).read_records()
+        entry_days = {
+            eastern_session_date(parse_bar_time(record["timestamp"]))
+            for record in records
+            if record["type"] == "simulated_trade" and record["action"] == "entry"
+        }
+        self.assertIn(sessions[2][0].isoformat(), entry_days)
+        self.assertIn(post_weekend[0].isoformat(), entry_days)
+        self.assertGreater(post_weekend[0], sessions[1][0])
+
+    def test_two_missing_bars_reject_later_entries(self):
+        moments = [
+            _et(2024, 1, 2, 10, 30),
+            _et(2024, 1, 2, 11, 30),
+            _et(2024, 1, 2, 14, 30),
+            _et(2024, 1, 3, 10, 30),
+        ]
+        bars = [_flat_bar(moment) for moment in moments]
+        packets = [_approved_packet(event="BAR_CLOSE") for _ in moments]
+        packets[-1] = _approved_packet()
+        report = PaperRunner(
+            PaperConfig(timeframe="60", journal_path=self.journal)
+        ).run(bars, packets=packets)
+        self.assertEqual(report.kill_switch_events[0]["code"], "stale_market_data")
+        self.assertGreaterEqual(report.halt_rejections, 1)
+        self.assertEqual(report.trades, 0)
+        self.assertEqual(report.open_positions, 0)
+        records = TradeJournal(self.journal).read_records()
+        self.assertFalse(
+            any(
+                record["type"] == "simulated_trade" and record["action"] == "entry"
+                for record in records
+            )
+        )
+
+    def test_missing_weekday_rejects_the_next_entry(self):
+        moments = [
+            _et(2024, 1, 5, 15, 30),
+            _et(2024, 1, 5, 16, 0),
+            _et(2024, 1, 9, 10, 30),
+            _et(2024, 1, 9, 11, 30),
+        ]
+        bars = [_flat_bar(moment) for moment in moments]
+        packets = [_approved_packet(event="BAR_CLOSE") for _ in moments]
+        packets[-1] = _approved_packet()
+        report = PaperRunner(
+            PaperConfig(timeframe="60", journal_path=self.journal)
+        ).run(bars, packets=packets)
+        self.assertEqual(report.kill_switch_events[0]["code"], "stale_market_data")
+        self.assertGreaterEqual(report.halt_rejections, 1)
+        self.assertEqual(report.open_positions, 0)
+
+    def test_daily_loss_limit_uses_the_eastern_session_date(self):
+        bars = [
+            _bar("2024-06-03T18:00:00Z", 99.9, 100.4, 99.6, 100.0),
+            _bar("2024-06-03T20:00:00Z", 99.5, 100.0, 98.5, 99.0),
+            _bar("2024-06-04T00:30:00Z", 99.9, 100.4, 99.6, 100.0),
+            _bar("2024-06-04T02:00:00Z", 99.5, 100.0, 98.5, 99.0),
+        ]
+        trade = {
+            "side": "LONG",
+            "status": "ACTIVE",
+            "entry": 100.0,
+            "stop": 98.5,
+            "target_1": 105.0,
+            "target_2": 110.0,
+            "bars_since_entry": 0,
+        }
+        packets = [
+            _approved_packet(trade=trade),
+            _approved_packet(event="BAR_CLOSE", trade=trade),
+            _approved_packet(trade=trade),
+            _approved_packet(event="BAR_CLOSE", trade=trade),
+        ]
+        self.assertEqual(eastern_session_date(parse_bar_time(bars[0].timestamp)), "2024-06-03")
+        self.assertEqual(eastern_session_date(parse_bar_time(bars[2].timestamp)), "2024-06-03")
+        self.assertNotEqual(
+            parse_bar_time(bars[0].timestamp).date(),
+            parse_bar_time(bars[2].timestamp).date(),
+        )
+        report = PaperRunner(
+            PaperConfig(
+                timeframe="D",
+                risk_fraction=0.5,
+                journal_path=self.journal,
+            )
+        ).run(bars, packets=packets)
+        records = TradeJournal(self.journal).read_records()
+        pnls = [
+            record["pnl"]
+            for record in records
+            if record["type"] == "simulated_trade" and record["action"] == "exit"
+        ]
+        self.assertEqual(len(pnls), 2)
+        self.assertLess(abs(pnls[0]) / 100_000 * 100, 2.0)
+        self.assertLess(abs(pnls[1]) / (100_000 + pnls[0]) * 100, 2.0)
+        self.assertGreaterEqual(abs(pnls[0] + pnls[1]) / 100_000 * 100, 2.0)
+        self.assertEqual(report.kill_switch_events[0]["code"], "daily_loss_limit")
+        self.assertEqual(report.kill_switch_events[0]["timestamp"], bars[3].timestamp)
+
+    def test_first_bar_loss_draws_down_from_starting_cash(self):
+        bars = [_bar("2024-01-02T00:00:00Z", 99.8, 100.4, 99.5, 100.0)]
+        report = PaperRunner(
+            PaperConfig(timeframe="D", slippage_pct=0.4, journal_path=self.journal)
+        ).run(bars, packets=[_approved_packet()])
+        self.assertLess(report.total_pnl, 0)
+        self.assertGreater(report.max_drawdown, 0)
+        self.assertGreater(report.max_drawdown_pct, 0)
+        self.assertAlmostEqual(report.max_drawdown, -report.total_pnl, places=6)
+        self.assertAlmostEqual(
+            report.max_drawdown_pct,
+            -report.total_pnl / 100_000 * 100,
+            places=6,
+        )
 
     def test_journal_rejects_a_path_inside_the_package(self):
         inside = ROOT / "nasdaq_auto_trader" / "ai_agent_lens" / "journal.jsonl"
