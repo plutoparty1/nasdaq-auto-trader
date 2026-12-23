@@ -61,6 +61,11 @@ class AutomaticOrderAuditor:
             ClaimStatus.UNCERTAIN if uncertain
             else ClaimStatus.SUBMITTED if submitted else ClaimStatus.REJECTED
         )
+        blocked_reason = "broker_response_not_submitted"
+        if not submitted and not uncertain:
+            response_reason = response.get("reason")
+            if isinstance(response_reason, str) and response_reason.strip():
+                blocked_reason = response_reason.strip()
         outcome_written = self.audit.append(
             AuditEvent(
                 "automatic_order_submitted" if submitted else "automatic_order_blocked",
@@ -75,7 +80,7 @@ class AutomaticOrderAuditor:
                        if accepted_sell and order_id else {}),
                     "reason": (
                         "order_response_reconcile_required" if uncertain
-                        else "" if submitted else "broker_response_not_submitted"
+                        else "" if submitted else blocked_reason
                     ),
                     "elapsed_milliseconds": round(
                         (time.monotonic() - permit.started_monotonic) * 1000,
