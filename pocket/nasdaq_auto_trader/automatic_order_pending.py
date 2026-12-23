@@ -10,6 +10,7 @@ from .automatic_sell_receipts import automatic_sell_receipt_block
 from .automatic_order_types import AutomaticOrderBlock
 from .automatic_risk import CycleReservationLedger, order_notional
 from .brokers.common import BrokerRequestError
+from .etf_core_mode import core_buy_order, core_risk_limits, is_core_entry
 from .models import OrderRequest, TradeDecision
 from .trading_session_store import SessionStoreError
 
@@ -74,7 +75,13 @@ def automatic_pending_order_block(
         if settings_block is not None:
             return AutomaticOrderBlock(str(settings_block["reason"]))
         decision = TradeDecision(order.symbol, order.side, 0, price, [], risk_per_share)
-        allowed = engine.risk_manager.build_order(decision, account, position, price)
+        # Core ETF buys are sized by settled cash + fee, not the small-cap
+        # percentage / $35 notional caps used by risk_manager.build_order.
+        core_entry = is_core_entry(engine.config.strategy, order.symbol, decision)
+        if core_entry:
+            allowed = core_buy_order(engine.config.strategy, decision, account, position)
+        else:
+            allowed = engine.risk_manager.build_order(decision, account, position, price)
         notional = order_notional(order, price)
         if allowed is None or order_notional(allowed, price) < notional:
             return AutomaticOrderBlock("automatic_order_capacity_changed")
@@ -88,7 +95,8 @@ def automatic_pending_order_block(
         if limits is not None:
             safety = engine.automatic_order_guard.session_store.load_safety_state()
             capped, reason = CycleReservationLedger().apply_limits(
-                order, decision, price, account, positions, limits,
+                order, decision, price, account, positions,
+                core_risk_limits(limits) if core_entry else limits,
                 max(safety.buy_count + safety.sell_count - 1, 0),
                 engine.trading_session_state.starting_equity,
                 integer_quantity_enabled=engine.config.risk.integer_quantity_enabled,
