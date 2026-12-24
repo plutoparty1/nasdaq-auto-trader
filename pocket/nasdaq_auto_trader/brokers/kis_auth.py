@@ -13,6 +13,14 @@ from urllib.request import Request
 from ..live_canary_policy import CANARY_POLICY
 from .common import BrokerOrderRejected, BrokerRequestError
 from .common import broker_urlopen as urlopen
+from .kis_diagnostics import (
+    ORDER_PATH,
+    credential_secrets,
+    format_kis_error,
+    kis_error_diagnostics,
+    order_ids_present,
+    parse_kis_error_payload,
+)
 
 
 class KISAuthMixin:
@@ -163,29 +171,53 @@ class KISAuthMixin:
                 text = response.read().decode("utf-8")
         except HTTPError as exc:
             error_text = exc.read().decode("utf-8", errors="replace")
-            raise BrokerRequestError(f"{label} error {exc.code}: {error_text}") from exc
+            payload = parse_kis_error_payload(error_text)
+            diagnostics = kis_error_diagnostics(
+                payload, request, http_status=exc.code, secrets=self._diagnostic_secrets(),
+            )
+            raise BrokerRequestError(
+                format_kis_error(label, diagnostics, error_text),
+                diagnostics=diagnostics,
+            ) from exc
 
         if not text:
             return {}
         payload = json.loads(text)
         if isinstance(payload, dict) and payload.get("rt_cd") not in (None, "0"):
+            diagnostics = kis_error_diagnostics(
+                payload, request, http_status=response.status, secrets=self._diagnostic_secrets(),
+            )
             code = payload.get("msg_cd")
-            if (
-                request.get_method() == "POST"
-                and urlsplit(request.full_url).path == "/uapi/overseas-stock/v1/trading/order"
-                and response.status == 200
-                and payload.get("rt_cd") == "1"
-                and isinstance(code, str) and fullmatch(r"APBK[0-9]{4}", code)
-                and payload.get("msg1") == (
-                    "주문 가격을 확인 하시기 바랍니다. 1$이상 소수점 2자리까지만 가능 합니다."
-                )
-                and payload.get("output") in (None, "", {})
-                and not any(payload.get(key) for key in ("ODNO", "odno", "order_id", "id"))
-            ):
-                raise BrokerOrderRejected(code)
-            message = payload.get("msg1") or payload.get("msg_cd") or payload
-            raise BrokerRequestError(f"{label} error: {message}")
+            if self._definitive_order_rejection(request, response.status, payload, code):
+                raise BrokerOrderRejected(str(code), diagnostics=diagnostics)
+            raise BrokerRequestError(
+                format_kis_error(label, diagnostics),
+                diagnostics=diagnostics,
+            )
         return payload
+
+    def _diagnostic_secrets(self) -> tuple[str, ...]:
+        return credential_secrets(self.credentials, getattr(self, "_access_token", None))
+
+    def _definitive_order_rejection(
+        self,
+        request: Request,
+        status: int,
+        payload: dict[str, Any],
+        code: object,
+    ) -> bool:
+        # HTTP 200 + rt_cd 1 + APBK business code + no order number is a completed
+        # broker rejection. Gateway EGW codes, timeouts and payloads that still
+        # carry an order id stay unresolved so a live order is never retried blindly.
+        return bool(
+            request.get_method() == "POST"
+            and urlsplit(request.full_url).path == ORDER_PATH
+            and status == 200
+            and payload.get("rt_cd") == "1"
+            and isinstance(code, str) and fullmatch(r"APBK[0-9]{4}", code)
+            and payload.get("output") in (None, "", {})
+            and not order_ids_present(payload)
+        )
 
     def _remaining_timeout(self, deadline: float | None) -> float:
         if deadline is None:

@@ -18,14 +18,18 @@ class BrokerOrderError(ValueError):
 
 
 class BrokerRequestError(RuntimeError):
-    def __init__(self, *args: object) -> None:
+    def __init__(self, *args: object, diagnostics: dict[str, Any] | None = None) -> None:
         super().__init__(*(redact_text(value) if isinstance(value, str) else value for value in args))
+        from .kis_diagnostics import public_diagnostics
+        self.diagnostics = public_diagnostics(diagnostics or {})
 
 
 class BrokerOrderRejected(BrokerRequestError):
-    def __init__(self, code: str) -> None:
+    def __init__(self, code: str, diagnostics: dict[str, Any] | None = None) -> None:
         self.code = code
-        super().__init__(f"broker_order_rejected:{code}")
+        details = dict(diagnostics or {})
+        details.setdefault("msg_cd", code)
+        super().__init__(f"broker_order_rejected:{code}", diagnostics=details)
 
 
 class _RejectBrokerRedirects(HTTPRedirectHandler):

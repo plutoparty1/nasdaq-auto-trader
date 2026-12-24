@@ -16,6 +16,8 @@ from .broker_response import (
     broker_response_submitted,
 )
 from .brokers.common import BrokerOrderRejected, BrokerRequestError
+from .brokers.kis_diagnostics import public_diagnostics
+from .order_rejection_guard import OrderRejectionGuard, rejection_guard_path
 from .config_manager import (
     validate_order_against_settings,
 )
@@ -29,6 +31,11 @@ from .phase1_guard import time_stop_due
 from .production_policy import production_order_block
 from .safe_runtime import orders_locked
 from .session_claims import AcceptedSellReceipt
+
+
+def _engine_rejection_guard(engine) -> OrderRejectionGuard:
+    store = getattr(getattr(engine, "automatic_order_guard", None), "session_store", None)
+    return OrderRejectionGuard(rejection_guard_path(getattr(store, "path", None)))
 
 
 class EngineOrderMixin:
@@ -219,6 +226,12 @@ class EngineOrderMixin:
                 if permit is not None:
                     self.automatic_order_guard.finish(permit, {"status": "blocked", "reason": cost_reason})
                 return {"status": "blocked", "reason": cost_reason, "submitted_order": False}
+        if order.side == "buy" and self.config.mode == "live":
+            rejection_reason = _engine_rejection_guard(self).buy_block_reason(order.symbol, self._clock())
+            if rejection_reason:
+                if permit is not None:
+                    self.automatic_order_guard.finish(permit, {"status": "blocked", "reason": rejection_reason})
+                return {"status": "blocked", "reason": rejection_reason, "submitted_order": False}
         if permit is not None and order.side == "sell":
             self.automatic_order_guard.session_store.prepare_sell_submission(permit.key, AcceptedSellReceipt(
                 "", order.symbol, permit.key.market_date, permit.initial_position_qty,
@@ -226,11 +239,24 @@ class EngineOrderMixin:
         try:
             response = self.broker.submit_order(order)
         except BrokerOrderRejected as exc:
-            response = {"status": "rejected", "msg_cd": exc.code}
+            diagnostics = public_diagnostics(getattr(exc, "diagnostics", {}))
+            response = {
+                "status": "rejected",
+                "msg_cd": exc.code,
+                "reason": f"broker_order_rejected:{exc.code}",
+                **{key: diagnostics[key] for key in ("rt_cd", "msg1", "exchange") if diagnostics.get(key)},
+            }
+            if order.side == "buy" and self.config.mode == "live":
+                _engine_rejection_guard(self).record_buy_rejection(
+                    order.symbol, self._clock(), {**diagnostics, "msg_cd": exc.code, "symbol": order.symbol, "side": "buy"},
+                )
         except (BrokerRequestError, OSError):
             if permit is None or order.side != "sell":
                 raise
             response = {"status": "unknown"}
+        else:
+            if order.side == "buy" and self.config.mode == "live" and broker_response_submitted(response):
+                _engine_rejection_guard(self).record_buy_success(self._clock())
         if permit is not None:
             outcome_block = self.automatic_order_guard.finish(permit, response)
             if outcome_block is not None:
