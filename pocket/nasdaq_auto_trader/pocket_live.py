@@ -123,6 +123,7 @@ class LiveWebService:
         self.trade_history_stale = True
         self.open_orders = []
         self.error = ""
+        self.last_broker_rejection = {}
         self.last_scan = ""
         self.last_block = ""
         self.cached_status = {}
@@ -562,6 +563,7 @@ class LiveWebService:
                 "trade_history": {"stale":self.trade_history_stale,"checked_at":self.trade_history_checked_at},
                 "open_orders": self.open_orders, "history": history[::max(1,len(history)//120)],
                 "last_scan": self.last_scan, "error": self.error, "decisions": decisions,
+                "last_broker_rejection": self._last_broker_rejection_view(),
                 "can_confirm": self.review.get("status") == "ready_for_explicit_approval" and not reasons,
                 "period_expires_at":active_period['expires_at'] if active_period else '',
                 "review_digest": self.review.get("review_digest", ""),
@@ -625,14 +627,70 @@ class LiveWebService:
                     self.health.mark('trading',details={'results':len(self.service.controller.last_results)})
             except Exception as exc:
                 self.health.error('trading',exc)
+                from .broker_failure_policy import broker_diagnostics, is_recoverable_entry_rejection
+                from .engine_errors import PreOrderCycleError
+                if is_recoverable_entry_rejection(exc):
+                    self._keep_monitoring_after_entry_rejection(exc, broker_diagnostics(exc))
+                    return
                 self.service.gate.set_submission_enabled(False)
                 self.service.shutdown()
-                from .engine_errors import PreOrderCycleError
                 if isinstance(exc,(PreOrderCycleError,TimeoutError,ConnectionError)):
                     self.error='조회가 지연되어 주문을 보류했습니다. 자동으로 다시 확인합니다.'
                 else:
                     if self.schedule:self.schedule.revoke('operating_error')
                     self.error='운영 오류로 주문을 중지했습니다. 진단 기록을 확인해 주세요.'
+
+    def _keep_monitoring_after_entry_rejection(self, exc, diagnostics):
+        from .brokers.kis_diagnostics import public_diagnostics
+        from .order_rejection_guard import OrderRejectionGuard, rejection_guard_path
+        safe = public_diagnostics(diagnostics)
+        self.last_broker_rejection = safe
+        symbol = str(safe.get("symbol") or "")
+        runtime = getattr(self.service, "runtime", None)
+        session_path = getattr(runtime, "session_path", None)
+        if symbol:
+            OrderRejectionGuard(rejection_guard_path(session_path)).record_buy_rejection(
+                symbol, datetime.now(UTC), {**safe, "symbol": symbol, "side": "buy"},
+            )
+        controller = getattr(self.service, "controller", None)
+        if controller is not None and getattr(controller, "state", "") == "paused":
+            resume = getattr(controller, "resume", None)
+            if callable(resume):
+                resume()
+        gate = getattr(self.service, "gate", None)
+        if gate is not None and getattr(self.service.controller, "state", "") == "running":
+            gate.set_submission_enabled(True)
+        code = safe.get("msg_cd") or getattr(exc, "code", "")
+        message = safe.get("msg1") or ""
+        detail = " ".join(part for part in (str(code), str(message)) if part)
+        self.error = (
+            f"신규 매수 주문이 증권사에서 거절되었습니다. 보유 종목 감시는 계속합니다. {detail}"
+        ).strip()
+
+    def _last_broker_rejection_view(self):
+        from .brokers.kis_diagnostics import public_diagnostics
+        from .order_rejection_guard import OrderRejectionGuard, rejection_guard_path
+        if self.last_broker_rejection:
+            return public_diagnostics(self.last_broker_rejection)
+        runtime = getattr(getattr(self, "service", None), "runtime", None)
+        snapshot = OrderRejectionGuard(rejection_guard_path(getattr(runtime, "session_path", None))).snapshot()
+        last = public_diagnostics(snapshot.get("last_rejection") or {})
+        if last:
+            return last
+        for result in reversed(getattr(getattr(self.service, "controller", None), "last_results", []) or []):
+            response = result.get("response") or {}
+            broker = response.get("broker_response") if isinstance(response, dict) else None
+            payload = broker if isinstance(broker, dict) else response
+            if isinstance(payload, dict) and (payload.get("status") == "rejected" or payload.get("msg_cd")):
+                view = public_diagnostics({
+                    "msg_cd": payload.get("msg_cd"), "msg1": payload.get("msg1"),
+                    "rt_cd": payload.get("rt_cd"), "symbol": result.get("symbol"),
+                    "exchange": payload.get("exchange"),
+                })
+                if view:
+                    return view
+        health = self.health.snapshot().get("last_error") or {}
+        return public_diagnostics(health.get("broker") or {})
 
     def export_csv(self):
         with self.lock:

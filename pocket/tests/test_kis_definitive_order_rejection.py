@@ -93,9 +93,11 @@ def test_broker_business_rejection_is_finalized_before_restart(
     recovered = reopened.recover_interrupted_claims()
     # Then rejection is durable, the broker code survives, and a new signal can proceed.
     assert len(sent) == 1
-    assert results[0]["response"]["broker_response"] == {
-        "status": "rejected", "msg_cd": "APBK0956",
-    }
+    rejected = results[0]["response"]["broker_response"]
+    assert rejected["status"] == "rejected"
+    assert rejected["msg_cd"] == "APBK0956"
+    assert rejected["rt_cd"] == "1"
+    assert "소수점 2자리" in rejected["msg1"]
     assert recovered == 0
     symbol = results[0]["symbol"]
     assert reopened.claim(SignalKey(
@@ -135,8 +137,6 @@ def test_ambiguous_transport_failure_remains_uncertain_after_restart(
     REJECTION.replace(b'APBK0956', b' EGW00201'),
     REJECTION.replace(b'APBK0956', b'unknown code'),
     REJECTION.replace(b'"rt_cd":"1"', b'"rt_cd":"2"'),
-    pytest.param(REJECTION.replace(REJECTION_MESSAGE.encode(), b'Unknown processing failure'),
-                 id="unknown-business-error"),
 ])
 def test_ambiguous_broker_failure_payload_remains_unresolved(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, body: bytes,
@@ -148,6 +148,20 @@ def test_ambiguous_broker_failure_payload_remains_unresolved(
     reopened = TradingSessionStore(tmp_path / "session.json")
     assert reopened.recover_interrupted_claims() == 1
     assert not next_reservation(reopened, "AAPL")
+
+
+def test_apbk_business_rejection_without_the_legacy_price_message_is_final(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    engine = make_engine(tmp_path, NullAuditLogger())
+    body = REJECTION.replace(REJECTION_MESSAGE.encode(), b"Unknown processing failure")
+    monkeypatch.setattr("nasdaq_auto_trader.brokers.kis_auth.urlopen", lambda *args, **kwargs: response(body))
+    results = engine.run_once()
+    reopened = TradingSessionStore(tmp_path / "session.json")
+    assert results[0]["response"]["broker_response"]["status"] == "rejected"
+    assert results[0]["response"]["broker_response"]["msg_cd"] == "APBK0956"
+    assert reopened.recover_interrupted_claims() == 0
+    assert next_reservation(reopened, results[0]["symbol"])
 
 
 def test_rejection_audit_failure_keeps_terminal_uncertainty(

@@ -25,6 +25,12 @@ class HealthLog:
         event={'at':datetime.now(UTC).isoformat(),'phase':phase,'type':type(exc).__name__,
                'frames':[{'file':Path(f.filename).name,'line':f.lineno,'function':f.name}
                          for f in traceback.extract_tb(exc.__traceback__)]}
+        diagnostics=getattr(exc,'diagnostics',None)
+        if isinstance(diagnostics,dict) and diagnostics:
+            from .brokers.kis_diagnostics import public_diagnostics
+            safe=public_diagnostics(diagnostics)
+            if safe:
+                event['broker']=safe
         with self.lock:
             self.state['last_error']=event
             self.mark(phase,'retry_wait',{'error_type':type(exc).__name__})
