@@ -58,6 +58,14 @@ def apply_settings_to_app_config(
         max_holding_minutes=settings.max_holding_minutes,
         phase1_guard_enabled=settings.phase1_guard_enabled or base_config.strategy.phase1_guard_enabled,
         etf_core_mode_enabled=settings.etf_core_mode_enabled or base_config.strategy.etf_core_mode_enabled,
+        quant_risk_upgrade_enabled=settings.quant_risk_upgrade_enabled,
+        quant_risk_commission_rate=settings.quant_risk_commission_rate,
+        quant_risk_slippage_rate=settings.quant_risk_slippage_rate,
+        quant_risk_min_cost_multiple=settings.quant_risk_min_cost_multiple,
+        quant_risk_cap_pct=settings.quant_risk_cap_pct,
+        quant_risk_max_position_weight=settings.quant_risk_max_position_weight,
+        quant_risk_top_k=settings.quant_risk_top_k,
+        quant_risk_require_bull_bear=settings.quant_risk_require_bull_bear,
     )
     risk = replace(
         base_config.risk,

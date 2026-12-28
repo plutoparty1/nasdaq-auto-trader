@@ -116,6 +116,15 @@ class TradingSettings:
     min_reward_r: float = 1.0
     trail_arm_r: float = 2.0
     take_profit_r: float = 3.0
+    # Default on for the pocket runtime. Missing keys in older JSON pick this up.
+    quant_risk_upgrade_enabled: bool = True
+    quant_risk_commission_rate: float = 0.0042
+    quant_risk_slippage_rate: float = 0.001
+    quant_risk_min_cost_multiple: float = 3.0
+    quant_risk_cap_pct: float = 0.0125
+    quant_risk_max_position_weight: float = 0.10
+    quant_risk_top_k: int = 8
+    quant_risk_require_bull_bear: bool = True
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

@@ -71,3 +71,17 @@ class StrategyConfig:
     min_reward_r: float = 1.0
     trail_arm_r: float = 2.0
     take_profit_r: float = 3.0
+    # Three-pillar cost, risk-cap, and universe upgrade. Off keeps legacy
+    # StrategyConfig() tests unchanged. Pocket TradingSettings turns it on.
+    quant_risk_upgrade_enabled: bool = False
+    quant_risk_commission_rate: float = 0.0042
+    quant_risk_slippage_rate: float = 0.001
+    quant_risk_min_cost_multiple: float = 3.0
+    quant_risk_cap_pct: float = 0.0125
+    quant_risk_max_position_weight: float = 0.10
+    quant_risk_top_k: int = 8
+    quant_risk_min_adv_dollar: float = 1_000_000.0
+    quant_risk_min_relative_volume: float = 0.80
+    quant_risk_min_atr_pct: float = 0.012
+    quant_risk_max_atr_pct: float = 0.070
+    quant_risk_require_bull_bear: bool = True

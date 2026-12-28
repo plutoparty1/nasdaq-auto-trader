@@ -114,6 +114,31 @@ class EntryEligibilityContext:
                     if order is None:
                         warnings.append(f"entry_risk_capacity:{symbol}")
                         continue
+                    if (
+                        not core_entry
+                        and getattr(config.strategy, "quant_risk_upgrade_enabled", False)
+                    ):
+                        from nasdaq_auto_trader.quant_risk.pipeline import config_from_strategy
+                        from nasdaq_auto_trader.quant_risk.position_sizing import enforce_risk_cap
+                        stop = decision.risk_per_share or (
+                            decision.latest_price * config.strategy.stop_loss_pct
+                        )
+                        capped = enforce_risk_cap(
+                            quantity=int(order.qty or 0),
+                            equity=account.equity,
+                            price=decision.latest_price,
+                            stop_distance=stop,
+                            config=config_from_strategy(config.strategy),
+                            max_position_weight=min(
+                                config.risk.max_position_pct,
+                                config.strategy.quant_risk_max_position_weight,
+                            ),
+                        )
+                        if not capped.allowed:
+                            warnings.append(f"entry_risk_cap:{symbol}:{capped.reason}")
+                            continue
+                        if capped.quantity < int(order.qty or 0):
+                            order = replace(order, qty=float(capped.quantity))
                     order, core_reason = buy_gate(
                         config.strategy, symbol, order, decision.latest_price,
                         min(account.cash, account.buying_power), position, None,
