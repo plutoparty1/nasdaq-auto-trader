@@ -9,6 +9,7 @@ from .automatic_order_guard import (
 )
 from .automatic_order_pending import automatic_pending_order_block
 from .automatic_sell_receipts import automatic_sell_receipt_block
+from .uncertain_claim_reconcile import reconcile_stale_uncertain_buy_claims
 from .automatic_order_types import AutomaticBlockRequest
 from .broker_response import (
     broker_response_reconcile_required,
@@ -142,6 +143,9 @@ class EngineOrderMixin:
         if automatic_context is not None and self.config.mode == "live":
             # A waiting receipt is not a new attempt. Check again under the
             # ordinary reservation to cover another worker acting in between.
+            # A stale uncertain buy claim blocks every automatic order. Clear it
+            # first, but only when broker evidence shows no buy reached KIS.
+            reconcile_stale_uncertain_buy_claims(self)
             prior_sell = automatic_sell_receipt_block(self, order)
             if prior_sell is not None:
                 self.automatic_order_guard.record_block(AutomaticBlockRequest(

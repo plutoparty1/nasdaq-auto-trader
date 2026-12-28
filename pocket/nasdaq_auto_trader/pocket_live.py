@@ -567,6 +567,7 @@ class LiveWebService:
                 "open_orders": self.open_orders, "history": history[::max(1,len(history)//120)],
                 "last_scan": self.last_scan, "error": self.error, "decisions": decisions,
                 "last_broker_rejection": self._last_broker_rejection_view(),
+                "trading_activity": self._trading_activity_locked(automatic),
                 "can_confirm": self.review.get("status") == "ready_for_explicit_approval" and not reasons,
                 "period_expires_at":active_period['expires_at'] if active_period else '',
                 "review_digest": self.review.get("review_digest", ""),
@@ -669,6 +670,20 @@ class LiveWebService:
         self.error = (
             f"신규 매수 주문이 증권사에서 거절되었습니다. 보유 종목 감시는 계속합니다. {detail}"
         ).strip()
+
+    def _trading_activity_locked(self, automatic):
+        try:
+            from .trading_activity_health import trading_activity_summary
+            runtime = getattr(self.service, "runtime", None) if self.service else None
+            if runtime is None:
+                return {"status": "unavailable"}
+            return trading_activity_summary(
+                runtime.session_path,
+                runtime.state_root / "ai_quant_lab" / "audit.jsonl",
+                automatic_enabled=bool((automatic or {}).get("enabled")),
+            )
+        except Exception:  # noqa: BLE001 - diagnostics must never break status
+            return {"status": "unavailable"}
 
     def _last_broker_rejection_view(self):
         from .brokers.kis_diagnostics import public_diagnostics
