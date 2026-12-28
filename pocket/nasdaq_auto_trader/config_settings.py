@@ -77,7 +77,7 @@ class TradingSettings:
     max_holding_minutes: int = 180
     max_daily_buy_count: int = 0
     max_daily_sell_count: int = 0
-    max_daily_loss_rate: float = 5.0
+    max_daily_loss_rate: float = 2.0
     cooldown_enabled: bool = False
     cooldown_minutes: int = 0
     market_open_wait_minutes: int = 0
@@ -131,6 +131,10 @@ class TradingSettings:
     quant_risk_small_account_tier_enabled: bool = True
     quant_risk_small_account_equity_usd: float = 2000.0
     quant_risk_market_regime_enabled: bool = False
+    safety_halt_consecutive_losses: int = 3
+    safety_halt_max_fill_deviation_pct: float = 0.005
+    safety_halt_max_buy_spread_pct: float = 0.002
+    safety_halt_max_daily_buy_attempts: int = 2
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

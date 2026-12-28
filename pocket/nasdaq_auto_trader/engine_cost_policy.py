@@ -8,6 +8,7 @@ from dataclasses import replace
 from .brokers.common import BrokerRequestError
 from .entry_pricing import price_entry_decision
 from .holding_exit_policy import EXIT_POLICY, ExitQuoteError, parse_exit_quote
+from .safety_halt_guard import check_pre_submit_buy_price
 from .models import TradeDecision
 
 
@@ -35,6 +36,9 @@ class EngineCostPolicyMixin:
             quote = parse_exit_quote(decision.symbol, self.market_data.get_best_quote(decision.symbol),
                                      self._clock(), getattr(self, "holding_exit_policy", EXIT_POLICY))
             self._entry_cost_quotes[decision.symbol] = quote
+            if not hasattr(self, "_original_planned_prices"):
+                self._original_planned_prices = {}
+            self._original_planned_prices[decision.symbol] = float(quote.ask)
             return price_entry_decision(decision, quote.ask, self.config.strategy.stop_loss_pct,
                                         bars=bars, strategy_config=self.config.strategy)
         except (BrokerRequestError, OSError, ValueError) as exc:
@@ -66,6 +70,10 @@ class EngineCostPolicyMixin:
             account, _ = self._account_for_order(account, order.symbol, quote.ask)
             positions = self._load_positions(refresh=True)
             decision = TradeDecision(order.symbol, "buy", 0, quote.ask, [], quote.ask * self.config.strategy.stop_loss_pct)
+            planned = getattr(self, "_original_planned_prices", {}).get(order.symbol, order.limit_price or quote.ask)
+            pre_reason = check_pre_submit_buy_price(float(planned), quote.bid, quote.ask)
+            if pre_reason:
+                return order, pre_reason
             if is_core_symbol(self.config.strategy, order.symbol) or is_small_tier_etf(self.config.strategy, order.symbol):
                 allowed = low_turnover_buy_order(self.config.strategy, decision, account, positions.get(order.symbol))
                 if allowed is None or (allowed.qty or 0) < (order.qty or 0):
