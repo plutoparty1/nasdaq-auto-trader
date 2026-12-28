@@ -147,7 +147,9 @@ class AutomaticCoreEndToEndTests(unittest.TestCase):
             paths = StrategyArtifactPaths.from_root(root / "artifacts")
             _write_paper_strategy(paths)
             settings = TradingSettings(auto_symbol_selection_enabled=True, max_daily_buy_count=10,
-                                       etf_core_mode_enabled=enabled, stop_loss_rate=3, take_profit_rate=1)
+                                       etf_core_mode_enabled=enabled, stop_loss_rate=3, take_profit_rate=1,
+                                       quant_risk_chandelier_exit_enabled=False,
+                                       quant_risk_small_account_tier_enabled=False)
             market = _CoreMarketData(account=account, positions=positions or {})
             base = AppConfig(mode="dry_run", strategy=compact_strategy_config(), risk=RiskConfig())
             config = apply_settings_to_app_config(base, settings)

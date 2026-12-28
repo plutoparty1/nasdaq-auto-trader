@@ -16,6 +16,12 @@ SYMBOL_EXCHANGES: Final = {
     "VOO": ("AMS", "AMEX"),
     "IVV": ("AMS", "AMEX"),
     "SPY": ("AMS", "AMEX"),
+    "SCHB": ("AMS", "AMEX"),
+    "SCHG": ("AMS", "AMEX"),
+    "SCHD": ("AMS", "AMEX"),
+    "XLF": ("AMS", "AMEX"),
+    "XLE": ("AMS", "AMEX"),
+    "XLK": ("AMS", "AMEX"),
     "QQQM": ("NAS", "NASD"),
     "QQQ": ("NAS", "NASD"),
 }

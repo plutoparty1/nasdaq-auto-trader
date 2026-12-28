@@ -1,5 +1,6 @@
 from __future__ import annotations
-from .etf_core_mode import core_buy_order, core_risk_limits, is_core_entry
+from .etf_core_mode import core_risk_limits, is_core_entry
+from .quant_risk.account_tier import low_turnover_buy_order, low_turnover_etf_entry
 
 from dataclasses import asdict, replace
 
@@ -186,9 +187,11 @@ class EngineCycleMixin(EngineAutomaticCycleMixin):
                 )
             order_account = reservations.adjusted_account(order_account)
             risk_manager = self.risk_manager
-            core_entry = is_core_entry(self.config.strategy, symbol, decision)
+            core_entry = is_core_entry(self.config.strategy, symbol, decision) or low_turnover_etf_entry(
+                self.config.strategy, symbol, decision
+            )
             if core_entry:
-                order = core_buy_order(self.config.strategy, decision, order_account, position)
+                order = low_turnover_buy_order(self.config.strategy, decision, order_account, position)
             else:
                 order = risk_manager.build_order(
                     decision,

@@ -1,6 +1,7 @@
 """Entry cost checks before selection, before sizing, and before submission."""
 from __future__ import annotations
-from .etf_core_mode import core_buy_order, is_core_symbol
+from .etf_core_mode import is_core_symbol
+from .quant_risk.account_tier import is_small_tier_etf, low_turnover_buy_order
 
 from dataclasses import replace
 
@@ -43,7 +44,7 @@ class EngineCostPolicyMixin:
     def _entry_order_cost_check(self, decision, bars, order, account):
         if order is None or order.side != "buy" or getattr(self, "execution_cost_model", None) is None:
             return ""
-        if is_core_symbol(self.config.strategy, order.symbol):
+        if is_core_symbol(self.config.strategy, order.symbol) or is_small_tier_etf(self.config.strategy, order.symbol):
             return ""
         quote = self._entry_cost_quotes.get(order.symbol)
         if quote is None:
@@ -65,8 +66,8 @@ class EngineCostPolicyMixin:
             account, _ = self._account_for_order(account, order.symbol, quote.ask)
             positions = self._load_positions(refresh=True)
             decision = TradeDecision(order.symbol, "buy", 0, quote.ask, [], quote.ask * self.config.strategy.stop_loss_pct)
-            if is_core_symbol(self.config.strategy, order.symbol):
-                allowed = core_buy_order(self.config.strategy, decision, account, positions.get(order.symbol))
+            if is_core_symbol(self.config.strategy, order.symbol) or is_small_tier_etf(self.config.strategy, order.symbol):
+                allowed = low_turnover_buy_order(self.config.strategy, decision, account, positions.get(order.symbol))
                 if allowed is None or (allowed.qty or 0) < (order.qty or 0):
                     return order, "entry_cost_capacity_changed"
                 self._entry_cost_quotes[order.symbol] = quote

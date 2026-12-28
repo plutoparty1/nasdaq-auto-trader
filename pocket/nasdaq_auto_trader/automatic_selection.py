@@ -120,6 +120,11 @@ def prepare_automatic_selection(
     if request.entry_context is not None and etf_core_enabled(config.strategy):
         from nasdaq_auto_trader.etf_core_selection import prepare_core_selection
         return prepare_core_selection(request, snapshot, resolution, risk_limits, freshness.warnings)
+    if request.entry_context is not None:
+        from nasdaq_auto_trader.quant_risk.account_tier import is_small_tier_equity
+        if is_small_tier_equity(config.strategy, request.entry_context.account.equity):
+            from nasdaq_auto_trader.quant_risk.small_tier_selection import prepare_small_tier_selection
+            return prepare_small_tier_selection(request, snapshot, resolution, risk_limits, freshness.warnings)
     daily_minimum_due = bool(
         request.entry_context is not None and request.entry_context.daily_minimum_due
     )

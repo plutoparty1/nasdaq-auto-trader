@@ -16,7 +16,13 @@ from .config_manager import (
 )
 from .daily_buy_objective import daily_minimum_decision
 from .entry_pricing import price_entry_decision
-from .etf_core_mode import buy_gate, core_buy_order, core_risk_limits, is_core_entry
+from .etf_core_mode import buy_gate, core_risk_limits, is_core_entry
+from .quant_risk.account_tier import (
+    is_small_tier_equity,
+    is_small_tier_etf,
+    low_turnover_buy_order,
+    low_turnover_etf_entry,
+)
 from .models import AccountSnapshot, Bar, Position
 from .risk import RiskManager, RiskConfig
 from .strategy import TechnicalStrategy
@@ -91,11 +97,19 @@ class EntryEligibilityContext:
                         + ",".join(decision.reasons)
                     )
                 case "buy":
-                    core_entry = is_core_entry(config.strategy, symbol, decision)
+                    if (
+                        is_small_tier_equity(config.strategy, self.account.equity)
+                        and not is_small_tier_etf(config.strategy, symbol)
+                    ):
+                        warnings.append(f"entry_small_tier_etf_only:{symbol}")
+                        continue
+                    core_entry = is_core_entry(config.strategy, symbol, decision) or low_turnover_etf_entry(
+                        config.strategy, symbol, decision
+                    )
 
                     def size(snapshot: AccountSnapshot):
                         if core_entry:
-                            return core_buy_order(config.strategy, decision, snapshot, position)
+                            return low_turnover_buy_order(config.strategy, decision, snapshot, position)
                         return risk.build_order(decision, snapshot, position, decision.latest_price)
 
                     if size(self.account) is None:
