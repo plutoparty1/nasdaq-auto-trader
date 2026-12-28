@@ -48,7 +48,7 @@ def test_defaults_off_and_legacy_unchanged():
     cfg = StrategyConfig()
     assert cfg.etf_core_mode_enabled is False
     assert cfg.etf_core_symbols == ("SPYM",)
-    assert cfg.etf_core_fee_rate == 0.0045
+    assert cfg.etf_core_fee_rate == 0.0025
     assert cfg.etf_core_max_orders_per_month == 2
     assert cfg.etf_core_hold_without_tight_stops is True
     assert TradingSettings().etf_core_mode_enabled is False
@@ -95,10 +95,10 @@ def test_whitelisted_etf_entry_and_cash_guard():
     decision = TechnicalStrategy(ON).decide("SPYM", data, None)
     assert decision.action == "buy" and decision.reasons == [ENTRY]
     assert decision.risk_per_share == 80.0 * ON.etf_core_catastrophe_stop_pct
-    assert affordable_whole_shares(ON, 80.0, 80.0 * 1.0045) == 1
-    assert affordable_whole_shares(ON, 80.0, 80.35) == 0
-    assert buy_gate(ON, "SPYM", buy_order(), 80.0, 80.35, None, 0) == (None, INSUFFICIENT_CASH)
-    gated, reason = buy_gate(ON, "SPYM", buy_order(qty=1), 80.0, 80.36, None, 0)
+    assert affordable_whole_shares(ON, 80.0, 80.0 * 1.0025) == 1
+    assert affordable_whole_shares(ON, 80.0, 80.19) == 0
+    assert buy_gate(ON, "SPYM", buy_order(), 80.0, 80.19, None, 0) == (None, INSUFFICIENT_CASH)
+    gated, reason = buy_gate(ON, "SPYM", buy_order(qty=1), 80.0, 80.20, None, 0)
     assert reason is None and gated.qty == 1.0 and gated.limit_price == 80.0
     # qty is clamped to affordable whole shares; notional orders become whole shares
     gated, _ = buy_gate(ON, "SPYM", buy_order(qty=5), 80.0, 170.0, None, 0)

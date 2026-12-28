@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field, replace
+
+from .cost_model import DEFAULT_SLIPPAGE_RATE, KIS_US_ONLINE_COMMISSION_RATE
 from datetime import datetime, timezone
 from math import isclose, isfinite
 from typing import Any
@@ -118,8 +120,8 @@ class TradingSettings:
     take_profit_r: float = 3.0
     # Default on for the pocket runtime. Missing keys in older JSON pick this up.
     quant_risk_upgrade_enabled: bool = True
-    quant_risk_commission_rate: float = 0.0042
-    quant_risk_slippage_rate: float = 0.001
+    quant_risk_commission_rate: float = KIS_US_ONLINE_COMMISSION_RATE
+    quant_risk_slippage_rate: float = DEFAULT_SLIPPAGE_RATE
     quant_risk_min_cost_multiple: float = 3.0
     quant_risk_cap_pct: float = 0.0125
     quant_risk_max_position_weight: float = 0.10
