@@ -19,6 +19,7 @@ from .broker_response import (
 from .brokers.common import BrokerOrderRejected, BrokerRequestError
 from .brokers.kis_diagnostics import public_diagnostics
 from .order_rejection_guard import OrderRejectionGuard, rejection_guard_path
+from .decision_journal import DecisionJournalWriter, make_decision_id
 from .safety_halt_guard import SafetyHaltGuard, safety_halt_guard_path
 from .config_manager import (
     validate_order_against_settings,
@@ -44,6 +45,12 @@ def _engine_rejection_guard(engine) -> OrderRejectionGuard:
 def _engine_safety_halt_guard(engine) -> SafetyHaltGuard:
     store = getattr(getattr(engine, "automatic_order_guard", None), "session_store", None)
     return SafetyHaltGuard(safety_halt_guard_path(getattr(store, "path", None)))
+
+
+def _engine_decision_journal(engine) -> DecisionJournalWriter:
+    store = getattr(getattr(engine, "automatic_order_guard", None), "session_store", None)
+    spath = getattr(store, "path", None)
+    return DecisionJournalWriter(spath.with_name("decision-journal.jsonl") if spath is not None else None)
 
 
 class EngineOrderMixin:
@@ -295,6 +302,24 @@ class EngineOrderMixin:
                     "terminal": outcome_block.terminal,
                     "broker_submitted": broker_response_submitted(response),
                 }
+        if self.config.mode == "live":
+            now_dt = self._clock()
+            day_str = now_dt.astimezone(EASTERN).date().isoformat()
+            sig_ts = str(getattr(automatic_context, "signal_timestamp", "") or now_dt.isoformat())
+            planned_px = getattr(self, "_original_planned_prices", {}).get(order.symbol) or order.limit_price
+            fill_px = response.get("average_fill_price") or response.get("filled_avg_price") or response.get("fill_price") if isinstance(response, dict) else None
+            _engine_decision_journal(self).record({
+                "decision_id": make_decision_id(day_str, order.symbol, order.side, sig_ts),
+                "market_date": day_str,
+                "symbol": order.symbol,
+                "side": order.side,
+                "signal_timestamp": sig_ts,
+                "planned_price": planned_px,
+                "limit_price": order.limit_price,
+                "fill_price": fill_px,
+                "order_outcome": "submitted" if broker_response_submitted(response) else str(response.get("status") if isinstance(response, dict) else "unknown"),
+                "outcome_reason": str(response.get("reason", "") if isinstance(response, dict) else ""),
+            })
         if self.config.mode == "dry_run" or broker_response_submitted(response):
             return response
         response_status = broker_response_status(response)
