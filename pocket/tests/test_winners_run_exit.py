@@ -22,7 +22,8 @@ def _held(price: float, peak: float, entry: float = 100.0) -> Position:
 
 def _live(**changes) -> TechnicalStrategy:
     mapped = apply_settings_to_app_config(AppConfig(), TradingSettings()).strategy
-    return TechnicalStrategy(replace(mapped, sell_score=999, **changes))
+    # Isolate the winners-run profit floor from the separate chandelier overlay.
+    return TechnicalStrategy(replace(mapped, sell_score=999, quant_risk_chandelier_exit_enabled=False, **changes))
 
 
 def test_pocket_defaults_keep_the_stop_and_lift_the_profit_side() -> None:

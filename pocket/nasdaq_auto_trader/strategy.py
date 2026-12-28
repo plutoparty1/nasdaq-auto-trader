@@ -17,6 +17,13 @@ from .indicators import (
     stochastic_oscillator,
 )
 from .etf_core_mode import core_decision, core_protective_exit, holds_without_tight_stops
+from .quant_risk.account_tier import (
+    chandelier_exits_enabled,
+    holds_small_tier_etf,
+    small_tier_decision,
+    small_tier_protective_exit,
+)
+from .quant_risk.atr_trail import chandelier_exit_hit, chandelier_stop_from_bars
 from .models import Bar, Position, TradeDecision
 from .phase1_guard import RegimeProvider, entry_block_reason, exit_reason
 from .profit_exit import profit_exit_levels
@@ -55,6 +62,9 @@ class TechnicalStrategy:
         core = core_decision(self.config, symbol, latest_price, position)
         if core is not None:
             return core
+        small = small_tier_decision(self.config, symbol, latest_price, position)
+        if small is not None:
+            return small
 
         minimum_bars = self._minimum_bars()
         if len(bars) < minimum_bars:
@@ -86,9 +96,13 @@ class TechnicalStrategy:
                             return TradeDecision(
                                 symbol, "hold", buy_score, latest_price, [*buy_reasons, lens_reason],
                             )
+                    take_profit_pct = self.config.take_profit_pct
+                    if chandelier_exits_enabled(self.config):
+                        # Winners are no longer capped by the tight stored target.
+                        take_profit_pct = max(take_profit_pct, 1.0)
                     edge = evaluate_cost_edge(
                         bars, latest_price,
-                        take_profit_pct=self.config.take_profit_pct,
+                        take_profit_pct=take_profit_pct,
                         atr_take_profit_multiplier=self.config.atr_take_profit_multiplier,
                         config=cfg,
                     )
@@ -106,6 +120,8 @@ class TechnicalStrategy:
             )
 
         if position is not None and sell_score >= self.config.sell_score:
+            if chandelier_exits_enabled(self.config):
+                return TradeDecision(symbol, "hold", sell_score, latest_price, [*sell_reasons, "chandelier_hold_winner"])
             return TradeDecision(symbol, "sell", sell_score, latest_price, sell_reasons)
 
         reasons = buy_reasons if position is None else sell_reasons
@@ -162,9 +178,22 @@ class TechnicalStrategy:
             return TradeDecision(symbol, "hold", 0, latest_price, ["invalid_entry_price"])
         if holds_without_tight_stops(self.config, symbol):
             return core_protective_exit(self.config, symbol, position, latest_price)
+        if holds_small_tier_etf(self.config, symbol):
+            return small_tier_protective_exit(self.config, symbol, position, latest_price)
         levels = profit_exit_levels(self.config)
         if latest_price <= entry * (1 - self.config.stop_loss_pct):
             return TradeDecision(symbol, "sell", 99, latest_price, ["fixed_stop_loss"])
+        if chandelier_exits_enabled(self.config):
+            stop = chandelier_stop_from_bars(
+                bars,
+                position,
+                stop_loss_pct=self.config.stop_loss_pct,
+                atr_period=int(getattr(self.config, "quant_risk_chandelier_atr_period", 14)),
+                k=float(getattr(self.config, "quant_risk_chandelier_k", 3.0)),
+            )
+            if chandelier_exit_hit(latest_price, stop):
+                return TradeDecision(symbol, "sell", 97, latest_price, ["chandelier_atr_trail"])
+            return None
         if latest_price >= entry * (1 + levels.take_profit_pct):
             return TradeDecision(symbol, "sell", 90, latest_price, ["fixed_take_profit"])
 

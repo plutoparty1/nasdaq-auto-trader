@@ -280,7 +280,10 @@ class LiveWebService:
             from .etf_core_mode import is_core_symbol
             from .strategy_config import StrategyConfig
             strategy = getattr(self.service.runtime.config, "strategy", None)
-            core = isinstance(strategy, StrategyConfig) and is_core_symbol(strategy, order.symbol)
+            from .quant_risk.account_tier import is_small_tier_etf
+            core = isinstance(strategy, StrategyConfig) and (
+                is_core_symbol(strategy, order.symbol) or is_small_tier_etf(strategy, order.symbol)
+            )
             price, qty = order.limit_price, order.qty
             if price is None or qty is None or isinstance(price, bool) or isinstance(qty, bool) or not math.isfinite(price) or not math.isfinite(qty) or not (core or settings.min_price_usd <= price <= settings.max_price_usd) or qty <= 0 or qty != int(qty):
                 return "pocket_price_or_quantity"

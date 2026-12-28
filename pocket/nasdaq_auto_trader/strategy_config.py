@@ -85,3 +85,16 @@ class StrategyConfig:
     quant_risk_min_atr_pct: float = 0.012
     quant_risk_max_atr_pct: float = 0.070
     quant_risk_require_bull_bear: bool = True
+    # Let-winners-run chandelier exits. Off keeps StrategyConfig() legacy tests.
+    # Pocket TradingSettings turns this on together with the quant-risk upgrade.
+    quant_risk_chandelier_exit_enabled: bool = False
+    quant_risk_chandelier_atr_period: int = 14
+    quant_risk_chandelier_k: float = 3.0
+    # Small-account ETF tier. Off keeps StrategyConfig() legacy tests.
+    quant_risk_small_account_tier_enabled: bool = False
+    quant_risk_small_account_equity_usd: float = 2000.0
+    quant_risk_small_tier_symbols: tuple[str, ...] = ("SCHB", "SCHG", "SCHD", "SPYM", "XLF", "XLE")
+    # Optional causal QQQ SMA200 gate. Default off: it did not improve OOS
+    # expectancy on the PR #18 book. Kept configurable and tested for causality.
+    quant_risk_market_regime_enabled: bool = False
+    quant_risk_regime_sma: int = 200

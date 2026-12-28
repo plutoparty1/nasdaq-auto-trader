@@ -10,7 +10,8 @@ from .automatic_sell_receipts import automatic_sell_receipt_block
 from .automatic_order_types import AutomaticOrderBlock
 from .automatic_risk import CycleReservationLedger, order_notional
 from .brokers.common import BrokerRequestError
-from .etf_core_mode import core_buy_order, core_risk_limits, is_core_entry
+from .etf_core_mode import core_risk_limits, is_core_entry
+from .quant_risk.account_tier import low_turnover_buy_order, low_turnover_etf_entry
 from .models import OrderRequest, TradeDecision
 from .trading_session_store import SessionStoreError
 
@@ -77,9 +78,11 @@ def automatic_pending_order_block(
         decision = TradeDecision(order.symbol, order.side, 0, price, [], risk_per_share)
         # Core ETF buys are sized by settled cash + fee, not the small-cap
         # percentage / $35 notional caps used by risk_manager.build_order.
-        core_entry = is_core_entry(engine.config.strategy, order.symbol, decision)
+        core_entry = is_core_entry(engine.config.strategy, order.symbol, decision) or low_turnover_etf_entry(
+            engine.config.strategy, order.symbol, decision
+        )
         if core_entry:
-            allowed = core_buy_order(engine.config.strategy, decision, account, position)
+            allowed = low_turnover_buy_order(engine.config.strategy, decision, account, position)
         else:
             allowed = engine.risk_manager.build_order(decision, account, position, price)
         notional = order_notional(order, price)

@@ -8,6 +8,7 @@ from typing import Any, Mapping, Sequence
 from nasdaq_auto_trader.ai_agent_lens.debate import DebateResult, verify_setup
 from nasdaq_auto_trader.ai_agent_lens.packet import AiAgentLens, LensConfig, LensDataError
 from nasdaq_auto_trader.etf_core_mode import etf_core_enabled, is_core_symbol
+from nasdaq_auto_trader.quant_risk.account_tier import is_small_tier_etf
 from nasdaq_auto_trader.models import Bar
 from nasdaq_auto_trader.strategy_config import StrategyConfig
 
@@ -107,7 +108,7 @@ def evaluate_entry_pipeline(
 ) -> EntryPipelineDecision:
     """Reject-only gate used after a technical buy signal and before any order."""
 
-    if is_core_symbol(strategy, symbol):
+    if is_core_symbol(strategy, symbol) or is_small_tier_etf(strategy, symbol):
         return EntryPipelineDecision(True, REASON_CORE_BYPASS, symbol)
     cfg = config_from_strategy(strategy)
     if not cfg.enabled:

@@ -125,6 +125,10 @@ class TradingSettings:
     quant_risk_max_position_weight: float = 0.10
     quant_risk_top_k: int = 8
     quant_risk_require_bull_bear: bool = True
+    quant_risk_chandelier_exit_enabled: bool = True
+    quant_risk_small_account_tier_enabled: bool = True
+    quant_risk_small_account_equity_usd: float = 2000.0
+    quant_risk_market_regime_enabled: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

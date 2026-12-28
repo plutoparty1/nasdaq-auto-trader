@@ -66,6 +66,10 @@ def apply_settings_to_app_config(
         quant_risk_max_position_weight=settings.quant_risk_max_position_weight,
         quant_risk_top_k=settings.quant_risk_top_k,
         quant_risk_require_bull_bear=settings.quant_risk_require_bull_bear,
+        quant_risk_chandelier_exit_enabled=settings.quant_risk_chandelier_exit_enabled,
+        quant_risk_small_account_tier_enabled=settings.quant_risk_small_account_tier_enabled,
+        quant_risk_small_account_equity_usd=settings.quant_risk_small_account_equity_usd,
+        quant_risk_market_regime_enabled=settings.quant_risk_market_regime_enabled,
     )
     risk = replace(
         base_config.risk,

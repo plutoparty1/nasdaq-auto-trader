@@ -27,6 +27,7 @@ from .market_hours import EASTERN, regular_market_session
 from .live_authorization import broker_authorization_digest
 from .models import AccountSnapshot, OrderRequest, Position, TradeDecision
 from .etf_core_mode import EtfCoreOrderLedger, buy_gate, etf_core_enabled, holds_without_tight_stops, is_core_symbol
+from .quant_risk.account_tier import holds_small_tier_etf
 from .phase1_guard import time_stop_due
 from .production_policy import production_order_block
 from .safe_runtime import orders_locked
@@ -311,7 +312,7 @@ class EngineOrderMixin:
         """Turn a hold decision into sell when the GUI session hold timer expires."""
 
         settings = self.trading_settings
-        if holds_without_tight_stops(self.config.strategy, symbol):
+        if holds_without_tight_stops(self.config.strategy, symbol) or holds_small_tier_etf(self.config.strategy, symbol):
             return decision
         if (
             settings is not None and position is not None and position.qty > 0

@@ -1,0 +1,1856 @@
+{
+  "assumptions": {
+    "commission_one_way": 0.0042,
+    "slippage_one_way": 0.001,
+    "round_trip_cost_pct": 0.0104,
+    "signal_bars": "<= t-1",
+    "fill": "next session open",
+    "integer_shares": true,
+    "live_orders": false,
+    "parameters": "textbook defaults, no grid search"
+  },
+  "problem1": {
+    "pr18_baseline": {
+      "full": {
+        "net_pnl_usd": -35.49,
+        "net_pnl_pct": -0.3549,
+        "total_fees_slippage_usd": 262.11,
+        "win_rate_pct": 44.64,
+        "trade_count": 56,
+        "max_drawdown_pct": 1.3361,
+        "profit_factor": 0.8943,
+        "expectancy_usd": -0.6338,
+        "ending_equity": 9964.51
+      },
+      "in_sample": {
+        "net_pnl_usd": 41.55,
+        "net_pnl_pct": 0.4155,
+        "total_fees_slippage_usd": 144.55,
+        "win_rate_pct": 50.0,
+        "trade_count": 30,
+        "max_drawdown_pct": 0.4852,
+        "profit_factor": 1.5013,
+        "expectancy_usd": 1.385,
+        "ending_equity": 10041.55
+      },
+      "out_of_sample": {
+        "net_pnl_usd": -77.04,
+        "net_pnl_pct": -0.7704,
+        "total_fees_slippage_usd": 117.55,
+        "win_rate_pct": 38.46,
+        "trade_count": 26,
+        "max_drawdown_pct": 1.2748,
+        "profit_factor": 0.6955,
+        "expectancy_usd": -2.9632,
+        "ending_equity": 9922.96
+      },
+      "y2024": {
+        "net_pnl_usd": 25.01,
+        "net_pnl_pct": 0.2501,
+        "total_fees_slippage_usd": 111.52,
+        "win_rate_pct": 47.83,
+        "trade_count": 23,
+        "max_drawdown_pct": 0.4852,
+        "profit_factor": 1.3488,
+        "expectancy_usd": 1.0872,
+        "ending_equity": 10025.01
+      },
+      "y2025": {
+        "net_pnl_usd": -34.29,
+        "net_pnl_pct": -0.3429,
+        "total_fees_slippage_usd": 92.98,
+        "win_rate_pct": 40.0,
+        "trade_count": 20,
+        "max_drawdown_pct": 0.9521,
+        "profit_factor": 0.7272,
+        "expectancy_usd": -1.7147,
+        "ending_equity": 9965.71
+      },
+      "y2026": {
+        "net_pnl_usd": -26.21,
+        "net_pnl_pct": -0.2621,
+        "total_fees_slippage_usd": 57.61,
+        "win_rate_pct": 46.15,
+        "trade_count": 13,
+        "max_drawdown_pct": 0.9588,
+        "profit_factor": 0.8108,
+        "expectancy_usd": -2.0159,
+        "ending_equity": 9973.79
+      }
+    },
+    "regime_qqq_sma200": {
+      "full": {
+        "net_pnl_usd": -44.71,
+        "net_pnl_pct": -0.4471,
+        "total_fees_slippage_usd": 245.88,
+        "win_rate_pct": 43.4,
+        "trade_count": 53,
+        "max_drawdown_pct": 0.9719,
+        "profit_factor": 0.8506,
+        "expectancy_usd": -0.8436,
+        "ending_equity": 9955.29
+      },
+      "in_sample": {
+        "net_pnl_usd": 38.86,
+        "net_pnl_pct": 0.3886,
+        "total_fees_slippage_usd": 138.94,
+        "win_rate_pct": 48.28,
+        "trade_count": 29,
+        "max_drawdown_pct": 0.4852,
+        "profit_factor": 1.4689,
+        "expectancy_usd": 1.34,
+        "ending_equity": 10038.86
+      },
+      "out_of_sample": {
+        "net_pnl_usd": -83.57,
+        "net_pnl_pct": -0.8357,
+        "total_fees_slippage_usd": 106.94,
+        "win_rate_pct": 37.5,
+        "trade_count": 24,
+        "max_drawdown_pct": 0.9085,
+        "profit_factor": 0.6138,
+        "expectancy_usd": -3.4823,
+        "ending_equity": 9916.43
+      },
+      "y2024": {
+        "net_pnl_usd": 25.01,
+        "net_pnl_pct": 0.2501,
+        "total_fees_slippage_usd": 111.52,
+        "win_rate_pct": 47.83,
+        "trade_count": 23,
+        "max_drawdown_pct": 0.4852,
+        "profit_factor": 1.3488,
+        "expectancy_usd": 1.0872,
+        "ending_equity": 10025.01
+      },
+      "y2025": {
+        "net_pnl_usd": -36.98,
+        "net_pnl_pct": -0.3698,
+        "total_fees_slippage_usd": 87.37,
+        "win_rate_pct": 36.84,
+        "trade_count": 19,
+        "max_drawdown_pct": 0.9524,
+        "profit_factor": 0.7058,
+        "expectancy_usd": -1.9464,
+        "ending_equity": 9963.02
+      },
+      "y2026": {
+        "net_pnl_usd": -32.74,
+        "net_pnl_pct": -0.3274,
+        "total_fees_slippage_usd": 46.99,
+        "win_rate_pct": 45.45,
+        "trade_count": 11,
+        "max_drawdown_pct": 0.5933,
+        "profit_factor": 0.6787,
+        "expectancy_usd": -2.9761,
+        "ending_equity": 9967.26
+      }
+    },
+    "regime_qqq_sma50_gt_sma200": {
+      "full": {
+        "net_pnl_usd": -43.97,
+        "net_pnl_pct": -0.4397,
+        "total_fees_slippage_usd": 239.7,
+        "win_rate_pct": 45.1,
+        "trade_count": 51,
+        "max_drawdown_pct": 1.3707,
+        "profit_factor": 0.8646,
+        "expectancy_usd": -0.8621,
+        "ending_equity": 9956.03
+      },
+      "in_sample": {
+        "net_pnl_usd": 33.08,
+        "net_pnl_pct": 0.3308,
+        "total_fees_slippage_usd": 122.14,
+        "win_rate_pct": 52.0,
+        "trade_count": 25,
+        "max_drawdown_pct": 0.4852,
+        "profit_factor": 1.4614,
+        "expectancy_usd": 1.323,
+        "ending_equity": 10033.08
+      },
+      "out_of_sample": {
+        "net_pnl_usd": -77.04,
+        "net_pnl_pct": -0.7704,
+        "total_fees_slippage_usd": 117.55,
+        "win_rate_pct": 38.46,
+        "trade_count": 26,
+        "max_drawdown_pct": 1.2748,
+        "profit_factor": 0.6955,
+        "expectancy_usd": -2.9632,
+        "ending_equity": 9922.96
+      },
+      "y2024": {
+        "net_pnl_usd": 25.01,
+        "net_pnl_pct": 0.2501,
+        "total_fees_slippage_usd": 111.52,
+        "win_rate_pct": 47.83,
+        "trade_count": 23,
+        "max_drawdown_pct": 0.4852,
+        "profit_factor": 1.3488,
+        "expectancy_usd": 1.0872,
+        "ending_equity": 10025.01
+      },
+      "y2025": {
+        "net_pnl_usd": -42.77,
+        "net_pnl_pct": -0.4277,
+        "total_fees_slippage_usd": 70.58,
+        "win_rate_pct": 40.0,
+        "trade_count": 15,
+        "max_drawdown_pct": 0.8858,
+        "profit_factor": 0.6266,
+        "expectancy_usd": -2.8511,
+        "ending_equity": 9957.23
+      },
+      "y2026": {
+        "net_pnl_usd": -26.21,
+        "net_pnl_pct": -0.2621,
+        "total_fees_slippage_usd": 57.61,
+        "win_rate_pct": 46.15,
+        "trade_count": 13,
+        "max_drawdown_pct": 0.9588,
+        "profit_factor": 0.8108,
+        "expectancy_usd": -2.0159,
+        "ending_equity": 9973.79
+      }
+    },
+    "regime_both": {
+      "full": {
+        "net_pnl_usd": -53.19,
+        "net_pnl_pct": -0.5319,
+        "total_fees_slippage_usd": 223.47,
+        "win_rate_pct": 43.75,
+        "trade_count": 48,
+        "max_drawdown_pct": 1.0328,
+        "profit_factor": 0.8154,
+        "expectancy_usd": -1.1081,
+        "ending_equity": 9946.81
+      },
+      "in_sample": {
+        "net_pnl_usd": 30.39,
+        "net_pnl_pct": 0.3039,
+        "total_fees_slippage_usd": 116.53,
+        "win_rate_pct": 50.0,
+        "trade_count": 24,
+        "max_drawdown_pct": 0.4852,
+        "profit_factor": 1.4239,
+        "expectancy_usd": 1.2662,
+        "ending_equity": 10030.39
+      },
+      "out_of_sample": {
+        "net_pnl_usd": -83.57,
+        "net_pnl_pct": -0.8357,
+        "total_fees_slippage_usd": 106.94,
+        "win_rate_pct": 37.5,
+        "trade_count": 24,
+        "max_drawdown_pct": 0.9085,
+        "profit_factor": 0.6138,
+        "expectancy_usd": -3.4823,
+        "ending_equity": 9916.43
+      },
+      "y2024": {
+        "net_pnl_usd": 25.01,
+        "net_pnl_pct": 0.2501,
+        "total_fees_slippage_usd": 111.52,
+        "win_rate_pct": 47.83,
+        "trade_count": 23,
+        "max_drawdown_pct": 0.4852,
+        "profit_factor": 1.3488,
+        "expectancy_usd": 1.0872,
+        "ending_equity": 10025.01
+      },
+      "y2025": {
+        "net_pnl_usd": -45.45,
+        "net_pnl_pct": -0.4545,
+        "total_fees_slippage_usd": 64.96,
+        "win_rate_pct": 35.71,
+        "trade_count": 14,
+        "max_drawdown_pct": 0.8861,
+        "profit_factor": 0.6031,
+        "expectancy_usd": -3.2467,
+        "ending_equity": 9954.55
+      },
+      "y2026": {
+        "net_pnl_usd": -32.74,
+        "net_pnl_pct": -0.3274,
+        "total_fees_slippage_usd": 46.99,
+        "win_rate_pct": 45.45,
+        "trade_count": 11,
+        "max_drawdown_pct": 0.5933,
+        "profit_factor": 0.6787,
+        "expectancy_usd": -2.9761,
+        "ending_equity": 9967.26
+      }
+    },
+    "stock_close_gt_sma50": {
+      "full": {
+        "net_pnl_usd": -51.58,
+        "net_pnl_pct": -0.5158,
+        "total_fees_slippage_usd": 257.04,
+        "win_rate_pct": 43.64,
+        "trade_count": 55,
+        "max_drawdown_pct": 1.4962,
+        "profit_factor": 0.8464,
+        "expectancy_usd": -0.9379,
+        "ending_equity": 9948.42
+      },
+      "in_sample": {
+        "net_pnl_usd": 41.55,
+        "net_pnl_pct": 0.4155,
+        "total_fees_slippage_usd": 144.55,
+        "win_rate_pct": 50.0,
+        "trade_count": 30,
+        "max_drawdown_pct": 0.4852,
+        "profit_factor": 1.5013,
+        "expectancy_usd": 1.385,
+        "ending_equity": 10041.55
+      },
+      "out_of_sample": {
+        "net_pnl_usd": -93.13,
+        "net_pnl_pct": -0.9313,
+        "total_fees_slippage_usd": 112.49,
+        "win_rate_pct": 36.0,
+        "trade_count": 25,
+        "max_drawdown_pct": 1.4357,
+        "profit_factor": 0.6319,
+        "expectancy_usd": -3.7252,
+        "ending_equity": 9906.87
+      },
+      "y2024": {
+        "net_pnl_usd": 25.01,
+        "net_pnl_pct": 0.2501,
+        "total_fees_slippage_usd": 111.52,
+        "win_rate_pct": 47.83,
+        "trade_count": 23,
+        "max_drawdown_pct": 0.4852,
+        "profit_factor": 1.3488,
+        "expectancy_usd": 1.0872,
+        "ending_equity": 10025.01
+      },
+      "y2025": {
+        "net_pnl_usd": -34.29,
+        "net_pnl_pct": -0.3429,
+        "total_fees_slippage_usd": 92.98,
+        "win_rate_pct": 40.0,
+        "trade_count": 20,
+        "max_drawdown_pct": 0.9521,
+        "profit_factor": 0.7272,
+        "expectancy_usd": -1.7147,
+        "ending_equity": 9965.71
+      },
+      "y2026": {
+        "net_pnl_usd": -42.29,
+        "net_pnl_pct": -0.4229,
+        "total_fees_slippage_usd": 52.54,
+        "win_rate_pct": 41.67,
+        "trade_count": 12,
+        "max_drawdown_pct": 0.9604,
+        "profit_factor": 0.6947,
+        "expectancy_usd": -3.5245,
+        "ending_equity": 9957.71
+      }
+    },
+    "stock_sma20_gt_sma50": {
+      "full": {
+        "net_pnl_usd": -44.57,
+        "net_pnl_pct": -0.4457,
+        "total_fees_slippage_usd": 160.65,
+        "win_rate_pct": 42.86,
+        "trade_count": 35,
+        "max_drawdown_pct": 1.3279,
+        "profit_factor": 0.7628,
+        "expectancy_usd": -1.2734,
+        "ending_equity": 9955.43
+      },
+      "in_sample": {
+        "net_pnl_usd": 71.1,
+        "net_pnl_pct": 0.711,
+        "total_fees_slippage_usd": 89.47,
+        "win_rate_pct": 52.63,
+        "trade_count": 19,
+        "max_drawdown_pct": 0.203,
+        "profit_factor": 3.6102,
+        "expectancy_usd": 3.742,
+        "ending_equity": 10071.1
+      },
+      "out_of_sample": {
+        "net_pnl_usd": -115.67,
+        "net_pnl_pct": -1.1567,
+        "total_fees_slippage_usd": 71.18,
+        "win_rate_pct": 31.25,
+        "trade_count": 16,
+        "max_drawdown_pct": 1.3146,
+        "profit_factor": 0.2801,
+        "expectancy_usd": -7.2292,
+        "ending_equity": 9884.33
+      },
+      "y2024": {
+        "net_pnl_usd": 62.63,
+        "net_pnl_pct": 0.6263,
+        "total_fees_slippage_usd": 67.06,
+        "win_rate_pct": 57.14,
+        "trade_count": 14,
+        "max_drawdown_pct": 0.203,
+        "profit_factor": 4.9037,
+        "expectancy_usd": 4.4732,
+        "ending_equity": 10062.63
+      },
+      "y2025": {
+        "net_pnl_usd": -63.94,
+        "net_pnl_pct": -0.6394,
+        "total_fees_slippage_usd": 69.21,
+        "win_rate_pct": 33.33,
+        "trade_count": 15,
+        "max_drawdown_pct": 0.793,
+        "profit_factor": 0.4386,
+        "expectancy_usd": -4.2624,
+        "ending_equity": 9936.06
+      },
+      "y2026": {
+        "net_pnl_usd": -43.26,
+        "net_pnl_pct": -0.4326,
+        "total_fees_slippage_usd": 24.38,
+        "win_rate_pct": 33.33,
+        "trade_count": 6,
+        "max_drawdown_pct": 0.5795,
+        "profit_factor": 0.2538,
+        "expectancy_usd": -7.2095,
+        "ending_equity": 9956.74
+      }
+    },
+    "atr_trail_let_winners_run": {
+      "full": {
+        "net_pnl_usd": -87.39,
+        "net_pnl_pct": -0.8739,
+        "total_fees_slippage_usd": 261.84,
+        "win_rate_pct": 41.07,
+        "trade_count": 56,
+        "max_drawdown_pct": 1.8031,
+        "profit_factor": 0.7533,
+        "expectancy_usd": -1.5606,
+        "ending_equity": 9912.61
+      },
+      "in_sample": {
+        "net_pnl_usd": 19.75,
+        "net_pnl_pct": 0.1975,
+        "total_fees_slippage_usd": 144.44,
+        "win_rate_pct": 46.67,
+        "trade_count": 30,
+        "max_drawdown_pct": 0.7022,
+        "profit_factor": 1.2166,
+        "expectancy_usd": 0.6585,
+        "ending_equity": 10019.75
+      },
+      "out_of_sample": {
+        "net_pnl_usd": -107.15,
+        "net_pnl_pct": -1.0715,
+        "total_fees_slippage_usd": 117.4,
+        "win_rate_pct": 34.62,
+        "trade_count": 26,
+        "max_drawdown_pct": 1.5758,
+        "profit_factor": 0.5926,
+        "expectancy_usd": -4.121,
+        "ending_equity": 9892.85
+      },
+      "y2024": {
+        "net_pnl_usd": 3.21,
+        "net_pnl_pct": 0.0321,
+        "total_fees_slippage_usd": 111.4,
+        "win_rate_pct": 43.48,
+        "trade_count": 23,
+        "max_drawdown_pct": 0.7022,
+        "profit_factor": 1.0401,
+        "expectancy_usd": 0.1396,
+        "ending_equity": 10003.21
+      },
+      "y2025": {
+        "net_pnl_usd": -64.4,
+        "net_pnl_pct": -0.644,
+        "total_fees_slippage_usd": 92.83,
+        "win_rate_pct": 35.0,
+        "trade_count": 20,
+        "max_drawdown_pct": 1.2525,
+        "profit_factor": 0.5254,
+        "expectancy_usd": -3.2198,
+        "ending_equity": 9935.6
+      },
+      "y2026": {
+        "net_pnl_usd": -26.21,
+        "net_pnl_pct": -0.2621,
+        "total_fees_slippage_usd": 57.61,
+        "win_rate_pct": 46.15,
+        "trade_count": 13,
+        "max_drawdown_pct": 0.9588,
+        "profit_factor": 0.8108,
+        "expectancy_usd": -2.0159,
+        "ending_equity": 9973.79
+      }
+    },
+    "combo_regime_trend_atr": {
+      "full": {
+        "net_pnl_usd": -5.44,
+        "net_pnl_pct": -0.0544,
+        "total_fees_slippage_usd": 216.52,
+        "win_rate_pct": 46.81,
+        "trade_count": 47,
+        "max_drawdown_pct": 1.5808,
+        "profit_factor": 0.9889,
+        "expectancy_usd": -0.1158,
+        "ending_equity": 9994.56
+      },
+      "in_sample": {
+        "net_pnl_usd": -6.55,
+        "net_pnl_pct": -0.0655,
+        "total_fees_slippage_usd": 123.84,
+        "win_rate_pct": 50.0,
+        "trade_count": 26,
+        "max_drawdown_pct": 1.4846,
+        "profit_factor": 0.9697,
+        "expectancy_usd": -0.2518,
+        "ending_equity": 9993.45
+      },
+      "out_of_sample": {
+        "net_pnl_usd": 1.1,
+        "net_pnl_pct": 0.011,
+        "total_fees_slippage_usd": 92.68,
+        "win_rate_pct": 42.86,
+        "trade_count": 21,
+        "max_drawdown_pct": 1.5798,
+        "profit_factor": 1.004,
+        "expectancy_usd": 0.0524,
+        "ending_equity": 10001.1
+      },
+      "y2024": {
+        "net_pnl_usd": -69.82,
+        "net_pnl_pct": -0.6982,
+        "total_fees_slippage_usd": 96.16,
+        "win_rate_pct": 45.0,
+        "trade_count": 20,
+        "max_drawdown_pct": 1.376,
+        "profit_factor": 0.5985,
+        "expectancy_usd": -3.4909,
+        "ending_equity": 9930.18
+      },
+      "y2025": {
+        "net_pnl_usd": 30.02,
+        "net_pnl_pct": 0.3002,
+        "total_fees_slippage_usd": 83.84,
+        "win_rate_pct": 50.0,
+        "trade_count": 18,
+        "max_drawdown_pct": 1.4256,
+        "profit_factor": 1.1566,
+        "expectancy_usd": 1.668,
+        "ending_equity": 10030.02
+      },
+      "y2026": {
+        "net_pnl_usd": 27.38,
+        "net_pnl_pct": 0.2738,
+        "total_fees_slippage_usd": 37.93,
+        "win_rate_pct": 44.44,
+        "trade_count": 9,
+        "max_drawdown_pct": 0.776,
+        "profit_factor": 1.2096,
+        "expectancy_usd": 3.0417,
+        "ending_equity": 10027.38
+      }
+    },
+    "combo_full_textbook": {
+      "full": {
+        "net_pnl_usd": -172.45,
+        "net_pnl_pct": -1.7245,
+        "total_fees_slippage_usd": 127.48,
+        "win_rate_pct": 32.14,
+        "trade_count": 28,
+        "max_drawdown_pct": 2.4305,
+        "profit_factor": 0.4762,
+        "expectancy_usd": -6.1588,
+        "ending_equity": 9827.55
+      },
+      "in_sample": {
+        "net_pnl_usd": -40.88,
+        "net_pnl_pct": -0.4088,
+        "total_fees_slippage_usd": 60.78,
+        "win_rate_pct": 30.77,
+        "trade_count": 13,
+        "max_drawdown_pct": 0.9473,
+        "profit_factor": 0.5871,
+        "expectancy_usd": -3.1447,
+        "ending_equity": 9959.12
+      },
+      "out_of_sample": {
+        "net_pnl_usd": -131.56,
+        "net_pnl_pct": -1.3156,
+        "total_fees_slippage_usd": 66.7,
+        "win_rate_pct": 33.33,
+        "trade_count": 15,
+        "max_drawdown_pct": 2.2459,
+        "profit_factor": 0.4284,
+        "expectancy_usd": -8.771,
+        "ending_equity": 9868.44
+      },
+      "y2024": {
+        "net_pnl_usd": -40.88,
+        "net_pnl_pct": -0.4088,
+        "total_fees_slippage_usd": 60.78,
+        "win_rate_pct": 30.77,
+        "trade_count": 13,
+        "max_drawdown_pct": 0.9473,
+        "profit_factor": 0.5871,
+        "expectancy_usd": -3.1447,
+        "ending_equity": 9959.12
+      },
+      "y2025": {
+        "net_pnl_usd": -66.76,
+        "net_pnl_pct": -0.6676,
+        "total_fees_slippage_usd": 46.83,
+        "win_rate_pct": 30.0,
+        "trade_count": 10,
+        "max_drawdown_pct": 1.3359,
+        "profit_factor": 0.5347,
+        "expectancy_usd": -6.6758,
+        "ending_equity": 9933.24
+      },
+      "y2026": {
+        "net_pnl_usd": -64.81,
+        "net_pnl_pct": -0.6481,
+        "total_fees_slippage_usd": 19.87,
+        "win_rate_pct": 40.0,
+        "trade_count": 5,
+        "max_drawdown_pct": 1.0997,
+        "profit_factor": 0.2527,
+        "expectancy_usd": -12.9613,
+        "ending_equity": 9935.19
+      }
+    },
+    "trail_only_chandelier": {
+      "full": {
+        "net_pnl_usd": 669.51,
+        "net_pnl_pct": 6.6951,
+        "total_fees_slippage_usd": 178.71,
+        "win_rate_pct": 27.78,
+        "trade_count": 36,
+        "max_drawdown_pct": 3.9747,
+        "profit_factor": 2.0635,
+        "expectancy_usd": 18.5976,
+        "ending_equity": 10669.51
+      },
+      "in_sample": {
+        "net_pnl_usd": -75.32,
+        "net_pnl_pct": -0.7532,
+        "total_fees_slippage_usd": 87.85,
+        "win_rate_pct": 22.22,
+        "trade_count": 18,
+        "max_drawdown_pct": 2.9337,
+        "profit_factor": 0.7421,
+        "expectancy_usd": -4.1843,
+        "ending_equity": 9924.68
+      },
+      "out_of_sample": {
+        "net_pnl_usd": 738.76,
+        "net_pnl_pct": 7.3876,
+        "total_fees_slippage_usd": 96.27,
+        "win_rate_pct": 36.84,
+        "trade_count": 19,
+        "max_drawdown_pct": 3.9501,
+        "profit_factor": 3.1886,
+        "expectancy_usd": 38.8819,
+        "ending_equity": 10738.76
+      },
+      "y2024": {
+        "net_pnl_usd": -67.94,
+        "net_pnl_pct": -0.6794,
+        "total_fees_slippage_usd": 68.99,
+        "win_rate_pct": 21.43,
+        "trade_count": 14,
+        "max_drawdown_pct": 2.2974,
+        "profit_factor": 0.6828,
+        "expectancy_usd": -4.8532,
+        "ending_equity": 9932.06
+      },
+      "y2025": {
+        "net_pnl_usd": -62.82,
+        "net_pnl_pct": -0.6282,
+        "total_fees_slippage_usd": 56.43,
+        "win_rate_pct": 16.67,
+        "trade_count": 12,
+        "max_drawdown_pct": 1.2701,
+        "profit_factor": 0.7409,
+        "expectancy_usd": -5.2347,
+        "ending_equity": 9937.18
+      },
+      "y2026": {
+        "net_pnl_usd": 769.24,
+        "net_pnl_pct": 7.6924,
+        "total_fees_slippage_usd": 59.33,
+        "win_rate_pct": 45.45,
+        "trade_count": 11,
+        "max_drawdown_pct": 4.2819,
+        "profit_factor": 4.6121,
+        "expectancy_usd": 69.9311,
+        "ending_equity": 10769.24
+      }
+    },
+    "trail_only_regime": {
+      "full": {
+        "net_pnl_usd": 199.59,
+        "net_pnl_pct": 1.9959,
+        "total_fees_slippage_usd": 157.05,
+        "win_rate_pct": 27.27,
+        "trade_count": 33,
+        "max_drawdown_pct": 2.7246,
+        "profit_factor": 1.3742,
+        "expectancy_usd": 6.048,
+        "ending_equity": 10199.59
+      },
+      "in_sample": {
+        "net_pnl_usd": -36.63,
+        "net_pnl_pct": -0.3663,
+        "total_fees_slippage_usd": 82.45,
+        "win_rate_pct": 23.53,
+        "trade_count": 17,
+        "max_drawdown_pct": 2.5524,
+        "profit_factor": 0.8554,
+        "expectancy_usd": -2.1544,
+        "ending_equity": 9963.37
+      },
+      "out_of_sample": {
+        "net_pnl_usd": 230.14,
+        "net_pnl_pct": 2.3014,
+        "total_fees_slippage_usd": 80.01,
+        "win_rate_pct": 35.29,
+        "trade_count": 17,
+        "max_drawdown_pct": 2.7167,
+        "profit_factor": 1.8218,
+        "expectancy_usd": 13.5374,
+        "ending_equity": 10230.14
+      },
+      "y2024": {
+        "net_pnl_usd": -67.94,
+        "net_pnl_pct": -0.6794,
+        "total_fees_slippage_usd": 68.99,
+        "win_rate_pct": 21.43,
+        "trade_count": 14,
+        "max_drawdown_pct": 2.2974,
+        "profit_factor": 0.6828,
+        "expectancy_usd": -4.8532,
+        "ending_equity": 9932.06
+      },
+      "y2025": {
+        "net_pnl_usd": -24.12,
+        "net_pnl_pct": -0.2412,
+        "total_fees_slippage_usd": 51.03,
+        "win_rate_pct": 18.18,
+        "trade_count": 11,
+        "max_drawdown_pct": 1.2653,
+        "profit_factor": 0.8816,
+        "expectancy_usd": -2.1931,
+        "ending_equity": 9975.88
+      },
+      "y2026": {
+        "net_pnl_usd": 300.74,
+        "net_pnl_pct": 3.0074,
+        "total_fees_slippage_usd": 37.08,
+        "win_rate_pct": 50.0,
+        "trade_count": 8,
+        "max_drawdown_pct": 2.6986,
+        "profit_factor": 3.6079,
+        "expectancy_usd": 37.5927,
+        "ending_equity": 10300.74
+      }
+    },
+    "trail_only_regime_sma50": {
+      "full": {
+        "net_pnl_usd": 138.36,
+        "net_pnl_pct": 1.3836,
+        "total_fees_slippage_usd": 159.0,
+        "win_rate_pct": 23.53,
+        "trade_count": 34,
+        "max_drawdown_pct": 3.131,
+        "profit_factor": 1.2371,
+        "expectancy_usd": 4.0694,
+        "ending_equity": 10138.36
+      },
+      "in_sample": {
+        "net_pnl_usd": -36.63,
+        "net_pnl_pct": -0.3663,
+        "total_fees_slippage_usd": 82.45,
+        "win_rate_pct": 23.53,
+        "trade_count": 17,
+        "max_drawdown_pct": 2.5524,
+        "profit_factor": 0.8554,
+        "expectancy_usd": -2.1544,
+        "ending_equity": 9963.37
+      },
+      "out_of_sample": {
+        "net_pnl_usd": 168.91,
+        "net_pnl_pct": 1.6891,
+        "total_fees_slippage_usd": 81.97,
+        "win_rate_pct": 27.78,
+        "trade_count": 18,
+        "max_drawdown_pct": 2.7326,
+        "profit_factor": 1.5116,
+        "expectancy_usd": 9.3838,
+        "ending_equity": 10168.91
+      },
+      "y2024": {
+        "net_pnl_usd": -67.94,
+        "net_pnl_pct": -0.6794,
+        "total_fees_slippage_usd": 68.99,
+        "win_rate_pct": 21.43,
+        "trade_count": 14,
+        "max_drawdown_pct": 2.2974,
+        "profit_factor": 0.6828,
+        "expectancy_usd": -4.8532,
+        "ending_equity": 9932.06
+      },
+      "y2025": {
+        "net_pnl_usd": -24.12,
+        "net_pnl_pct": -0.2412,
+        "total_fees_slippage_usd": 51.03,
+        "win_rate_pct": 18.18,
+        "trade_count": 11,
+        "max_drawdown_pct": 1.2653,
+        "profit_factor": 0.8816,
+        "expectancy_usd": -2.1931,
+        "ending_equity": 9975.88
+      },
+      "y2026": {
+        "net_pnl_usd": 239.52,
+        "net_pnl_pct": 2.3952,
+        "total_fees_slippage_usd": 39.03,
+        "win_rate_pct": 33.33,
+        "trade_count": 9,
+        "max_drawdown_pct": 2.7143,
+        "profit_factor": 2.4475,
+        "expectancy_usd": 26.6128,
+        "ending_equity": 10239.52
+      }
+    },
+    "trail_only_sma50": {
+      "full": {
+        "net_pnl_usd": 608.29,
+        "net_pnl_pct": 6.0829,
+        "total_fees_slippage_usd": 180.67,
+        "win_rate_pct": 24.32,
+        "trade_count": 37,
+        "max_drawdown_pct": 3.9967,
+        "profit_factor": 1.895,
+        "expectancy_usd": 16.4402,
+        "ending_equity": 10608.29
+      },
+      "in_sample": {
+        "net_pnl_usd": -75.32,
+        "net_pnl_pct": -0.7532,
+        "total_fees_slippage_usd": 87.85,
+        "win_rate_pct": 22.22,
+        "trade_count": 18,
+        "max_drawdown_pct": 2.9337,
+        "profit_factor": 0.7421,
+        "expectancy_usd": -4.1843,
+        "ending_equity": 9924.68
+      },
+      "out_of_sample": {
+        "net_pnl_usd": 677.53,
+        "net_pnl_pct": 6.7753,
+        "total_fees_slippage_usd": 98.23,
+        "win_rate_pct": 30.0,
+        "trade_count": 20,
+        "max_drawdown_pct": 3.9719,
+        "profit_factor": 2.7476,
+        "expectancy_usd": 33.8766,
+        "ending_equity": 10677.53
+      },
+      "y2024": {
+        "net_pnl_usd": -67.94,
+        "net_pnl_pct": -0.6794,
+        "total_fees_slippage_usd": 68.99,
+        "win_rate_pct": 21.43,
+        "trade_count": 14,
+        "max_drawdown_pct": 2.2974,
+        "profit_factor": 0.6828,
+        "expectancy_usd": -4.8532,
+        "ending_equity": 9932.06
+      },
+      "y2025": {
+        "net_pnl_usd": -62.82,
+        "net_pnl_pct": -0.6282,
+        "total_fees_slippage_usd": 56.43,
+        "win_rate_pct": 16.67,
+        "trade_count": 12,
+        "max_drawdown_pct": 1.2701,
+        "profit_factor": 0.7409,
+        "expectancy_usd": -5.2347,
+        "ending_equity": 9937.18
+      },
+      "y2026": {
+        "net_pnl_usd": 748.14,
+        "net_pnl_pct": 7.4814,
+        "total_fees_slippage_usd": 55.29,
+        "win_rate_pct": 36.36,
+        "trade_count": 11,
+        "max_drawdown_pct": 3.9468,
+        "profit_factor": 4.355,
+        "expectancy_usd": 68.0125,
+        "ending_equity": 10748.14
+      }
+    }
+  },
+  "problem2": {
+    "135": {
+      "pr18_baseline": {
+        "full": {
+          "net_pnl_usd": 0.0,
+          "net_pnl_pct": 0.0,
+          "total_fees_slippage_usd": 0.0,
+          "win_rate_pct": 0.0,
+          "trade_count": 0,
+          "max_drawdown_pct": 0.0,
+          "profit_factor": null,
+          "expectancy_usd": 0.0,
+          "ending_equity": 135.0
+        },
+        "in_sample": {
+          "net_pnl_usd": 0.0,
+          "net_pnl_pct": 0.0,
+          "total_fees_slippage_usd": 0.0,
+          "win_rate_pct": 0.0,
+          "trade_count": 0,
+          "max_drawdown_pct": 0.0,
+          "profit_factor": null,
+          "expectancy_usd": 0.0,
+          "ending_equity": 135.0
+        },
+        "out_of_sample": {
+          "net_pnl_usd": 0.0,
+          "net_pnl_pct": 0.0,
+          "total_fees_slippage_usd": 0.0,
+          "win_rate_pct": 0.0,
+          "trade_count": 0,
+          "max_drawdown_pct": 0.0,
+          "profit_factor": null,
+          "expectancy_usd": 0.0,
+          "ending_equity": 135.0
+        },
+        "y2024": {
+          "net_pnl_usd": 0.0,
+          "net_pnl_pct": 0.0,
+          "total_fees_slippage_usd": 0.0,
+          "win_rate_pct": 0.0,
+          "trade_count": 0,
+          "max_drawdown_pct": 0.0,
+          "profit_factor": null,
+          "expectancy_usd": 0.0,
+          "ending_equity": 135.0
+        },
+        "y2025": {
+          "net_pnl_usd": 0.0,
+          "net_pnl_pct": 0.0,
+          "total_fees_slippage_usd": 0.0,
+          "win_rate_pct": 0.0,
+          "trade_count": 0,
+          "max_drawdown_pct": 0.0,
+          "profit_factor": null,
+          "expectancy_usd": 0.0,
+          "ending_equity": 135.0
+        },
+        "y2026": {
+          "net_pnl_usd": 0.0,
+          "net_pnl_pct": 0.0,
+          "total_fees_slippage_usd": 0.0,
+          "win_rate_pct": 0.0,
+          "trade_count": 0,
+          "max_drawdown_pct": 0.0,
+          "profit_factor": null,
+          "expectancy_usd": 0.0,
+          "ending_equity": 135.0
+        }
+      },
+      "bh_schg": {
+        "full": {
+          "net_pnl_usd": 77.46,
+          "net_pnl_pct": 57.378,
+          "total_fees_slippage_usd": 1.82,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 24.1381,
+          "profit_factor": null,
+          "expectancy_usd": 77.4603,
+          "ending_equity": 212.46
+        },
+        "in_sample": {
+          "net_pnl_usd": 50.3,
+          "net_pnl_pct": 37.2609,
+          "total_fees_slippage_usd": 1.68,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 24.1381,
+          "profit_factor": null,
+          "expectancy_usd": 50.3022,
+          "ending_equity": 185.3
+        },
+        "out_of_sample": {
+          "net_pnl_usd": 17.37,
+          "net_pnl_pct": 12.8687,
+          "total_fees_slippage_usd": 1.42,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 14.1105,
+          "profit_factor": null,
+          "expectancy_usd": 17.3728,
+          "ending_equity": 152.37
+        },
+        "y2024": {
+          "net_pnl_usd": 42.3,
+          "net_pnl_pct": 31.3363,
+          "total_fees_slippage_usd": 1.63,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 14.0794,
+          "profit_factor": null,
+          "expectancy_usd": 42.3039,
+          "ending_equity": 177.3
+        },
+        "y2025": {
+          "net_pnl_usd": 17.14,
+          "net_pnl_pct": 12.6954,
+          "total_fees_slippage_usd": 1.37,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 21.5208,
+          "profit_factor": null,
+          "expectancy_usd": 17.1388,
+          "ending_equity": 152.14
+        },
+        "y2026": {
+          "net_pnl_usd": 2.21,
+          "net_pnl_pct": 1.6402,
+          "total_fees_slippage_usd": 1.52,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 15.53,
+          "profit_factor": null,
+          "expectancy_usd": 2.2143,
+          "ending_equity": 137.21
+        }
+      },
+      "bh_spym": {
+        "full": {
+          "net_pnl_usd": 61.6,
+          "net_pnl_pct": 45.6276,
+          "total_fees_slippage_usd": 1.59,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 17.2564,
+          "profit_factor": null,
+          "expectancy_usd": 61.5972,
+          "ending_equity": 196.6
+        },
+        "in_sample": {
+          "net_pnl_usd": 32.99,
+          "net_pnl_pct": 24.4346,
+          "total_fees_slippage_usd": 1.44,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 17.2564,
+          "profit_factor": null,
+          "expectancy_usd": 32.9867,
+          "ending_equity": 167.99
+        },
+        "out_of_sample": {
+          "net_pnl_usd": 13.74,
+          "net_pnl_pct": 10.178,
+          "total_fees_slippage_usd": 0.9,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 6.8534,
+          "profit_factor": null,
+          "expectancy_usd": 13.7403,
+          "ending_equity": 148.74
+        },
+        "y2024": {
+          "net_pnl_usd": 25.53,
+          "net_pnl_pct": 18.9079,
+          "total_fees_slippage_usd": 1.41,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 7.7554,
+          "profit_factor": null,
+          "expectancy_usd": 25.5256,
+          "ending_equity": 160.53
+        },
+        "y2025": {
+          "net_pnl_usd": 10.11,
+          "net_pnl_pct": 7.4907,
+          "total_fees_slippage_usd": 0.85,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 10.5137,
+          "profit_factor": null,
+          "expectancy_usd": 10.1124,
+          "ending_equity": 145.11
+        },
+        "y2026": {
+          "net_pnl_usd": 5.51,
+          "net_pnl_pct": 4.0798,
+          "total_fees_slippage_usd": 0.95,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 7.241,
+          "profit_factor": null,
+          "expectancy_usd": 5.5077,
+          "ending_equity": 140.51
+        }
+      },
+      "bh_schb": {
+        "full": {
+          "net_pnl_usd": 68.76,
+          "net_pnl_pct": 50.9323,
+          "total_fees_slippage_usd": 1.84,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 20.15,
+          "profit_factor": null,
+          "expectancy_usd": 68.7586,
+          "ending_equity": 203.76
+        },
+        "in_sample": {
+          "net_pnl_usd": 36.24,
+          "net_pnl_pct": 26.8433,
+          "total_fees_slippage_usd": 1.67,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 20.15,
+          "profit_factor": null,
+          "expectancy_usd": 36.2384,
+          "ending_equity": 171.24
+        },
+        "out_of_sample": {
+          "net_pnl_usd": 22.29,
+          "net_pnl_pct": 16.5119,
+          "total_fees_slippage_usd": 1.48,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 10.5307,
+          "profit_factor": null,
+          "expectancy_usd": 22.2911,
+          "ending_equity": 157.29
+        },
+        "y2024": {
+          "net_pnl_usd": 28.37,
+          "net_pnl_pct": 21.0145,
+          "total_fees_slippage_usd": 1.63,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 9.0708,
+          "profit_factor": null,
+          "expectancy_usd": 28.3696,
+          "ending_equity": 163.37
+        },
+        "y2025": {
+          "net_pnl_usd": 15.77,
+          "net_pnl_pct": 11.685,
+          "total_fees_slippage_usd": 1.39,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 17.7226,
+          "profit_factor": null,
+          "expectancy_usd": 15.7748,
+          "ending_equity": 150.77
+        },
+        "y2026": {
+          "net_pnl_usd": 9.22,
+          "net_pnl_pct": 6.8322,
+          "total_fees_slippage_usd": 1.56,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 11.4294,
+          "profit_factor": null,
+          "expectancy_usd": 9.2234,
+          "ending_equity": 144.22
+        }
+      },
+      "etf_hold_schb": {
+        "full": {
+          "net_pnl_usd": 68.76,
+          "net_pnl_pct": 50.9323,
+          "total_fees_slippage_usd": 1.84,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 20.15,
+          "profit_factor": null,
+          "expectancy_usd": 68.7586,
+          "ending_equity": 203.76
+        },
+        "in_sample": {
+          "net_pnl_usd": 36.24,
+          "net_pnl_pct": 26.8433,
+          "total_fees_slippage_usd": 1.67,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 20.15,
+          "profit_factor": null,
+          "expectancy_usd": 36.2384,
+          "ending_equity": 171.24
+        },
+        "out_of_sample": {
+          "net_pnl_usd": 22.29,
+          "net_pnl_pct": 16.5119,
+          "total_fees_slippage_usd": 1.48,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 10.5307,
+          "profit_factor": null,
+          "expectancy_usd": 22.2911,
+          "ending_equity": 157.29
+        },
+        "y2024": {
+          "net_pnl_usd": 28.37,
+          "net_pnl_pct": 21.0145,
+          "total_fees_slippage_usd": 1.63,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 9.0708,
+          "profit_factor": null,
+          "expectancy_usd": 28.3696,
+          "ending_equity": 163.37
+        },
+        "y2025": {
+          "net_pnl_usd": 15.77,
+          "net_pnl_pct": 11.685,
+          "total_fees_slippage_usd": 1.39,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 17.7226,
+          "profit_factor": null,
+          "expectancy_usd": 15.7748,
+          "ending_equity": 150.77
+        },
+        "y2026": {
+          "net_pnl_usd": 7.38,
+          "net_pnl_pct": 5.4657,
+          "total_fees_slippage_usd": 1.25,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 9.3651,
+          "profit_factor": null,
+          "expectancy_usd": 7.3787,
+          "ending_equity": 142.38
+        }
+      },
+      "etf_regime_schb": {
+        "full": {
+          "net_pnl_usd": 42.77,
+          "net_pnl_pct": 31.6828,
+          "total_fees_slippage_usd": 5.13,
+          "win_rate_pct": 100.0,
+          "trade_count": 3,
+          "max_drawdown_pct": 9.0708,
+          "profit_factor": null,
+          "expectancy_usd": 14.2573,
+          "ending_equity": 177.77
+        },
+        "in_sample": {
+          "net_pnl_usd": 29.98,
+          "net_pnl_pct": 22.2063,
+          "total_fees_slippage_usd": 3.18,
+          "win_rate_pct": 100.0,
+          "trade_count": 2,
+          "max_drawdown_pct": 9.0708,
+          "profit_factor": null,
+          "expectancy_usd": 14.9893,
+          "ending_equity": 164.98
+        },
+        "out_of_sample": {
+          "net_pnl_usd": 9.72,
+          "net_pnl_pct": 7.2025,
+          "total_fees_slippage_usd": 2.98,
+          "win_rate_pct": 100.0,
+          "trade_count": 2,
+          "max_drawdown_pct": 6.544,
+          "profit_factor": null,
+          "expectancy_usd": 4.8617,
+          "ending_equity": 144.72
+        },
+        "y2024": {
+          "net_pnl_usd": 28.37,
+          "net_pnl_pct": 21.0145,
+          "total_fees_slippage_usd": 1.63,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 9.0708,
+          "profit_factor": null,
+          "expectancy_usd": 28.3696,
+          "ending_equity": 163.37
+        },
+        "y2025": {
+          "net_pnl_usd": 12.07,
+          "net_pnl_pct": 8.9385,
+          "total_fees_slippage_usd": 2.66,
+          "win_rate_pct": 50.0,
+          "trade_count": 2,
+          "max_drawdown_pct": 8.1104,
+          "profit_factor": 3.3136,
+          "expectancy_usd": 6.0335,
+          "ending_equity": 147.07
+        },
+        "y2026": {
+          "net_pnl_usd": -2.68,
+          "net_pnl_pct": -1.9818,
+          "total_fees_slippage_usd": 2.45,
+          "win_rate_pct": 50.0,
+          "trade_count": 2,
+          "max_drawdown_pct": 5.773,
+          "profit_factor": 0.4469,
+          "expectancy_usd": -1.3377,
+          "ending_equity": 132.32
+        }
+      },
+      "etf_regime_rotate": {
+        "full": {
+          "net_pnl_usd": -42.44,
+          "net_pnl_pct": -31.4338,
+          "total_fees_slippage_usd": 32.6,
+          "win_rate_pct": 9.68,
+          "trade_count": 31,
+          "max_drawdown_pct": 31.4338,
+          "profit_factor": 0.4081,
+          "expectancy_usd": -1.3689,
+          "ending_equity": 92.56
+        },
+        "in_sample": {
+          "net_pnl_usd": -20.87,
+          "net_pnl_pct": -15.4583,
+          "total_fees_slippage_usd": 18.96,
+          "win_rate_pct": 11.76,
+          "trade_count": 17,
+          "max_drawdown_pct": 20.2266,
+          "profit_factor": 0.3718,
+          "expectancy_usd": -1.2276,
+          "ending_equity": 114.13
+        },
+        "out_of_sample": {
+          "net_pnl_usd": -26.18,
+          "net_pnl_pct": -19.3929,
+          "total_fees_slippage_usd": 17.01,
+          "win_rate_pct": 13.33,
+          "trade_count": 15,
+          "max_drawdown_pct": 26.1074,
+          "profit_factor": 0.3935,
+          "expectancy_usd": -1.7454,
+          "ending_equity": 108.82
+        },
+        "y2024": {
+          "net_pnl_usd": -16.15,
+          "net_pnl_pct": -11.9643,
+          "total_fees_slippage_usd": 13.71,
+          "win_rate_pct": 8.33,
+          "trade_count": 12,
+          "max_drawdown_pct": 17.4804,
+          "profit_factor": 0.3308,
+          "expectancy_usd": -1.346,
+          "ending_equity": 118.85
+        },
+        "y2025": {
+          "net_pnl_usd": -4.9,
+          "net_pnl_pct": -3.6269,
+          "total_fees_slippage_usd": 10.69,
+          "win_rate_pct": 22.22,
+          "trade_count": 9,
+          "max_drawdown_pct": 9.4169,
+          "profit_factor": 0.6522,
+          "expectancy_usd": -0.544,
+          "ending_equity": 130.1
+        },
+        "y2026": {
+          "net_pnl_usd": -21.21,
+          "net_pnl_pct": -15.7107,
+          "total_fees_slippage_usd": 11.05,
+          "win_rate_pct": 10.0,
+          "trade_count": 10,
+          "max_drawdown_pct": 25.2549,
+          "profit_factor": 0.4053,
+          "expectancy_usd": -2.1209,
+          "ending_equity": 113.79
+        }
+      }
+    },
+    "500": {
+      "pr18_baseline": {
+        "full": {
+          "net_pnl_usd": -1.84,
+          "net_pnl_pct": -0.3685,
+          "total_fees_slippage_usd": 0.26,
+          "win_rate_pct": 0.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 0.4121,
+          "profit_factor": 0.0,
+          "expectancy_usd": -1.8425,
+          "ending_equity": 498.16
+        },
+        "in_sample": {
+          "net_pnl_usd": 0.0,
+          "net_pnl_pct": 0.0,
+          "total_fees_slippage_usd": 0.0,
+          "win_rate_pct": 0.0,
+          "trade_count": 0,
+          "max_drawdown_pct": 0.0,
+          "profit_factor": null,
+          "expectancy_usd": 0.0,
+          "ending_equity": 500.0
+        },
+        "out_of_sample": {
+          "net_pnl_usd": -1.84,
+          "net_pnl_pct": -0.3685,
+          "total_fees_slippage_usd": 0.26,
+          "win_rate_pct": 0.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 0.4121,
+          "profit_factor": 0.0,
+          "expectancy_usd": -1.8425,
+          "ending_equity": 498.16
+        },
+        "y2024": {
+          "net_pnl_usd": 0.0,
+          "net_pnl_pct": 0.0,
+          "total_fees_slippage_usd": 0.0,
+          "win_rate_pct": 0.0,
+          "trade_count": 0,
+          "max_drawdown_pct": 0.0,
+          "profit_factor": null,
+          "expectancy_usd": 0.0,
+          "ending_equity": 500.0
+        },
+        "y2025": {
+          "net_pnl_usd": -1.84,
+          "net_pnl_pct": -0.3685,
+          "total_fees_slippage_usd": 0.26,
+          "win_rate_pct": 0.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 0.4121,
+          "profit_factor": 0.0,
+          "expectancy_usd": -1.8425,
+          "ending_equity": 498.16
+        },
+        "y2026": {
+          "net_pnl_usd": 0.0,
+          "net_pnl_pct": 0.0,
+          "total_fees_slippage_usd": 0.0,
+          "win_rate_pct": 0.0,
+          "trade_count": 0,
+          "max_drawdown_pct": 0.0,
+          "profit_factor": null,
+          "expectancy_usd": 0.0,
+          "ending_equity": 500.0
+        }
+      },
+      "bh_schg": {
+        "full": {
+          "net_pnl_usd": 309.84,
+          "net_pnl_pct": 61.9682,
+          "total_fees_slippage_usd": 7.27,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 25.514,
+          "profit_factor": null,
+          "expectancy_usd": 309.8412,
+          "ending_equity": 809.84
+        },
+        "in_sample": {
+          "net_pnl_usd": 201.21,
+          "net_pnl_pct": 40.2417,
+          "total_fees_slippage_usd": 6.7,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 25.514,
+          "profit_factor": null,
+          "expectancy_usd": 201.2086,
+          "ending_equity": 701.21
+        },
+        "out_of_sample": {
+          "net_pnl_usd": 73.83,
+          "net_pnl_pct": 14.7669,
+          "total_fees_slippage_usd": 6.05,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 15.7595,
+          "profit_factor": null,
+          "expectancy_usd": 73.8344,
+          "ending_equity": 573.83
+        },
+        "y2024": {
+          "net_pnl_usd": 169.22,
+          "net_pnl_pct": 33.8432,
+          "total_fees_slippage_usd": 6.54,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 14.9621,
+          "profit_factor": null,
+          "expectancy_usd": 169.2158,
+          "ending_equity": 669.22
+        },
+        "y2025": {
+          "net_pnl_usd": 72.84,
+          "net_pnl_pct": 14.5679,
+          "total_fees_slippage_usd": 5.84,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 24.5994,
+          "profit_factor": null,
+          "expectancy_usd": 72.8397,
+          "ending_equity": 572.84
+        },
+        "y2026": {
+          "net_pnl_usd": 8.3,
+          "net_pnl_pct": 1.6607,
+          "total_fees_slippage_usd": 5.69,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 15.7037,
+          "profit_factor": null,
+          "expectancy_usd": 8.3037,
+          "ending_equity": 508.3
+        }
+      },
+      "bh_spym": {
+        "full": {
+          "net_pnl_usd": 246.39,
+          "net_pnl_pct": 49.2778,
+          "total_fees_slippage_usd": 6.38,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 18.3539,
+          "profit_factor": null,
+          "expectancy_usd": 246.3889,
+          "ending_equity": 746.39
+        },
+        "in_sample": {
+          "net_pnl_usd": 131.95,
+          "net_pnl_pct": 26.3893,
+          "total_fees_slippage_usd": 5.78,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 18.3539,
+          "profit_factor": null,
+          "expectancy_usd": 131.9467,
+          "ending_equity": 631.95
+        },
+        "out_of_sample": {
+          "net_pnl_usd": 82.44,
+          "net_pnl_pct": 16.4884,
+          "total_fees_slippage_usd": 5.41,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 10.3206,
+          "profit_factor": null,
+          "expectancy_usd": 82.4418,
+          "ending_equity": 582.44
+        },
+        "y2024": {
+          "net_pnl_usd": 102.1,
+          "net_pnl_pct": 20.4205,
+          "total_fees_slippage_usd": 5.62,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 8.2875,
+          "profit_factor": null,
+          "expectancy_usd": 102.1025,
+          "ending_equity": 602.1
+        },
+        "y2025": {
+          "net_pnl_usd": 70.79,
+          "net_pnl_pct": 14.1573,
+          "total_fees_slippage_usd": 5.93,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 19.5853,
+          "profit_factor": null,
+          "expectancy_usd": 70.7867,
+          "ending_equity": 570.79
+        },
+        "y2026": {
+          "net_pnl_usd": 33.05,
+          "net_pnl_pct": 6.6092,
+          "total_fees_slippage_usd": 5.72,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 11.2255,
+          "profit_factor": null,
+          "expectancy_usd": 33.046,
+          "ending_equity": 533.05
+        }
+      },
+      "bh_schb": {
+        "full": {
+          "net_pnl_usd": 255.39,
+          "net_pnl_pct": 51.0778,
+          "total_fees_slippage_usd": 6.82,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 20.1954,
+          "profit_factor": null,
+          "expectancy_usd": 255.3891,
+          "ending_equity": 755.39
+        },
+        "in_sample": {
+          "net_pnl_usd": 134.6,
+          "net_pnl_pct": 26.92,
+          "total_fees_slippage_usd": 6.19,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 20.1954,
+          "profit_factor": null,
+          "expectancy_usd": 134.5999,
+          "ending_equity": 634.6
+        },
+        "out_of_sample": {
+          "net_pnl_usd": 89.16,
+          "net_pnl_pct": 17.8329,
+          "total_fees_slippage_usd": 5.91,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 11.2049,
+          "profit_factor": null,
+          "expectancy_usd": 89.1643,
+          "ending_equity": 589.16
+        },
+        "y2024": {
+          "net_pnl_usd": 105.37,
+          "net_pnl_pct": 21.0745,
+          "total_fees_slippage_usd": 6.04,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 9.093,
+          "profit_factor": null,
+          "expectancy_usd": 105.3726,
+          "ending_equity": 605.37
+        },
+        "y2025": {
+          "net_pnl_usd": 66.25,
+          "net_pnl_pct": 13.2508,
+          "total_fees_slippage_usd": 5.84,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 20.0238,
+          "profit_factor": null,
+          "expectancy_usd": 66.254,
+          "ending_equity": 566.25
+        },
+        "y2026": {
+          "net_pnl_usd": 33.2,
+          "net_pnl_pct": 6.6409,
+          "total_fees_slippage_usd": 5.61,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 11.1463,
+          "profit_factor": null,
+          "expectancy_usd": 33.2043,
+          "ending_equity": 533.2
+        }
+      },
+      "etf_hold_schb": {
+        "full": {
+          "net_pnl_usd": 255.39,
+          "net_pnl_pct": 51.0778,
+          "total_fees_slippage_usd": 6.82,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 20.1954,
+          "profit_factor": null,
+          "expectancy_usd": 255.3891,
+          "ending_equity": 755.39
+        },
+        "in_sample": {
+          "net_pnl_usd": 134.6,
+          "net_pnl_pct": 26.92,
+          "total_fees_slippage_usd": 6.19,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 20.1954,
+          "profit_factor": null,
+          "expectancy_usd": 134.5999,
+          "ending_equity": 634.6
+        },
+        "out_of_sample": {
+          "net_pnl_usd": 89.16,
+          "net_pnl_pct": 17.8329,
+          "total_fees_slippage_usd": 5.91,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 11.2049,
+          "profit_factor": null,
+          "expectancy_usd": 89.1643,
+          "ending_equity": 589.16
+        },
+        "y2024": {
+          "net_pnl_usd": 105.37,
+          "net_pnl_pct": 21.0745,
+          "total_fees_slippage_usd": 6.04,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 9.093,
+          "profit_factor": null,
+          "expectancy_usd": 105.3726,
+          "ending_equity": 605.37
+        },
+        "y2025": {
+          "net_pnl_usd": 66.25,
+          "net_pnl_pct": 13.2508,
+          "total_fees_slippage_usd": 5.84,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 20.0238,
+          "profit_factor": null,
+          "expectancy_usd": 66.254,
+          "ending_equity": 566.25
+        },
+        "y2026": {
+          "net_pnl_usd": 33.2,
+          "net_pnl_pct": 6.6409,
+          "total_fees_slippage_usd": 5.61,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 11.1463,
+          "profit_factor": null,
+          "expectancy_usd": 33.2043,
+          "ending_equity": 533.2
+        }
+      },
+      "etf_regime_schb": {
+        "full": {
+          "net_pnl_usd": 166.47,
+          "net_pnl_pct": 33.2949,
+          "total_fees_slippage_usd": 20.03,
+          "win_rate_pct": 100.0,
+          "trade_count": 3,
+          "max_drawdown_pct": 9.1938,
+          "profit_factor": null,
+          "expectancy_usd": 55.4915,
+          "ending_equity": 666.47
+        },
+        "in_sample": {
+          "net_pnl_usd": 114.25,
+          "net_pnl_pct": 22.8501,
+          "total_fees_slippage_usd": 12.54,
+          "win_rate_pct": 100.0,
+          "trade_count": 2,
+          "max_drawdown_pct": 9.1938,
+          "profit_factor": null,
+          "expectancy_usd": 57.1252,
+          "ending_equity": 614.25
+        },
+        "out_of_sample": {
+          "net_pnl_usd": 37.81,
+          "net_pnl_pct": 7.5625,
+          "total_fees_slippage_usd": 11.3,
+          "win_rate_pct": 100.0,
+          "trade_count": 2,
+          "max_drawdown_pct": 6.3525,
+          "profit_factor": null,
+          "expectancy_usd": 18.9063,
+          "ending_equity": 537.81
+        },
+        "y2024": {
+          "net_pnl_usd": 105.37,
+          "net_pnl_pct": 21.0745,
+          "total_fees_slippage_usd": 6.04,
+          "win_rate_pct": 100.0,
+          "trade_count": 1,
+          "max_drawdown_pct": 9.093,
+          "profit_factor": null,
+          "expectancy_usd": 105.3726,
+          "ending_equity": 605.37
+        },
+        "y2025": {
+          "net_pnl_usd": 47.22,
+          "net_pnl_pct": 9.445,
+          "total_fees_slippage_usd": 10.89,
+          "win_rate_pct": 50.0,
+          "trade_count": 2,
+          "max_drawdown_pct": 9.0769,
+          "profit_factor": 3.1558,
+          "expectancy_usd": 23.6124,
+          "ending_equity": 547.22
+        },
+        "y2026": {
+          "net_pnl_usd": -12.58,
+          "net_pnl_pct": -2.5159,
+          "total_fees_slippage_usd": 10.71,
+          "win_rate_pct": 50.0,
+          "trade_count": 2,
+          "max_drawdown_pct": 6.6022,
+          "profit_factor": 0.4221,
+          "expectancy_usd": -6.2899,
+          "ending_equity": 487.42
+        }
+      },
+      "etf_regime_rotate": {
+        "full": {
+          "net_pnl_usd": -188.45,
+          "net_pnl_pct": -37.6906,
+          "total_fees_slippage_usd": 136.93,
+          "win_rate_pct": 9.68,
+          "trade_count": 31,
+          "max_drawdown_pct": 37.6906,
+          "profit_factor": 0.3729,
+          "expectancy_usd": -6.0791,
+          "ending_equity": 311.55
+        },
+        "in_sample": {
+          "net_pnl_usd": -87.77,
+          "net_pnl_pct": -17.5538,
+          "total_fees_slippage_usd": 78.68,
+          "win_rate_pct": 11.76,
+          "trade_count": 17,
+          "max_drawdown_pct": 22.7875,
+          "profit_factor": 0.3668,
+          "expectancy_usd": -5.1629,
+          "ending_equity": 412.23
+        },
+        "out_of_sample": {
+          "net_pnl_usd": -122.64,
+          "net_pnl_pct": -24.5274,
+          "total_fees_slippage_usd": 76.11,
+          "win_rate_pct": 13.33,
+          "trade_count": 15,
+          "max_drawdown_pct": 31.8793,
+          "profit_factor": 0.38,
+          "expectancy_usd": -8.1758,
+          "ending_equity": 377.36
+        },
+        "y2024": {
+          "net_pnl_usd": -69.61,
+          "net_pnl_pct": -13.9216,
+          "total_fees_slippage_usd": 57.65,
+          "win_rate_pct": 8.33,
+          "trade_count": 12,
+          "max_drawdown_pct": 19.9611,
+          "profit_factor": 0.3145,
+          "expectancy_usd": -5.8007,
+          "ending_equity": 430.39
+        },
+        "y2025": {
+          "net_pnl_usd": -26.51,
+          "net_pnl_pct": -5.3023,
+          "total_fees_slippage_usd": 46.69,
+          "win_rate_pct": 22.22,
+          "trade_count": 9,
+          "max_drawdown_pct": 10.8948,
+          "profit_factor": 0.5811,
+          "expectancy_usd": -2.9457,
+          "ending_equity": 473.49
+        },
+        "y2026": {
+          "net_pnl_usd": -115.34,
+          "net_pnl_pct": -23.067,
+          "total_fees_slippage_usd": 52.59,
+          "win_rate_pct": 10.0,
+          "trade_count": 10,
+          "max_drawdown_pct": 33.4665,
+          "profit_factor": 0.3606,
+          "expectancy_usd": -11.5335,
+          "ending_equity": 384.66
+        }
+      }
+    }
+  }
+}
