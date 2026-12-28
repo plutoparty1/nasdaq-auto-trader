@@ -67,6 +67,32 @@ class TradingSessionStore:
             _, claims = self._read_unlocked()
             return claims.get(key.digest())
 
+    def list_claims(self) -> tuple[tuple[str, ClaimRecord], ...]:
+        """Read-only snapshot of durable claims (digest, record)."""
+        with self._locked():
+            _, claims = self._read_unlocked()
+            return tuple(claims.items())
+
+    def resolve_uncertain_buy_claim(self, digest: str) -> bool:
+        """Close a stale uncertain buy claim as rejected after broker evidence.
+
+        Only buy claims (no sell receipt) in UNCERTAIN are changed; anything
+        else is left untouched so sell-receipt reconciliation keeps its own path.
+        """
+        with self._locked():
+            safety, claims = self._read_unlocked()
+            record = claims.get(digest)
+            if (
+                record is None
+                or record.status is not ClaimStatus.UNCERTAIN
+                or record.sell_receipt is not None
+                or record.buy_receipt is not None
+            ):
+                return False
+            claims[digest] = replace(record, status=ClaimStatus.REJECTED)
+            self._write_unlocked(safety, claims)
+            return True
+
     def reserve_safety(
         self,
         request: SafetyReservationRequest,
