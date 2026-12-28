@@ -69,6 +69,13 @@ class RankedEntrySelector:
         shortlist = sorted(available, key=lambda s: (
             -available[s][-1].close * available[s][-1].volume, s,
         ))[:self.shortlist_limit]
+        strategy_config = getattr(self.strategy, "config", None)
+        if strategy_config is not None:
+            from nasdaq_auto_trader.quant_risk.pipeline import filter_universe_for_verification
+            screen = filter_universe_for_verification(available, strategy_config)
+            if screen is not None:
+                allowed = set(screen.selected)
+                shortlist = [symbol for symbol in screen.selected if symbol in allowed]
         eligible = set()
         prices = {}
         for symbol in shortlist:

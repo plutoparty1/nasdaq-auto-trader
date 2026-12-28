@@ -74,6 +74,7 @@ class AIEngineDecisionTests(unittest.TestCase):
             ai_retry_count=0,
             order_qty=1,
             max_position_qty=5,
+            quant_risk_upgrade_enabled=False,
         )
         config = apply_settings_to_app_config(
             AppConfig(mode="dry_run", strategy=compact_strategy()),

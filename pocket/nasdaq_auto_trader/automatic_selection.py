@@ -186,6 +186,23 @@ def prepare_automatic_selection(
     )
     if request.entry_context is None:
         ranked_quality = ranked_quality[:30]
+    from nasdaq_auto_trader.quant_risk.pipeline import filter_universe_for_verification
+    universe_screen = filter_universe_for_verification(
+        {symbol: legacy_bars[symbol] for symbol in ranked_quality if symbol in legacy_bars},
+        config.strategy,
+    )
+    if universe_screen is not None:
+        allowed = set(universe_screen.selected)
+        ranked_quality = [symbol for symbol in universe_screen.selected if symbol in allowed]
+        data_warnings = (
+            *data_warnings,
+            *(f"universe_reject:{item.symbol}:{item.reason}" for item in universe_screen.rejected),
+            *(
+                f"universe_outside_top_k:{item.symbol}"
+                for item in universe_screen.ranked
+                if item.symbol not in allowed
+            ),
+        )
     selected_bars = {symbol: price_bars[symbol] for symbol in ranked_quality}
     eligible_symbols = None
     daily_loss_breached = False

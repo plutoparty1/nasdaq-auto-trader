@@ -74,6 +74,28 @@ class TechnicalStrategy:
             blocked = entry_block_reason(self.config, bars, latest_price, self.market_regime)
             if blocked is not None:
                 return TradeDecision(symbol, "hold", buy_score, latest_price, [*buy_reasons, blocked])
+            if getattr(self.config, "quant_risk_upgrade_enabled", False):
+                from .etf_core_mode import is_core_symbol
+                from .quant_risk.cost_edge import evaluate_cost_edge
+                from .quant_risk.pipeline import bull_bear_verdict, config_from_strategy
+                if not is_core_symbol(self.config, symbol):
+                    cfg = config_from_strategy(self.config)
+                    if cfg.require_bull_bear:
+                        _, lens_reason = bull_bear_verdict(bars)
+                        if lens_reason:
+                            return TradeDecision(
+                                symbol, "hold", buy_score, latest_price, [*buy_reasons, lens_reason],
+                            )
+                    edge = evaluate_cost_edge(
+                        bars, latest_price,
+                        take_profit_pct=self.config.take_profit_pct,
+                        atr_take_profit_multiplier=self.config.atr_take_profit_multiplier,
+                        config=cfg,
+                    )
+                    if not edge.allowed:
+                        return TradeDecision(
+                            symbol, "hold", buy_score, latest_price, [*buy_reasons, edge.reason],
+                        )
             return TradeDecision(
                 symbol,
                 "buy",

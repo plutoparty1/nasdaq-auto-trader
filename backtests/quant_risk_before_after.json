@@ -1,0 +1,121 @@
+{
+  "date_range": {
+    "start": "2024-01-02",
+    "end": "2026-12-24",
+    "warmup_start": "2022-01-03"
+  },
+  "universe": [
+    "AAPL",
+    "MSFT",
+    "NVDA",
+    "AMZN",
+    "META",
+    "GOOGL",
+    "TSLA",
+    "AMD",
+    "AVGO",
+    "NFLX",
+    "INTC",
+    "MU",
+    "AMAT",
+    "QCOM",
+    "ADI",
+    "CSCO",
+    "PYPL",
+    "SBUX",
+    "QQQ",
+    "COST"
+  ],
+  "sessions": 749,
+  "assumptions": {
+    "commission_one_way": 0.0042,
+    "slippage_one_way": 0.001,
+    "round_trip_cost_pct": 0.0104,
+    "signal_bars": "<= t-1",
+    "fill": "next session open",
+    "stop_target_priority": "stop_first_if_both_trade",
+    "integer_shares": true,
+    "live_orders": false
+  },
+  "results": {
+    "10000": {
+      "baseline": {
+        "net_pnl_usd": -4153.11,
+        "net_pnl_pct": -41.5311,
+        "total_fees_slippage_usd": 5215.03,
+        "win_rate_pct": 35.87,
+        "trade_count": 683,
+        "max_drawdown_pct": 41.5311,
+        "profit_factor": 0.4917,
+        "expectancy_usd": -6.0807,
+        "ending_equity": 5846.89
+      },
+      "upgraded": {
+        "net_pnl_usd": -35.49,
+        "net_pnl_pct": -0.3549,
+        "total_fees_slippage_usd": 262.11,
+        "win_rate_pct": 44.64,
+        "trade_count": 56,
+        "max_drawdown_pct": 1.3361,
+        "profit_factor": 0.8943,
+        "expectancy_usd": -0.6338,
+        "ending_equity": 9964.51
+      }
+    },
+    "500": {
+      "baseline": {
+        "net_pnl_usd": 11.3,
+        "net_pnl_pct": 2.2606,
+        "total_fees_slippage_usd": 6.55,
+        "win_rate_pct": 72.73,
+        "trade_count": 11,
+        "max_drawdown_pct": 1.4752,
+        "profit_factor": 2.1464,
+        "expectancy_usd": 1.0275,
+        "ending_equity": 511.3
+      },
+      "upgraded": {
+        "net_pnl_usd": -1.84,
+        "net_pnl_pct": -0.3685,
+        "total_fees_slippage_usd": 0.26,
+        "win_rate_pct": 0.0,
+        "trade_count": 1,
+        "max_drawdown_pct": 0.4121,
+        "profit_factor": 0.0,
+        "expectancy_usd": -1.8425,
+        "ending_equity": 498.16
+      }
+    },
+    "135": {
+      "baseline": {
+        "net_pnl_usd": 0.0,
+        "net_pnl_pct": 0.0,
+        "total_fees_slippage_usd": 0.0,
+        "win_rate_pct": 0.0,
+        "trade_count": 0,
+        "max_drawdown_pct": 0.0,
+        "profit_factor": null,
+        "expectancy_usd": 0.0,
+        "ending_equity": 135.0
+      },
+      "upgraded": {
+        "net_pnl_usd": 0.0,
+        "net_pnl_pct": 0.0,
+        "total_fees_slippage_usd": 0.0,
+        "win_rate_pct": 0.0,
+        "trade_count": 0,
+        "max_drawdown_pct": 0.0,
+        "profit_factor": null,
+        "expectancy_usd": 0.0,
+        "ending_equity": 135.0
+      }
+    }
+  },
+  "caveats": [
+    "Daily bars cannot reconstruct intraday queue position or exact KIS fees.",
+    "Yahoo adjusted chart closes are a public proxy, not the broker tape.",
+    "Bull vs Bear uses the copied closed-bar lens; VETO removes the entry.",
+    "Last-day flatten marks residual inventory; it is not a live liquidation.",
+    "Past replay is not a forecast and is not permission to trade live."
+  ]
+}
