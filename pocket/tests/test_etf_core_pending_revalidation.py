@@ -29,7 +29,7 @@ from nasdaq_auto_trader.trading_session_store import TradingSessionStore
 EQUITY = 133.76
 SETTLED_CASH = 89.25
 SPYM_PRICE = 85.73
-FEE_RATE = 0.0045
+FEE_RATE = 0.0025
 ACCOUNT = AccountSnapshot(SETTLED_CASH, EQUITY, SETTLED_CASH)
 SPYM_ORDER = OrderRequest("SPYM", "buy", type="limit", qty=1.0, limit_price=SPYM_PRICE)
 SPYM_DECISION = TradeDecision(
@@ -163,7 +163,7 @@ def test_pending_revalidation_accepts_one_spym_share_when_core_mode_on(tmp_path:
 
 def test_pending_revalidation_blocks_core_buy_when_settled_cash_cannot_cover_fee(tmp_path: Path):
     # Raw notional still fits, but price * (1 + fee) exceeds spendable cash.
-    cash = 86.00
+    cash = 85.90
     assert SPYM_PRICE <= cash < SPYM_PRICE * (1 + FEE_RATE)
     engine = _engine(tmp_path, account=AccountSnapshot(cash, EQUITY, cash))
     result = automatic_pending_order_block(
