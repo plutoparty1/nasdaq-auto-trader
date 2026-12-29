@@ -183,7 +183,8 @@ class KISAuthMixin:
         if not text:
             return {}
         payload = json.loads(text)
-        if isinstance(payload, dict) and payload.get("rt_cd") not in (None, "0"):
+        rt_cd_raw = payload.get("rt_cd") if isinstance(payload, dict) else None
+        if isinstance(payload, dict) and rt_cd_raw is not None and str(rt_cd_raw) != "0":
             diagnostics = kis_error_diagnostics(
                 payload, request, http_status=response.status, secrets=self._diagnostic_secrets(),
             )
@@ -206,14 +207,17 @@ class KISAuthMixin:
         payload: dict[str, Any],
         code: object,
     ) -> bool:
-        # HTTP 200 + rt_cd 1 + APBK business code + no order number is a completed
-        # broker rejection. Gateway EGW codes, timeouts and payloads that still
-        # carry an order id stay unresolved so a live order is never retried blindly.
+        # HTTP 200 + any non-zero rt_cd + APBK business code + no order number is a
+        # completed broker rejection. KIS uses rt_cd 1 and other non-zero values
+        # such as 7 for the same pre-acceptance refusal. Gateway EGW codes,
+        # timeouts and payloads that still carry an order id stay unresolved so a
+        # live order is never retried blindly.
+        rt_cd = str(payload.get("rt_cd") or "")
         return bool(
             request.get_method() == "POST"
             and urlsplit(request.full_url).path == ORDER_PATH
             and status == 200
-            and payload.get("rt_cd") == "1"
+            and rt_cd not in ("", "0")
             and isinstance(code, str) and fullmatch(r"APBK[0-9]{4}", code)
             and payload.get("output") in (None, "", {})
             and not order_ids_present(payload)

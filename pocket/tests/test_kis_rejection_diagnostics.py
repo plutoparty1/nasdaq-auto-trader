@@ -84,6 +84,25 @@ def test_rt_cd_failure_preserves_sanitized_rejection_fields(monkeypatch: pytest.
     assert "01" not in diagnostics.values()
 
 
+def test_apbk1672_rt_cd_7_is_classified_as_order_rejection(monkeypatch: pytest.MonkeyPatch) -> None:
+    client = make_client()
+    payload = {
+        "rt_cd": "7",
+        "msg_cd": "APBK1672",
+        "msg1": "해외ETP 거래 미신청계좌는 해외ETP 거래가 불가합니다",
+        "output": {},
+    }
+    monkeypatch.setattr(
+        "nasdaq_auto_trader.brokers.kis_auth.urlopen",
+        lambda *args, **kwargs: kis_response(payload),
+    )
+    with pytest.raises(BrokerOrderRejected) as raised:
+        client._open_json(order_request(), "KIS API")
+    assert raised.value.code == "APBK1672"
+    assert raised.value.diagnostics["rt_cd"] == "7"
+    assert raised.value.diagnostics["symbol"] == "SPYM"
+
+
 def test_gateway_failure_keeps_codes_without_secrets(monkeypatch: pytest.MonkeyPatch) -> None:
     client = make_client()
     payload = {
