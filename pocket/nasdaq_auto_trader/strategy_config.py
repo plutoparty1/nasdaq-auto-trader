@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from .cost_model import DEFAULT_SLIPPAGE_RATE, KIS_US_ONLINE_COMMISSION_RATE, US_SEC_SELL_FEE_RATE
+
 
 @dataclass(frozen=True, slots=True)
 class StrategyConfig:
@@ -57,7 +59,7 @@ class StrategyConfig:
     # Low-turnover ETF core mode (opt-in; off keeps legacy behaviour unchanged).
     etf_core_mode_enabled: bool = False
     etf_core_symbols: tuple[str, ...] = ("SPYM",)
-    etf_core_fee_rate: float = 0.0045
+    etf_core_fee_rate: float = KIS_US_ONLINE_COMMISSION_RATE
     etf_core_max_orders_per_month: int = 2
     etf_core_hold_without_tight_stops: bool = True
     etf_core_catastrophe_stop_pct: float = 0.25
@@ -74,8 +76,9 @@ class StrategyConfig:
     # Three-pillar cost, risk-cap, and universe upgrade. Off keeps legacy
     # StrategyConfig() tests unchanged. Pocket TradingSettings turns it on.
     quant_risk_upgrade_enabled: bool = False
-    quant_risk_commission_rate: float = 0.0042
-    quant_risk_slippage_rate: float = 0.001
+    quant_risk_commission_rate: float = KIS_US_ONLINE_COMMISSION_RATE
+    quant_risk_slippage_rate: float = DEFAULT_SLIPPAGE_RATE
+    quant_risk_sec_sell_fee_rate: float = US_SEC_SELL_FEE_RATE
     quant_risk_min_cost_multiple: float = 3.0
     quant_risk_cap_pct: float = 0.0125
     quant_risk_max_position_weight: float = 0.10

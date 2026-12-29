@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from math import floor, isfinite
 
+from nasdaq_auto_trader.cost_model import KIS_US_ONLINE_COMMISSION_RATE
 from nasdaq_auto_trader.models import AccountSnapshot, OrderRequest, Position, TradeDecision
 from nasdaq_auto_trader.strategy_config import StrategyConfig
 
@@ -22,7 +23,7 @@ SMALL_TIER_ETF_UNIVERSE = ("SCHB", "SCHG", "SCHD", "SPYM", "XLF", "XLE")
 SMALL_TIER_PRIMARY = "SCHB"
 CATASTROPHE_STOP_PCT = 0.25
 CASH_BUFFER_PCT = 0.02
-ONE_WAY_FEE = 0.0042
+ONE_WAY_FEE = KIS_US_ONLINE_COMMISSION_RATE
 
 
 def small_tier_enabled(config: StrategyConfig) -> bool:

@@ -19,6 +19,8 @@ from .broker_response import (
 from .brokers.common import BrokerOrderRejected, BrokerRequestError
 from .brokers.kis_diagnostics import public_diagnostics
 from .order_rejection_guard import OrderRejectionGuard, rejection_guard_path
+from .decision_journal import DecisionJournalWriter, make_decision_id
+from .safety_halt_guard import SafetyHaltGuard, safety_halt_guard_path
 from .config_manager import (
     validate_order_against_settings,
 )
@@ -38,6 +40,17 @@ from .session_claims import AcceptedSellReceipt
 def _engine_rejection_guard(engine) -> OrderRejectionGuard:
     store = getattr(getattr(engine, "automatic_order_guard", None), "session_store", None)
     return OrderRejectionGuard(rejection_guard_path(getattr(store, "path", None)))
+
+
+def _engine_safety_halt_guard(engine) -> SafetyHaltGuard:
+    store = getattr(getattr(engine, "automatic_order_guard", None), "session_store", None)
+    return SafetyHaltGuard(safety_halt_guard_path(getattr(store, "path", None)))
+
+
+def _engine_decision_journal(engine) -> DecisionJournalWriter:
+    store = getattr(getattr(engine, "automatic_order_guard", None), "session_store", None)
+    spath = getattr(store, "path", None)
+    return DecisionJournalWriter(spath.with_name("decision-journal.jsonl") if spath is not None else None)
 
 
 class EngineOrderMixin:
@@ -232,6 +245,11 @@ class EngineOrderMixin:
                     self.automatic_order_guard.finish(permit, {"status": "blocked", "reason": cost_reason})
                 return {"status": "blocked", "reason": cost_reason, "submitted_order": False}
         if order.side == "buy" and self.config.mode == "live":
+            halt_reason = _engine_safety_halt_guard(self).order_block_reason("buy", order.symbol, self._clock())
+            if halt_reason:
+                if permit is not None:
+                    self.automatic_order_guard.finish(permit, {"status": "blocked", "reason": halt_reason})
+                return {"status": "blocked", "reason": halt_reason, "submitted_order": False}
             rejection_reason = _engine_rejection_guard(self).buy_block_reason(order.symbol, self._clock())
             if rejection_reason:
                 if permit is not None:
@@ -241,6 +259,8 @@ class EngineOrderMixin:
             self.automatic_order_guard.session_store.prepare_sell_submission(permit.key, AcceptedSellReceipt(
                 "", order.symbol, permit.key.market_date, permit.initial_position_qty,
                 permit.planned_quantity, permit.account_digest))
+        if order.side == "buy" and self.config.mode == "live":
+            _engine_safety_halt_guard(self).record_buy_attempt(self._clock())
         try:
             response = self.broker.submit_order(order)
         except BrokerOrderRejected as exc:
@@ -262,6 +282,17 @@ class EngineOrderMixin:
         else:
             if order.side == "buy" and self.config.mode == "live" and broker_response_submitted(response):
                 _engine_rejection_guard(self).record_buy_success(self._clock())
+            if self.config.mode == "live" and isinstance(response, dict):
+                fill_px = response.get("average_fill_price") or response.get("filled_avg_price") or response.get("fill_price")
+                planned_px = getattr(self, "_original_planned_prices", {}).get(order.symbol) or order.limit_price
+                if fill_px is not None and planned_px:
+                    try:
+                        _engine_safety_halt_guard(self).record_fill_deviation(
+                            order.symbol, order.side, float(planned_px), float(fill_px),
+                            self._clock(), limit_price=order.limit_price, broker=self.broker,
+                        )
+                    except (TypeError, ValueError):
+                        pass
         if permit is not None:
             outcome_block = self.automatic_order_guard.finish(permit, response)
             if outcome_block is not None:
@@ -271,6 +302,24 @@ class EngineOrderMixin:
                     "terminal": outcome_block.terminal,
                     "broker_submitted": broker_response_submitted(response),
                 }
+        if self.config.mode == "live":
+            now_dt = self._clock()
+            day_str = now_dt.astimezone(EASTERN).date().isoformat()
+            sig_ts = str(getattr(automatic_context, "signal_timestamp", "") or now_dt.isoformat())
+            planned_px = getattr(self, "_original_planned_prices", {}).get(order.symbol) or order.limit_price
+            fill_px = response.get("average_fill_price") or response.get("filled_avg_price") or response.get("fill_price") if isinstance(response, dict) else None
+            _engine_decision_journal(self).record({
+                "decision_id": make_decision_id(day_str, order.symbol, order.side, sig_ts),
+                "market_date": day_str,
+                "symbol": order.symbol,
+                "side": order.side,
+                "signal_timestamp": sig_ts,
+                "planned_price": planned_px,
+                "limit_price": order.limit_price,
+                "fill_price": fill_px,
+                "order_outcome": "submitted" if broker_response_submitted(response) else str(response.get("status") if isinstance(response, dict) else "unknown"),
+                "outcome_reason": str(response.get("reason", "") if isinstance(response, dict) else ""),
+            })
         if self.config.mode == "dry_run" or broker_response_submitted(response):
             return response
         response_status = broker_response_status(response)

@@ -681,6 +681,7 @@ class LiveWebService:
                 runtime.session_path,
                 runtime.state_root / "ai_quant_lab" / "audit.jsonl",
                 automatic_enabled=bool((automatic or {}).get("enabled")),
+                consent_expires_at=(automatic or {}).get("expires_at") or None,
             )
         except Exception:  # noqa: BLE001 - diagnostics must never break status
             return {"status": "unavailable"}

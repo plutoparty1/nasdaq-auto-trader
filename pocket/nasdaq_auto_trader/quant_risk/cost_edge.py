@@ -30,10 +30,14 @@ class CostEdgeDecision:
     take_profit_pct: float
 
 
-def round_trip_cost_pct(commission_rate: float, slippage_rate: float) -> float:
-    """Round-trip commission plus round-trip slippage, both sides."""
+def round_trip_cost_pct(
+    commission_rate: float,
+    slippage_rate: float,
+    sec_sell_fee_rate: float = 0.0,
+) -> float:
+    """Round-trip commission + SEC sell fee + round-trip slippage."""
 
-    return 2.0 * commission_rate + 2.0 * slippage_rate
+    return 2.0 * commission_rate + sec_sell_fee_rate + 2.0 * slippage_rate
 
 
 def expected_move_pct(
@@ -81,7 +85,7 @@ def evaluate_cost_edge(
     """Allow entry only when causal expected move covers N times round-trip cost."""
 
     cfg = config or QuantRiskConfig()
-    rt_cost = round_trip_cost_pct(cfg.commission_rate, cfg.slippage_rate)
+    rt_cost = round_trip_cost_pct(cfg.commission_rate, cfg.slippage_rate, cfg.sec_sell_fee_rate)
     try:
         expected, atr_value, atr_target = expected_move_pct(
             bars,

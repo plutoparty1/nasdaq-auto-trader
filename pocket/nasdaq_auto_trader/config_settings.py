@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field, replace
+
+from .cost_model import DEFAULT_SLIPPAGE_RATE, KIS_US_ONLINE_COMMISSION_RATE
 from datetime import datetime, timezone
 from math import isclose, isfinite
 from typing import Any
@@ -75,7 +77,7 @@ class TradingSettings:
     max_holding_minutes: int = 180
     max_daily_buy_count: int = 0
     max_daily_sell_count: int = 0
-    max_daily_loss_rate: float = 5.0
+    max_daily_loss_rate: float = 2.0
     cooldown_enabled: bool = False
     cooldown_minutes: int = 0
     market_open_wait_minutes: int = 0
@@ -118,8 +120,8 @@ class TradingSettings:
     take_profit_r: float = 3.0
     # Default on for the pocket runtime. Missing keys in older JSON pick this up.
     quant_risk_upgrade_enabled: bool = True
-    quant_risk_commission_rate: float = 0.0042
-    quant_risk_slippage_rate: float = 0.001
+    quant_risk_commission_rate: float = KIS_US_ONLINE_COMMISSION_RATE
+    quant_risk_slippage_rate: float = DEFAULT_SLIPPAGE_RATE
     quant_risk_min_cost_multiple: float = 3.0
     quant_risk_cap_pct: float = 0.0125
     quant_risk_max_position_weight: float = 0.10
@@ -129,6 +131,10 @@ class TradingSettings:
     quant_risk_small_account_tier_enabled: bool = True
     quant_risk_small_account_equity_usd: float = 2000.0
     quant_risk_market_regime_enabled: bool = False
+    safety_halt_consecutive_losses: int = 3
+    safety_halt_max_fill_deviation_pct: float = 0.005
+    safety_halt_max_buy_spread_pct: float = 0.002
+    safety_halt_max_daily_buy_attempts: int = 2
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

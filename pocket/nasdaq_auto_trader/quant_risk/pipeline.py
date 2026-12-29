@@ -10,6 +10,7 @@ from nasdaq_auto_trader.ai_agent_lens.packet import AiAgentLens, LensConfig, Len
 from nasdaq_auto_trader.etf_core_mode import etf_core_enabled, is_core_symbol
 from nasdaq_auto_trader.quant_risk.account_tier import is_small_tier_etf
 from nasdaq_auto_trader.models import Bar
+from nasdaq_auto_trader.cost_model import DEFAULT_SLIPPAGE_RATE, KIS_US_ONLINE_COMMISSION_RATE, US_SEC_SELL_FEE_RATE
 from nasdaq_auto_trader.strategy_config import StrategyConfig
 
 from .config import QuantRiskConfig
@@ -40,8 +41,9 @@ class EntryPipelineDecision:
 def config_from_strategy(strategy: StrategyConfig) -> QuantRiskConfig:
     return QuantRiskConfig(
         enabled=bool(getattr(strategy, "quant_risk_upgrade_enabled", False)),
-        commission_rate=float(getattr(strategy, "quant_risk_commission_rate", 0.0042)),
-        slippage_rate=float(getattr(strategy, "quant_risk_slippage_rate", 0.001)),
+        commission_rate=float(getattr(strategy, "quant_risk_commission_rate", KIS_US_ONLINE_COMMISSION_RATE)),
+        slippage_rate=float(getattr(strategy, "quant_risk_slippage_rate", DEFAULT_SLIPPAGE_RATE)),
+        sec_sell_fee_rate=float(getattr(strategy, "quant_risk_sec_sell_fee_rate", US_SEC_SELL_FEE_RATE)),
         min_cost_multiple=float(getattr(strategy, "quant_risk_min_cost_multiple", 3.0)),
         risk_cap_pct=float(getattr(strategy, "quant_risk_cap_pct", 0.0125)),
         max_position_weight=float(getattr(strategy, "quant_risk_max_position_weight", 0.10)),

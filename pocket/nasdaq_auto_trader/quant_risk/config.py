@@ -5,12 +5,16 @@ from __future__ import annotations
 from dataclasses import dataclass
 from math import isfinite
 
+from nasdaq_auto_trader.cost_model import (
+    DEFAULT_SLIPPAGE_RATE,
+    KIS_US_ONLINE_COMMISSION_RATE,
+    US_SEC_SELL_FEE_RATE,
+)
 
-# KIS overseas retail schedules observed in this repository cluster near
-# 0.25%-0.45% per side. 0.42% is the conservative planning one-way rate
-# named in the upgrade brief; slippage defaults to the pocket 10 bp setting.
-DEFAULT_COMMISSION_RATE = 0.0042
-DEFAULT_SLIPPAGE_RATE = 0.001
+# Unified KIS US online commission (0.25% per side) + SEC sell fee (0.00206%)
+# + separate configurable slippage (default 0.10% per side).
+DEFAULT_COMMISSION_RATE = KIS_US_ONLINE_COMMISSION_RATE
+DEFAULT_SEC_SELL_FEE_RATE = US_SEC_SELL_FEE_RATE
 DEFAULT_MIN_COST_MULTIPLE = 3.0
 DEFAULT_RISK_CAP_PCT = 0.0125
 HARD_MAX_RISK_CAP_PCT = 0.015
@@ -32,6 +36,7 @@ class QuantRiskConfig:
     enabled: bool = False
     commission_rate: float = DEFAULT_COMMISSION_RATE
     slippage_rate: float = DEFAULT_SLIPPAGE_RATE
+    sec_sell_fee_rate: float = DEFAULT_SEC_SELL_FEE_RATE
     min_cost_multiple: float = DEFAULT_MIN_COST_MULTIPLE
     risk_cap_pct: float = DEFAULT_RISK_CAP_PCT
     max_position_weight: float = DEFAULT_MAX_POSITION_WEIGHT

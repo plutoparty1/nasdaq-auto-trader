@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from .market_hours import EASTERN
+from .safety_halt_guard import SafetyHaltGuard, consent_expiry_alerts, safety_halt_guard_path
 
 INACTIVITY_SESSIONS = 2
 _BLOCK_RANK = {"market_close_stop_active": 0, "live_authorization_attempt_limit_reached": 0,
@@ -113,6 +114,8 @@ def trading_activity_summary(
     *,
     automatic_enabled: bool,
     now: datetime | None = None,
+    safety_halt_path: Path | None = None,
+    consent_expires_at: str | None = None,
 ) -> dict[str, Any]:
     now = now or datetime.now(timezone.utc)
     claims = _read_claims(session_path) if session_path else []
@@ -174,8 +177,22 @@ def trading_activity_summary(
     if automatic_enabled and blocked_sessions and (not submitted or _eastern_day(submitted) < min(blocked_sessions)):
         alerts.append({"code": "orders_blocked_recent_sessions", "level": "warning",
                        "message": f"정규장({', '.join(blocked_sessions)})에서 주문 신호가 있었지만 모두 보류되어 접수된 주문이 없습니다."})
+    halt_path = safety_halt_path if safety_halt_path is not None else safety_halt_guard_path(session_path)
+    halt_info = SafetyHaltGuard(halt_path).summary(now) if (halt_path is not None and halt_path.exists()) else {"halted": False, "reasons": []}
+    if halt_info.get("halted"):
+        reasons_txt = ", ".join(halt_info.get("reasons") or [])
+        why.append(f"자동 안전 중단 가드 작동 중({reasons_txt}) — 신규 매수만 보류, 보호 매도는 유지됩니다.")
+        alerts.append({
+            "code": "safety_halt_active",
+            "level": "warning",
+            "message": f"자동 안전 중단 가드가 작동해 신규 매수를 보류 중입니다({reasons_txt}). 보유 종목 보호 손절은 유지됩니다.",
+        })
+    for c_alert in consent_expiry_alerts(consent_expires_at, now):
+        alerts.append(c_alert)
+        why.append(c_alert["message"])
     return {
         "checked_at": now.isoformat(),
+        "safety_halt": halt_info,
         "uncertain_buy_claims": uncertain,
         "submitting_claims": len(submitting),
         "last_decision_at": last.get("operational_decision", ""),

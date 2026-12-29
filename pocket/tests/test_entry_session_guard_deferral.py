@@ -34,6 +34,8 @@ def test_session_guard_retains_ranked_decision_and_audits_without_order_intent(
             engine.trading_session_state.buy_count = 1
             reason = "learned_daily_order_limit_reached"
         case "learned_loss":
+            assert engine.trading_settings is not None
+            engine.trading_settings = replace(engine.trading_settings, max_daily_loss_rate=5.0)
             engine.trading_session_state.starting_equity = 10400
             reason = "learned_daily_loss_limit_reached"
         case "confirmation":

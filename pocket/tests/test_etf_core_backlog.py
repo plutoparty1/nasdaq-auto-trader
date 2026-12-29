@@ -62,7 +62,7 @@ class CoreSizingTests(unittest.TestCase):
         self.assertEqual(core_buy_order(CORE, _buy(price=66.0), SMALL, None).qty, 1.0)
         # Single whole share is allowed whenever spendable cash covers price * (1 + fee).
         self.assertEqual(core_buy_order(CORE, _buy(price=133.0), SMALL, None).qty, 1.0)
-        self.assertIsNone(core_buy_order(CORE, _buy(price=134.5), SMALL, None))
+        self.assertIsNone(core_buy_order(CORE, _buy(price=134.70), SMALL, None))
         self.assertIsNone(core_buy_order(CORE, _buy(price=140.0), SMALL, None))
 
     def test_small_account_single_share_spym_unblocked_after_settlement(self):
@@ -75,7 +75,7 @@ class CoreSizingTests(unittest.TestCase):
             self.assertIsNotNone(order, f"Expected 1 share of SPYM at USD {price}")
             self.assertEqual(order.qty, 1.0)
         # Above cash / (1 + fee) is still strictly rejected.
-        self.assertIsNone(core_buy_order(CORE, _buy(price=88.90), after_settle, None))
+        self.assertIsNone(core_buy_order(CORE, _buy(price=89.00), after_settle, None))
 
     def test_non_core_held_or_disabled_returns_none(self):
         self.assertIsNone(core_buy_order(CORE, _buy("AAPL"), SMALL, None))

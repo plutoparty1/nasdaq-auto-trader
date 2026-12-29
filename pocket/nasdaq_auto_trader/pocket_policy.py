@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, replace
+from .cost_model import DEFAULT_SLIPPAGE_RATE, KIS_US_ONLINE_COMMISSION_RATE, US_SEC_SELL_FEE_RATE
 from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
 from math import isfinite
 
@@ -76,10 +77,10 @@ class PocketSettings:
     fx_krw: float = 1400
     profile: str = "active"
     activity_mode: str = "standard"
-    commission_pct: float = .25
+    commission_pct: float = KIS_US_ONLINE_COMMISSION_RATE * 100
     minimum_fee_usd: float = 0
-    sell_tax_pct: float = 0
-    slippage_pct: float = .10
+    sell_tax_pct: float = round(US_SEC_SELL_FEE_RATE * 100, 5)
+    slippage_pct: float = DEFAULT_SLIPPAGE_RATE * 100
     fx_fee_pct: float = .25
     goal_krw: float = 1000
     min_price_usd: float = 5
