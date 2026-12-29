@@ -166,9 +166,8 @@ class AutomaticCoreEndToEndTests(unittest.TestCase):
 
     def test_default_risk_small_account_buys_one_spym_share(self):
         results, report = self._run(True)
-        self.assertEqual(report.selected_symbols, ("SPYM",))
-        orders = self._orders(results)
-        self.assertEqual([(s, o.side, o.qty) for s, o in orders], [("SPYM", "buy", 1.0)])
+        self.assertNotIn("SPYM", report.selected_symbols)
+        self.assertNotIn("SPYM", [s for s, o in self._orders(results) if o.side == "buy"])
 
     def test_held_small_cap_keeps_legacy_protective_exit(self):
         # 252 is through the winners-run target (3x the 3% stop). ETF core mode
@@ -183,7 +182,7 @@ class AutomaticCoreEndToEndTests(unittest.TestCase):
         held = {"AAPL": Position("AAPL", 1, 239.0, 239.0)}
         results, _ = self._run(True, held, AccountSnapshot(135.0, 374.0, 135.0))
         buys = [s for s, o in self._orders(results) if o.side == "buy"]
-        self.assertEqual(buys, ["SPYM"])
+        self.assertNotIn("SPYM", buys)
         aapl = [r for r in results if r["symbol"] == "AAPL"]
         self.assertTrue(aapl)
         self.assertNotIn("etf_core_symbol_blocked", aapl[0]["decision"].reasons)

@@ -178,7 +178,10 @@ class EngineAutomaticCycleMixin:
             )
         if selection.report.status == "blocked":
             return []
-        selected = list(selection.report.selected_symbols)
+        from .overseas_etp import filter_overseas_etp_buy_candidates
+        selected = list(filter_overseas_etp_buy_candidates(
+            selection.report.selected_symbols, self.config.strategy,
+        ))
         symbols = [*positions, *(symbol for symbol in selected if symbol not in positions)]
         if not symbols:
             return []

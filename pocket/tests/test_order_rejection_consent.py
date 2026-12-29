@@ -61,6 +61,48 @@ def rejection_error():
     })
 
 
+def test_apbk1672_keeps_consent_and_does_not_raise_operating_error(tmp_path):
+    web, events, controller = make_web(tmp_path)
+    controller.state = "paused"
+    web._pending_error = BrokerOrderRejected("APBK1672", diagnostics={
+        "rt_cd": "7", "msg_cd": "APBK1672",
+        "msg1": "해외ETP 거래 미신청계좌는 해외ETP 거래가 불가합니다",
+        "http_status": 200, "endpoint": "/uapi/overseas-stock/v1/trading/order",
+        "method": "POST", "symbol": "SPYM", "exchange": "AMEX", "side": "buy",
+    })
+    web.tick()
+    consent = json.loads((tmp_path / "consent.json").read_text(encoding="utf-8"))
+    assert consent["enabled"] is True
+    assert "shutdown" not in events
+    assert "resume" in events
+    assert controller.state == "running"
+    assert web.schedule.status()["enabled"] is True
+    assert "APBK1672" in web.error
+    starts = tmp_path / "recurring-starts.jsonl"
+    if starts.exists():
+        assert "operating_error" not in starts.read_text(encoding="utf-8")
+
+
+def test_apbk1672_generic_request_error_is_recoverable_entry_rejection(tmp_path):
+    error = BrokerRequestError("KIS API error", diagnostics={
+        "rt_cd": "7", "msg_cd": "APBK1672",
+        "msg1": "해외ETP 거래 미신청계좌는 해외ETP 거래가 불가합니다",
+        "http_status": 200, "endpoint": "/uapi/overseas-stock/v1/trading/order",
+        "method": "POST", "symbol": "SPYM", "exchange": "AMEX", "side": "buy",
+    })
+    assert is_recoverable_entry_rejection(error) is True
+    web, events, controller = make_web(tmp_path)
+    controller.state = "paused"
+    web._pending_error = error
+    web.tick()
+    consent = json.loads((tmp_path / "consent.json").read_text(encoding="utf-8"))
+    assert consent["enabled"] is True
+    assert "shutdown" not in events
+    starts = tmp_path / "recurring-starts.jsonl"
+    if starts.exists():
+        assert "operating_error" not in starts.read_text(encoding="utf-8")
+
+
 def test_recoverable_entry_rejection_keeps_consent_and_holding_monitor(tmp_path):
     web, events, controller = make_web(tmp_path)
     controller.state = "paused"
@@ -107,7 +149,7 @@ def test_timeout_still_revokes_because_order_outcome_is_unknown(tmp_path):
 def test_per_symbol_cooldown_and_consecutive_limit_block_buy_retries(tmp_path):
     guard = OrderRejectionGuard(tmp_path / "order-rejection-guard.json")
     assert guard.buy_block_reason("SPYM", NOW) == ""
-    guard.record_buy_rejection("SPYM", NOW, {"msg_cd": "APBK0918", "msg1": "rejected", "symbol": "SPYM"})
+    guard.record_buy_rejection("SPYM", NOW, {"msg_cd": "APBK1672", "msg1": "rejected", "symbol": "SPYM"})
     assert guard.buy_block_reason("SPYM", NOW + timedelta(minutes=1)) == "broker_rejection_cooldown"
     assert guard.buy_block_reason("QQQM", NOW + timedelta(minutes=1)) == ""
     guard.record_buy_rejection("QQQM", NOW + timedelta(minutes=2), {"msg_cd": "APBK0918"})

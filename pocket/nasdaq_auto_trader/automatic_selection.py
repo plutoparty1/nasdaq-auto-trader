@@ -26,6 +26,10 @@ from nasdaq_auto_trader.automatic_selection_data import (
 from nasdaq_auto_trader.brokers.common import BrokerRequestError
 from nasdaq_auto_trader.config import AppConfig
 from nasdaq_auto_trader.etf_core_mode import etf_core_enabled
+from nasdaq_auto_trader.overseas_etp import (
+    filter_overseas_etp_buy_candidates,
+    overseas_etp_buys_allowed,
+)
 from nasdaq_auto_trader.models import Bar
 from nasdaq_auto_trader.quant_data.market_quality import filter_tradeable_symbols
 from nasdaq_auto_trader.quant_data.symbol_selector import (
@@ -117,12 +121,16 @@ def prepare_automatic_selection(
             freshness.warnings,
         )
         return AutomaticSelectionResult(report, {})
-    if request.entry_context is not None and etf_core_enabled(config.strategy):
+    etp_buys_allowed = overseas_etp_buys_allowed(config.strategy)
+    if request.entry_context is not None and etf_core_enabled(config.strategy) and etp_buys_allowed:
         from nasdaq_auto_trader.etf_core_selection import prepare_core_selection
         return prepare_core_selection(request, snapshot, resolution, risk_limits, freshness.warnings)
     if request.entry_context is not None:
         from nasdaq_auto_trader.quant_risk.account_tier import is_small_tier_equity
-        if is_small_tier_equity(config.strategy, request.entry_context.account.equity):
+        if (
+            etp_buys_allowed
+            and is_small_tier_equity(config.strategy, request.entry_context.account.equity)
+        ):
             from nasdaq_auto_trader.quant_risk.small_tier_selection import prepare_small_tier_selection
             return prepare_small_tier_selection(request, snapshot, resolution, risk_limits, freshness.warnings)
     daily_minimum_due = bool(
@@ -234,6 +242,19 @@ def prepare_automatic_selection(
         daily_minimum_due=daily_minimum_due,
         selection_limit=request.fallback_limit,
     )
+    kept = filter_overseas_etp_buy_candidates(report.selected_symbols, config.strategy)
+    dropped = tuple(symbol for symbol in report.selected_symbols if symbol not in kept)
+    if dropped:
+        report = replace(
+            report,
+            selected_symbols=kept,
+            ranked=tuple(item for item in report.ranked if item.symbol in kept),
+            status="selected" if kept else "no_trade",
+            warnings=(*report.warnings, *(f"overseas_etp_buy_excluded:{symbol}" for symbol in dropped)),
+            blocked_reasons=report.blocked_reasons if kept else (
+                *report.blocked_reasons, "overseas_etp_buy_excluded"
+            ),
+        )
     if cash_first:
         if not selected_bars:
             capacity_reasons = market_data.cash_universe_report.get("entry_capacity_reasons", ())

@@ -136,7 +136,6 @@ def test_ambiguous_transport_failure_remains_uncertain_after_restart(
     REJECTION.replace(b'APBK0956', b'EGW00201'),
     REJECTION.replace(b'APBK0956', b' EGW00201'),
     REJECTION.replace(b'APBK0956', b'unknown code'),
-    REJECTION.replace(b'"rt_cd":"1"', b'"rt_cd":"2"'),
 ])
 def test_ambiguous_broker_failure_payload_remains_unresolved(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, body: bytes,
@@ -148,6 +147,46 @@ def test_ambiguous_broker_failure_payload_remains_unresolved(
     reopened = TradingSessionStore(tmp_path / "session.json")
     assert reopened.recover_interrupted_claims() == 1
     assert not next_reservation(reopened, "AAPL")
+
+
+def test_apbk1672_rt_cd_7_is_final_pre_acceptance_rejection(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    engine = make_engine(tmp_path, NullAuditLogger())
+    body = json.dumps({
+        "rt_cd": "7",
+        "msg_cd": "APBK1672",
+        "msg1": "해외ETP 거래 미신청계좌는 해외ETP 거래가 불가합니다",
+    }, ensure_ascii=False, separators=(",", ":")).encode()
+    monkeypatch.setattr("nasdaq_auto_trader.brokers.kis_auth.urlopen", lambda *args, **kwargs: response(body))
+    results = engine.run_once()
+    reopened = TradingSessionStore(tmp_path / "session.json")
+    rejected = results[0]["response"]["broker_response"]
+    assert rejected["status"] == "rejected"
+    assert rejected["msg_cd"] == "APBK1672"
+    assert rejected["rt_cd"] == "7"
+    assert reopened.recover_interrupted_claims() == 0
+    symbol = results[0]["symbol"]
+    assert reopened.claim(SignalKey(
+        "2026-07-13", "auto", "v1", symbol, "buy", "2026-07-13T14:29:00+00:00",
+    )).status is ClaimStatus.REJECTED
+    assert next_reservation(reopened, symbol)
+    from nasdaq_auto_trader.order_rejection_guard import OrderRejectionGuard, rejection_guard_path
+    guard = OrderRejectionGuard(rejection_guard_path(tmp_path / "session.json"))
+    assert guard.buy_block_reason(symbol, engine._clock()) == "broker_rejection_cooldown"
+
+
+def test_nonzero_rt_cd_apbk_without_order_id_is_final(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    engine = make_engine(tmp_path, NullAuditLogger())
+    body = REJECTION.replace(b'"rt_cd":"1"', b'"rt_cd":"2"')
+    monkeypatch.setattr("nasdaq_auto_trader.brokers.kis_auth.urlopen", lambda *args, **kwargs: response(body))
+    results = engine.run_once()
+    reopened = TradingSessionStore(tmp_path / "session.json")
+    assert results[0]["response"]["broker_response"]["status"] == "rejected"
+    assert reopened.recover_interrupted_claims() == 0
+    assert next_reservation(reopened, results[0]["symbol"])
 
 
 def test_apbk_business_rejection_without_the_legacy_price_message_is_final(

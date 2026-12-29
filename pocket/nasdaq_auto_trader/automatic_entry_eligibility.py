@@ -17,6 +17,7 @@ from .config_manager import (
 from .daily_buy_objective import daily_minimum_decision
 from .entry_pricing import price_entry_decision
 from .etf_core_mode import buy_gate, core_risk_limits, is_core_entry
+from .overseas_etp import overseas_etp_buy_blocked, overseas_etp_buys_allowed
 from .quant_risk.account_tier import (
     is_small_tier_equity,
     is_small_tier_etf,
@@ -97,8 +98,12 @@ class EntryEligibilityContext:
                         + ",".join(decision.reasons)
                     )
                 case "buy":
+                    if overseas_etp_buy_blocked(config.strategy, symbol):
+                        warnings.append(f"overseas_etp_buy_excluded:{symbol}")
+                        continue
                     if (
-                        is_small_tier_equity(config.strategy, self.account.equity)
+                        overseas_etp_buys_allowed(config.strategy)
+                        and is_small_tier_equity(config.strategy, self.account.equity)
                         and not is_small_tier_etf(config.strategy, symbol)
                     ):
                         warnings.append(f"entry_small_tier_etf_only:{symbol}")

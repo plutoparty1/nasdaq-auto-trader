@@ -18,6 +18,7 @@ from .broker_response import (
 )
 from .brokers.common import BrokerOrderRejected, BrokerRequestError
 from .brokers.kis_diagnostics import public_diagnostics
+from .overseas_etp import OVERSEAS_ETP_BUY_EXCLUDED, overseas_etp_buy_blocked
 from .order_rejection_guard import OrderRejectionGuard, rejection_guard_path
 from .decision_journal import DecisionJournalWriter, make_decision_id
 from .safety_halt_guard import SafetyHaltGuard, safety_halt_guard_path
@@ -255,6 +256,12 @@ class EngineOrderMixin:
                 if permit is not None:
                     self.automatic_order_guard.finish(permit, {"status": "blocked", "reason": rejection_reason})
                 return {"status": "blocked", "reason": rejection_reason, "submitted_order": False}
+            if overseas_etp_buy_blocked(self.config.strategy, order.symbol):
+                if permit is not None:
+                    self.automatic_order_guard.finish(
+                        permit, {"status": "blocked", "reason": OVERSEAS_ETP_BUY_EXCLUDED},
+                    )
+                return {"status": "blocked", "reason": OVERSEAS_ETP_BUY_EXCLUDED, "submitted_order": False}
         if permit is not None and order.side == "sell":
             self.automatic_order_guard.session_store.prepare_sell_submission(permit.key, AcceptedSellReceipt(
                 "", order.symbol, permit.key.market_date, permit.initial_position_qty,
