@@ -16,23 +16,17 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+from .buy_candidate_reason import load_session_buy_candidates
 from .market_hours import EASTERN
+from .order_block_reasons import REASON_KO as BLOCK_REASON_KO
+from .order_block_reasons import korean_block_reason
 from .safety_halt_guard import SafetyHaltGuard, consent_expiry_alerts, safety_halt_guard_path
 
 INACTIVITY_SESSIONS = 2
 _BLOCK_RANK = {"market_close_stop_active": 0, "live_authorization_attempt_limit_reached": 0,
                "automatic_order_reconciliation_required": 3}
 
-REASON_KO = {
-    "automatic_order_reconciliation_required": "이전 주문 결과가 확정되지 않은 기록(uncertain)이 남아 모든 자동 주문을 보류하고 있습니다.",
-    "automatic_order_submission_in_progress": "이전 자동주문이 제출 중으로 남아 있어 중복 주문을 막기 위해 대기합니다.",
-    "live_authorization_attempt_limit_reached": "오늘 허용된 자동주문 시도 횟수를 모두 사용했습니다.",
-    "market_close_stop_active": "장 마감 전 주문 중지 시간입니다.",
-    "broker_response_not_submitted": "증권사가 주문을 접수하지 않았습니다.",
-    "broker_rejection_cooldown": "증권사 주문 거부 후 30분 대기 중입니다.",
-    "broker_rejection_circuit_open": "증권사 주문 거부가 연속으로 발생해 오늘 신규 매수를 멈췄습니다.",
-    "regular_market_closed": "미국 정규장이 열려 있지 않습니다.",
-}
+REASON_KO = BLOCK_REASON_KO
 
 
 def _read_claims(session_path: Path) -> list[dict[str, Any]]:
@@ -156,6 +150,18 @@ def trading_activity_summary(
 
     alerts: list[dict[str, str]] = []
     why: list[str] = []
+    candidates = load_session_buy_candidates(session_path)
+    zero_candidates = (
+        isinstance(candidates, dict)
+        and int(candidates.get("candidate_count") or 0) == 0
+        and str(candidates.get("code") or "") == "zero_buy_candidates"
+    )
+    # Surface the empty-candidate cause even when an uncertain record is also
+    # present. The uncertain warning used to hide every other idle reason.
+    if zero_candidates:
+        message = str(candidates.get("message_ko") or "매수 후보 0개")
+        why.append(message)
+        alerts.append({"code": "zero_buy_candidates", "level": "warning", "message": message})
     if uncertain:
         dates = ", ".join(sorted({c["market_date"] for c in uncertain if c["market_date"]}))
         why.append(f"확정되지 않은 이전 주문 기록 {len(uncertain)}건({dates})이 남아 자동 주문이 보류됩니다.")
@@ -165,7 +171,7 @@ def trading_activity_summary(
         why.append(f"제출 중으로 남은 주문 기록 {len(submitting)}건이 있습니다.")
     if last_block:
         reason = last_block.get("reason", "")
-        why.append("최근 주문 보류 사유: " + REASON_KO.get(reason, reason or "알 수 없음"))
+        why.append("최근 주문 보류 사유: " + korean_block_reason(reason))
 
     sessions = _session_dates_before(now, INACTIVITY_SESSIONS)
     missing = [d for d in sessions if d not in decision_days]
@@ -202,4 +208,5 @@ def trading_activity_summary(
         "why_not_trading": why,
         "alerts": alerts,
         "recent_sessions_checked": sessions,
+        "buy_candidates": candidates if isinstance(candidates, dict) else {},
     }
