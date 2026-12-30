@@ -10,9 +10,11 @@ from .brokers.common import BrokerRequestError
 from .daily_buy_objective import daily_buy_due
 from .engine_errors import PreOrderCycleError
 from .live_authorization import LiveAuthorizationRequest, create_live_authorization
-from .market_hours import EASTERN
+from .buy_candidate_reason import record_session_buy_candidates
+from .market_hours import EASTERN, regular_market_session
 from .quant_data.symbol_selector import blocked_selection_report_without_snapshot
 from .session_state_persistence import save_session_state
+from .uncertain_claim_reconcile import reconcile_stale_uncertain_buy_claims
 
 
 class EngineAutomaticCycleMixin:
@@ -36,6 +38,7 @@ class EngineAutomaticCycleMixin:
     def _execute_automatic_symbol_cycle(self, protection_review) -> list[dict]:
         cycle_reason = ""
         if self.config.mode == "live":
+            self._reconcile_uncertain_claims_at_session_start()
             cycle_reason = self.automatic_order_guard.start_cycle(self._clock())
             if cycle_reason and not (
                 cycle_reason == "live_authorization_required"
@@ -177,11 +180,13 @@ class EngineAutomaticCycleMixin:
                 max_daily_order_count=0,
             )
         if selection.report.status == "blocked":
+            self._record_buy_candidate_session(selection, ())
             return []
         from .overseas_etp import filter_overseas_etp_buy_candidates
         selected = list(filter_overseas_etp_buy_candidates(
             selection.report.selected_symbols, self.config.strategy,
         ))
+        self._record_buy_candidate_session(selection, selected)
         symbols = [*positions, *(symbol for symbol in selected if symbol not in positions)]
         if not symbols:
             return []
@@ -233,6 +238,34 @@ class EngineAutomaticCycleMixin:
                 )
             )
         )
+
+    def _session_store_path(self):
+        store = getattr(getattr(self, "automatic_order_guard", None), "session_store", None)
+        return getattr(store, "path", None)
+
+    def _record_buy_candidate_session(self, selection, selected=None) -> None:
+        report = getattr(selection, "report", selection)
+        symbols = tuple(selected) if selected is not None else tuple(
+            getattr(report, "selected_symbols", ()) or ()
+        )
+        record_session_buy_candidates(
+            self._session_store_path(),
+            now=self._clock(),
+            selected_symbols=symbols,
+            strategy=self.config.strategy,
+            report=report,
+        )
+
+    def _reconcile_uncertain_claims_at_session_start(self) -> None:
+        now = self._clock()
+        session = regular_market_session(now)
+        day = now.astimezone(EASTERN).date().isoformat()
+        marker = f"{day}:{'open' if session.is_open else 'closed'}"
+        if getattr(self, "_uncertain_reconcile_marker", "") == marker:
+            return
+        trigger = "regular_session_start" if session.is_open else "app_start"
+        reconcile_stale_uncertain_buy_claims(self, now, trigger=trigger)
+        self._uncertain_reconcile_marker = marker
 
     def _automatic_session_authorization_allowed(self) -> bool:
         settings = self.trading_settings
