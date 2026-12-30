@@ -257,3 +257,32 @@ def test_http_error_with_rejection_body_remains_unresolved(
     reopened = TradingSessionStore(tmp_path / "session.json")
     assert reopened.recover_interrupted_claims() == 1
     assert not next_reservation(reopened, "AAPL")
+
+
+def test_recoverable_apbk_request_error_is_finalized_as_rejected(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from nasdaq_auto_trader.brokers.common import BrokerRequestError as RequestError
+
+    engine = make_engine(tmp_path, NullAuditLogger())
+
+    def reject_as_generic(order):
+        raise RequestError("KIS API error", diagnostics={
+            "rt_cd": "7", "msg_cd": "APBK1672",
+            "msg1": "해외ETP 거래 미신청계좌는 해외ETP 거래가 불가합니다",
+            "http_status": 200, "endpoint": "/uapi/overseas-stock/v1/trading/order",
+            "method": "POST", "symbol": order.symbol, "side": "buy",
+        })
+
+    monkeypatch.setattr(engine.broker, "submit_order", reject_as_generic)
+    results = engine.run_once()
+    reopened = TradingSessionStore(tmp_path / "session.json")
+    rejected = results[0]["response"]["broker_response"]
+    assert rejected["status"] == "rejected"
+    assert rejected["msg_cd"] == "APBK1672"
+    assert reopened.recover_interrupted_claims() == 0
+    symbol = results[0]["symbol"]
+    assert reopened.claim(SignalKey(
+        "2026-07-13", "auto", "v1", symbol, "buy", "2026-07-13T14:29:00+00:00",
+    )).status is ClaimStatus.REJECTED
+    assert next_reservation(reopened, symbol)
