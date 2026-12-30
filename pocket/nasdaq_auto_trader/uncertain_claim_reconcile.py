@@ -53,15 +53,23 @@ def uncertain_buy_claims(engine: "TradingEngine") -> list[tuple[str, str]]:
     return sorted(found, key=lambda item: item[1])
 
 
-def reconcile_stale_uncertain_buy_claims(engine: "TradingEngine", now: datetime | None = None) -> dict[str, Any]:
+def reconcile_stale_uncertain_buy_claims(
+    engine: "TradingEngine",
+    now: datetime | None = None,
+    trigger: str = "order_attempt",
+) -> dict[str, Any]:
     """Return a summary; never raises. Resolves only with clear broker evidence."""
     now = now or engine._clock()
     today = _eastern_date(now)
-    summary: dict[str, Any] = {"checked_at": now.isoformat(), "resolved": [], "pending": [], "reason": ""}
+    summary: dict[str, Any] = {
+        "checked_at": now.isoformat(), "resolved": [], "pending": [], "reason": "",
+        "trigger": trigger,
+    }
     try:
         claims = uncertain_buy_claims(engine)
     except Exception:  # noqa: BLE001 - diagnostics only
         summary["reason"] = "claim_store_unavailable"
+        _audit(engine, summary)
         return summary
     if not claims:
         summary["reason"] = "no_uncertain_buy_claim"
@@ -70,24 +78,29 @@ def reconcile_stale_uncertain_buy_claims(engine: "TradingEngine", now: datetime 
     stale = [(digest, day) for digest, day in claims if day and day < today]
     if not stale:
         summary["reason"] = "uncertain_claim_from_current_session"
+        _audit(engine, summary)
         return summary
     broker = engine.broker
     if not isinstance(broker, OrderHistorySource) or not isinstance(broker, OpenOrderSource):
         summary["reason"] = "broker_history_unavailable"
+        _audit(engine, summary)
         return summary
     try:
         if list(broker.list_open_orders()):
             summary["reason"] = "broker_open_orders_present"
+            _audit(engine, summary)
             return summary
         start = min(day for _, day in stale).replace("-", "")
         history = list(broker.list_order_history(start, today.replace("-", "")))
     except Exception:  # noqa: BLE001 - unknown broker state keeps the block
         summary["reason"] = "broker_history_unavailable"
+        _audit(engine, summary)
         return summary
     buys = [item for item in history if str(getattr(item, "side", "")).lower() == "buy"]
     if buys:
         summary["reason"] = "broker_buy_order_in_history"
         summary["buy_orders_in_history"] = len(buys)
+        _audit(engine, summary)
         return summary
     store = engine.automatic_order_guard.session_store
     resolved_digests: set[str] = set()
@@ -98,11 +111,11 @@ def reconcile_stale_uncertain_buy_claims(engine: "TradingEngine", now: datetime 
                 resolved_digests.add(digest)
         except Exception:  # noqa: BLE001
             summary["reason"] = "claim_store_write_failed"
+            _audit(engine, summary)
             return summary
     summary["pending"] = [{"market_date": day} for digest, day in claims if digest not in resolved_digests]
     summary["reason"] = "resolved_no_broker_buy_evidence" if summary["resolved"] else "nothing_resolved"
-    if summary["resolved"]:
-        _audit(engine, summary)
+    _audit(engine, summary)
     return summary
 
 
@@ -114,7 +127,9 @@ def _audit(engine: "TradingEngine", summary: dict[str, Any]) -> None:
         from .ai_quant_lab.audit_logger import AuditEvent
         append(AuditEvent("uncertain_buy_claim_reconciled", payload={
             "reason": summary.get("reason", ""),
+            "trigger": summary.get("trigger", ""),
             "resolved": list(summary.get("resolved", [])),
+            "pending": list(summary.get("pending", [])),
         }))
     except Exception:  # noqa: BLE001 - audit failure must not change trading state
         return
