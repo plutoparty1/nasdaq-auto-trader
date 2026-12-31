@@ -13,7 +13,7 @@ JsonObject = dict[str, Any]
 ORDER_PATH = "/uapi/overseas-stock/v1/trading/order"
 _SAFE_KEYS = (
     "rt_cd", "msg_cd", "msg1", "http_status", "endpoint", "method",
-    "symbol", "exchange", "side",
+    "symbol", "exchange", "side", "order_id_present",
 )
 _SECRET_KEYS = frozenset({
     "cano", "acnt_prdt_cd", "authorization", "appkey", "appsecret",
@@ -92,6 +92,8 @@ def kis_error_diagnostics(
             diagnostics["exchange"] = exchange
         if side:
             diagnostics["side"] = side
+    if order_ids_present(data):
+        diagnostics["order_id_present"] = True
     return {key: diagnostics[key] for key in _SAFE_KEYS if key in diagnostics}
 
 
@@ -108,6 +110,8 @@ def public_diagnostics(value: object) -> JsonObject:
                 cleaned[key] = int(item)
             except (TypeError, ValueError):
                 continue
+        elif key == "order_id_present":
+            cleaned[key] = bool(item)
         else:
             text = sanitize_kis_text(item)
             if text:

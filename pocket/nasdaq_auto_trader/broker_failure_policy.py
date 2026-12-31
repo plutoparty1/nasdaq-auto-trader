@@ -48,4 +48,5 @@ def is_recoverable_entry_rejection(exc: BaseException) -> bool:
         and str(diagnostics.get("rt_cd") or "") not in ("", "0")
         and fullmatch(r"APBK[0-9]{4}", code)
         and str(diagnostics.get("side") or "buy") != "sell"
+        and not diagnostics.get("order_id_present")
     )

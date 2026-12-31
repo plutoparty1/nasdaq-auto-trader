@@ -145,6 +145,9 @@ class TradingEngine(
             else default_client
         )
         self.market_data = market_data or default_client
+        if self.config.mode == "live":
+            from .uncertain_claim_reconcile import reconcile_stale_uncertain_buy_claims
+            reconcile_stale_uncertain_buy_claims(self, trigger="app_start")
 
 
 __all__ = [

@@ -101,3 +101,6 @@ class StrategyConfig:
     # expectancy on the PR #18 book. Kept configurable and tested for causality.
     quant_risk_market_regime_enabled: bool = False
     quant_risk_regime_sma: int = 200
+    # Overseas ETP/ETF automatic buys. Default off until the KIS account is
+    # approved for overseas ETP trading. Flip to true only after approval.
+    allow_overseas_etp_buys: bool = False

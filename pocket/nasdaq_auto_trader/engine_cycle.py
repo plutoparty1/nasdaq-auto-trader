@@ -302,6 +302,8 @@ class EngineCycleMixin(EngineAutomaticCycleMixin):
                         "exit_evidence": getattr(self, "_exit_evidence", {}).get(symbol),
                         "entry_cost_evidence": getattr(self, "_entry_cost_evidence", {}).get(symbol),
                         "order_status": (response or {}).get("status"),
+                        "order_reason": (response or {}).get("reason") or "",
+                        "order_reason_ko": (response or {}).get("reason_ko") or "",
                         **({"broker_order_id": broker_order_id(response)} if decision.action == "sell"
                            and response and broker_order_id(response) else {}),
                     },

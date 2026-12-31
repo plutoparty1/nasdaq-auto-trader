@@ -190,7 +190,7 @@ class KISAuthMixin:
             )
             code = payload.get("msg_cd")
             if self._definitive_order_rejection(request, response.status, payload, code):
-                raise BrokerOrderRejected(str(code), diagnostics=diagnostics)
+                raise BrokerOrderRejected(str(code or "rejected"), diagnostics=diagnostics)
             raise BrokerRequestError(
                 format_kis_error(label, diagnostics),
                 diagnostics=diagnostics,

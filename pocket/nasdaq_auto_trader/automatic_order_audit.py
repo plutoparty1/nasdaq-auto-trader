@@ -15,6 +15,7 @@ from .broker_response import (
     broker_response_reconcile_required,
     broker_response_submitted,
 )
+from .order_block_reasons import korean_block_reason
 from .session_claims import AcceptedBuyReceipt, AcceptedSellReceipt, ClaimStatus
 from .trading_session_store import SessionStoreError, TradingSessionStore
 
@@ -34,6 +35,7 @@ class AutomaticOrderAuditor:
                     "symbol": request.order.symbol,
                     "side": request.order.side,
                     "reason": request.reason,
+                    "reason_ko": korean_block_reason(request.reason),
                     "signal_timestamp": request.context.signal_timestamp,
                     "elapsed_milliseconds": round(
                         (time.monotonic() - request.started_monotonic) * 1000,
@@ -64,8 +66,11 @@ class AutomaticOrderAuditor:
         blocked_reason = "broker_response_not_submitted"
         if not submitted and not uncertain:
             response_reason = response.get("reason")
+            response_status = str(response.get("status") or "")
             if isinstance(response_reason, str) and response_reason.strip():
                 blocked_reason = response_reason.strip()
+            elif response_status == "blocked":
+                blocked_reason = "pre_submit_block_reason_missing"
         outcome_written = self.audit.append(
             AuditEvent(
                 "automatic_order_submitted" if submitted else "automatic_order_blocked",
@@ -82,6 +87,9 @@ class AutomaticOrderAuditor:
                         "order_response_reconcile_required" if uncertain
                         else "" if submitted else blocked_reason
                     ),
+                    **({} if submitted or uncertain else {
+                        "reason_ko": korean_block_reason(blocked_reason),
+                    }),
                     "elapsed_milliseconds": round(
                         (time.monotonic() - permit.started_monotonic) * 1000,
                         3,

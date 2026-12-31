@@ -47,6 +47,9 @@ def overseas_etp_buys_allowed(config: StrategyConfig | None = None) -> bool:
     """Default off until the account is approved for overseas ETP trading."""
     if config is None:
         return False
+    if bool(getattr(config, "allow_overseas_etp_buys", False)):
+        return True
+    # Legacy alias kept so older in-memory configs keep working.
     return bool(getattr(config, "overseas_etp_buy_enabled", False))
 
 
